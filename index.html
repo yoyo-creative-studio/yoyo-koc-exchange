@@ -1562,11 +1562,13 @@ async function loadCurrentPeriod() {
       throw new Error('Exactly one published settlement period is required');
     }
     currentPeriod = data[0].period;
+    localStorage.setItem('koc_last_valid_period', currentPeriod);
     window.ACTIVE_PROJECT_ID = data[0].project_id || window.ACTIVE_PROJECT_ID;
     console.log('Loaded current period from config:', currentPeriod);
     return true;
   } catch(e) {
-    currentPeriod = '';
+    var cachedPeriod = localStorage.getItem('koc_last_valid_period') || '';
+    currentPeriod = /^\d{4}-\d{2}$/.test(cachedPeriod) ? cachedPeriod : '';
     redemptionOpen = false;
     window._submissionsOpen = false;
     console.error('Failed to load the published settlement period:', e);
@@ -1764,13 +1766,6 @@ function renderCreatorTierPath(tier) {
   }).join('') + '</div><div class="tier-requirements"><div class="tier-requirement"><span class="tier-requirement-icon">⭐</span><div><strong>Gold requirement</strong><span>20+ pure content points for 2 consecutive months</span></div></div><div class="tier-requirement"><span class="tier-requirement-icon">💎</span><div><strong>Platinum requirement</strong><span>40+ pure content points for 3 consecutive months</span></div></div></div><div class="tier-path-note">Only pure content points count toward tier progression. Bonuses and carry-over balance are excluded.' + historicalNote + '</div></div>';
 }
 async function login() {
-  if (!await loadCurrentPeriod()) {
-    showToast('The current submission period is temporarily unavailable. Please try again later.', 'error');
-    var unavailableStatus = document.getElementById('login-status');
-    if (unavailableStatus) unavailableStatus.textContent = 'Unable to load the official submission period. No data was submitted.';
-    return;
-  }
-
   const accountId = document.getElementById('input-account-id').value.trim();
   const uid = document.getElementById('input-uid').value.trim();
   if (!accountId || !uid) { showToast('Please enter both Game UID and System ID', 'error'); return; }
@@ -1853,6 +1848,7 @@ async function verifyLoginCode() {
     creatorAuthSession = result.session;
     localStorage.setItem('koc_auth_session', JSON.stringify(creatorAuthSession));
     if (statusEl) statusEl.textContent = 'Verified! Loading your dashboard...';
+    await loadCurrentPeriod();
     await loadAuthenticatedCreator();
     pendingLoginChallenge = null;
   } catch (error) {
