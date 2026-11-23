@@ -827,6 +827,15 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
       <div class="community-milestone-track"><div id="community-milestone-fill" class="community-milestone-fill" style="width:0%"></div></div>
       <div class="community-milestone-foot"><span id="community-milestone-status">Loading community progress...</span><span class="community-milestone-refer">Creator activities and deadlines follow the latest official Discord announcement.</span></div>
     </div>
+    <section id="annual-report-reservation" class="annual-report-reservation" aria-live="polite">
+      <div class="annual-report-reservation-copy">
+        <span class="annual-report-kicker">2026 CREATOR YEARBOOK</span>
+        <h2>Your year deserves its own story.</h2>
+        <p>Your personal report will bring together your works, creative milestones, platform activity, and moments from the Creator Program.</p>
+        <span id="annual-report-reservation-status" class="annual-report-reservation-status">Checking your reservation...</span>
+      </div>
+      <button type="button" id="annual-report-reservation-button" class="annual-report-reservation-button" onclick="reserveAnnualReport()" disabled>Reserve My Report</button>
+    </section>
     <!-- Redeem Tab -->
     <div id="creator-tab-redeem" class="tab-content">
       <div class="nav-bar"><button class="nav-back" onclick="logout()">‹ Back</button><span class="nav-title">🎁 Redeem Rewards</span></div>
@@ -1963,6 +1972,7 @@ function initSubmitTab() {
 
 function showDashboard() {
   loadCommunityMilestone();
+  loadAnnualReportReservation();
   updateShowcaseCampaignCopy();
   // Check the single newcomer month used by registration and settlement.
   setTimeout(function() {
@@ -2043,6 +2053,67 @@ function showDashboard() {
   }, 50);
   renderOptions();
   loadOrders();
+}
+
+async function annualReportReservationRequest(action) {
+  var response = await fetchWithTimeout(SUPABASE_URL + '/functions/v1/creator-auth', {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: action, data: { project_key: PROJECT_KEY, year: 2026 } })
+  }, 20000);
+  var result = await response.json().catch(function() { return {}; });
+  if (!response.ok || !result.ok) throw new Error(result.error || 'Annual report reservation is temporarily unavailable');
+  return result;
+}
+
+function renderAnnualReportReservation(reserved) {
+  var button = document.getElementById('annual-report-reservation-button');
+  var status = document.getElementById('annual-report-reservation-status');
+  if (!button || !status) return;
+  button.disabled = false;
+  if (reserved) {
+    button.textContent = '✓ Report Reserved';
+    button.classList.add('reserved');
+    button.disabled = true;
+    status.textContent = 'Your reservation is saved. Your report entrance will appear here when the 2026 Yearbook opens.';
+  } else {
+    button.textContent = 'Reserve My Report';
+    button.classList.remove('reserved');
+    status.textContent = 'Reserve once now. You will not need to enter your information again.';
+  }
+}
+
+async function loadAnnualReportReservation() {
+  var button = document.getElementById('annual-report-reservation-button');
+  var status = document.getElementById('annual-report-reservation-status');
+  if (!button || !status || !currentUser) return;
+  button.disabled = true;
+  status.textContent = 'Checking your reservation...';
+  try {
+    var result = await annualReportReservationRequest('annual_report_reservation');
+    renderAnnualReportReservation(result.reserved === true);
+  } catch (error) {
+    button.disabled = false;
+    status.textContent = 'Reservation status is temporarily unavailable. Please try again.';
+  }
+}
+
+async function reserveAnnualReport() {
+  var button = document.getElementById('annual-report-reservation-button');
+  var status = document.getElementById('annual-report-reservation-status');
+  if (!button || !status) return;
+  button.disabled = true;
+  button.textContent = 'Reserving...';
+  try {
+    var result = await annualReportReservationRequest('reserve_annual_report');
+    renderAnnualReportReservation(result.reserved === true);
+    showToast('Your 2026 Creator Yearbook is reserved!', 'success');
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = 'Try Again';
+    status.textContent = error.message || 'Reservation failed. Please try again.';
+    showToast(status.textContent, 'error');
+  }
 }
 
 function updateShowcaseCampaignCopy() {
@@ -3386,6 +3457,17 @@ setTimeout(openLocalDashboardPreview, 650);
 </script>
 
 <style id="creator-portal-dashboard-final-guard">
+body #step-dashboard .annual-report-reservation{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;margin:14px 0 18px;padding:24px;overflow:hidden;border:1px solid rgba(165,140,255,.4);border-radius:12px;background:linear-gradient(135deg,#15182a 0%,#20203b 48%,#2c1d3b 100%);box-shadow:0 18px 42px rgba(0,0,0,.24)}
+body #step-dashboard .annual-report-reservation:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 12%,rgba(94,215,242,.16),transparent 34%),radial-gradient(circle at 88% 82%,rgba(240,109,171,.18),transparent 38%);pointer-events:none}
+body #step-dashboard .annual-report-reservation-copy,body #step-dashboard .annual-report-reservation-button{position:relative;z-index:1}
+body #step-dashboard .annual-report-kicker{display:block;margin-bottom:7px;color:#9beaff;font-size:12px!important;font-weight:850;letter-spacing:.12em}
+body #step-dashboard .annual-report-reservation h2{margin:0 0 8px;color:#fff;font-size:24px;line-height:1.2;letter-spacing:0}
+body #step-dashboard .annual-report-reservation p{max-width:700px;margin:0 0 10px;color:#d3d8e6!important;font-size:14px!important;line-height:1.6!important}
+body #step-dashboard .annual-report-reservation-status{display:block;color:#b9c3d9;font-size:13px!important;line-height:1.5}
+body #step-dashboard .annual-report-reservation-button{min-width:184px;min-height:48px;padding:12px 18px;border:1px solid rgba(255,255,255,.24);border-radius:10px;background:linear-gradient(135deg,#5865f2,#9b6df2,#ee6fae);color:#fff;font-size:14px;font-weight:800;letter-spacing:0;box-shadow:0 10px 28px rgba(88,101,242,.28);cursor:pointer}
+body #step-dashboard .annual-report-reservation-button:disabled{cursor:default;opacity:.68}
+body #step-dashboard .annual-report-reservation-button.reserved{background:#243243;border-color:#4fd1a1;color:#a9f4d5;box-shadow:none}
+@media(max-width:700px){body #step-dashboard .annual-report-reservation{grid-template-columns:1fr;padding:20px;gap:16px}body #step-dashboard .annual-report-reservation h2{font-size:21px}body #step-dashboard .annual-report-reservation-button{width:100%;min-width:0}}
 body #step-dashboard{color:var(--portal-text)!important}
 body #step-dashboard{font-size:15px!important;line-height:1.6!important}
 body #step-dashboard p,
