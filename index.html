@@ -754,7 +754,7 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
         <span>I confirm that this address is complete, accurate, and able to receive regular postal mail. I understand that an international package returned because of my address information cannot be handled or resent by the Creator Program team.</span>
       </label>
 
-      <div id="referral-registration-field" style="display:none;">
+      <div id="referral-registration-field">
         <label>Referral Invite Code <span style="font-weight:500;">(optional)</span></label>
         <input type="text" id="reg-referral-code" placeholder="Example: MLT-AB12CD34" autocomplete="off" style="margin-bottom:6px;text-transform:uppercase;">
         <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:14px;text-align:left;line-height:1.5;">Use the unique code sent to you by an eligible Gold or Platinum creator.</span>
@@ -1072,7 +1072,7 @@ const EN_DATA = [{"name":"📌 1. Getting Started","icon":"🌟","items":[{"id":
 
 EN_DATA.forEach(function(category) {
   category.items.forEach(function(item) {
-    if (item.id === 'Q37') item.a = 'Referral activities are not currently open. If a new referral round is approved, eligible creators will receive the official rules and any personal invite code directly from the Creator Program team. Please follow the latest announcement in `📢｜yoyo-bulletin-board`.';
+    if (item.id === 'Q37') item.a = 'The final creator referral round is open through **December 15, 2026 (Pacific Time)**. Eligible Gold and Platinum creators receive a personal invite code from Seraphina\'s Bot. Their friends must enter that code when submitting their first Creator Portal application.\n\nPlatinum Creators may invite up to **4** new creators and automatically receive **+1 Point for every 2 referrals who pass review**, up to +2 Points. Gold Creators may invite up to **2** new creators but do not receive point rewards in this round. Duplicate, rejected, or incomplete applications do not use an invite place.';
   });
 });
 
@@ -1091,6 +1091,7 @@ const SHIPPING_FAQ_ANSWERS = {
 };
 
 const SUPPORT_FAQ_ANSWERS = {
+  Q37: 'The final creator referral round is open through **December 15, 2026 (Pacific Time)**. Eligible Gold and Platinum creators receive a personal invite code from Seraphina\'s Bot. Their friends must enter that code when submitting their first Creator Portal application.\n\nPlatinum Creators may invite up to **4** new creators and automatically receive **+1 Point for every 2 referrals who pass review**, up to +2 Points. Gold Creators may invite up to **2** new creators but do not receive point rewards in this round. Duplicate, rejected, or incomplete applications do not use an invite place.',
   Q40: 'Start with our searchable FAQ: https://yoyo-creative-studio.github.io/yoyo-koc-faq/\n\nIf you still need help, send Seraphina\'s Bot a direct message. Choose a support category or describe the issue, and Seraphina\'s Bot can continue the conversation and check your own Creator Program records.\n\nIf Seraphina\'s Bot cannot resolve the issue, create a post in `📪｜town-service-station` with private IDs, codes, addresses, and phone numbers hidden. Contact Seraphina privately only for sensitive information or when the support ticket remains unresolved.',
   Q60: 'First search the FAQ: https://yoyo-creative-studio.github.io/yoyo-koc-faq/\n\nYou can then DM Seraphina\'s Bot for conversational support and checks of your own Creator Program records. If the issue still cannot be resolved, post in `📪｜town-service-station` with any private information hidden. Contact Seraphina privately only when sensitive account, identity, reward-code, address, or compensation information is required, or when the ticket remains unresolved.'
 };
