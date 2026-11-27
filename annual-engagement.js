@@ -1,0 +1,143 @@
+(function () {
+  'use strict';
+  var YEAR = 2026;
+  var candidates = [];
+  var state = { community_heart: [], community_choice: [] };
+  var saved = { community_heart: [], community_choice: [] };
+
+  function apiUrl(name) { return SUPABASE_URL + '/functions/v1/' + name; }
+  async function request(name, action, extra) {
+    var response = await fetchWithTimeout(apiUrl(name), {
+      method: 'POST',
+      body: JSON.stringify({ action: action, data: Object.assign({ project_key: PROJECT_KEY, year: YEAR }, extra || {}) })
+    }, 20000);
+    var result = await response.json().catch(function () { return {}; });
+    if (!response.ok || !result.ok) throw new Error(result.error || 'This feature is temporarily unavailable');
+    return result;
+  }
+
+  function injectUi() {
+    if (document.getElementById('annual-engagement-reservation') || document.getElementById('annual-vote-dashboard-banner')) return;
+    var milestone = document.querySelector('#step-dashboard .community-milestone');
+    if (milestone) milestone.insertAdjacentHTML('afterend', '<section id="annual-engagement-reservation" class="annual-engagement-reservation"><div><div class="annual-engagement-kicker">2026 CREATOR YEARBOOK · COMING JANUARY 2027</div><h2>Reserve your personal Creator Yearbook</h2><p>Your reservation saves your place for the personalized annual experience. The complete yearbook is not available yet.</p><span id="annual-engagement-reservation-status" class="annual-engagement-reservation-status">Checking your reservation...</span></div><button id="annual-engagement-reservation-button" class="annual-engagement-button" type="button" disabled>Reserve My Report</button></section>');
+    var tabs = document.querySelector('#step-dashboard .tabs');
+    if (tabs) tabs.insertAdjacentHTML('beforeend', '<button class="tab annual-engagement-vote-tab" type="button" data-tab="annual-voting">🏆 Annual Awards<span id="annual-engagement-dot" class="annual-engagement-dot"></span></button>');
+    var faq = document.getElementById('creator-tab-faq');
+    if (faq) faq.insertAdjacentHTML('beforebegin', '<div id="creator-tab-annual-voting" class="tab-content annual-engagement-vote"><div class="nav-bar"><button class="nav-back" type="button">‹ Back</button><span class="nav-title">🏆 Annual Awards</span></div><section class="annual-engagement-vote-hero"><div class="annual-engagement-kicker">2026 CREATOR AWARDS · PRIVATE COMMUNITY VOTE</div><h2>Choose the creators who made this year special.</h2><p>Select up to three creators for each award. You cannot vote for yourself, and a submitted ballot cannot be changed.</p><div id="annual-engagement-progress" class="annual-engagement-progress">Loading your ballots...</div></section><div class="annual-engagement-grid">' + card('community_heart', 'Community Heart Award', 'Who was the most friendly, helpful, and welcoming?') + card('community_choice', 'Community Choice Award', 'Whose creative work did you enjoy most?') + '</div></div>');
+    document.body.insertAdjacentHTML('beforeend', '<div id="annual-engagement-modal" class="annual-engagement-modal" hidden><div class="annual-engagement-backdrop"></div><div class="annual-engagement-dialog"><div style="font-size:36px">🏆</div><div class="annual-engagement-kicker">2026 CREATOR AWARDS</div><h2>Your vote matters.</h2><p>Choose up to three creators for the Community Heart Award and Community Choice Award. Each ballot is final after submission.</p><button class="annual-engagement-dialog-primary" type="button">Vote Now</button><button class="annual-engagement-dialog-later" type="button">Maybe Later</button></div></div>');
+    bindUi();
+  }
+
+  function card(key, title, question) {
+    return '<section class="annual-engagement-card" data-award="' + key + '"><h3>' + title + '</h3><p>' + question + '</p><input class="annual-engagement-search" type="search" placeholder="Search the A-Z creator list"><div class="annual-engagement-options"></div><div class="annual-engagement-selected"></div><button class="annual-engagement-submit" type="button" disabled>Submit Final Vote</button></section>';
+  }
+
+  function bindUi() {
+    var reservation = document.getElementById('annual-engagement-reservation-button');
+    reservation.addEventListener('click', reserve);
+    document.querySelector('.annual-engagement-vote-tab').addEventListener('click', openVoting);
+    document.querySelector('#creator-tab-annual-voting .nav-back').addEventListener('click', function () { switchCreatorTab('submit'); });
+    document.querySelector('.annual-engagement-dialog-primary').addEventListener('click', openVoting);
+    document.querySelector('.annual-engagement-dialog-later').addEventListener('click', closeModal);
+    document.querySelector('.annual-engagement-backdrop').addEventListener('click', closeModal);
+    ['community_heart', 'community_choice'].forEach(function (key) {
+      var cardElement = document.querySelector('[data-award="' + key + '"]');
+      cardElement.querySelector('.annual-engagement-search').addEventListener('input', function () { renderOptions(key, this.value); });
+      cardElement.querySelector('.annual-engagement-search').addEventListener('focus', function () { renderOptions(key, this.value); });
+      cardElement.querySelector('.annual-engagement-submit').addEventListener('click', function () { submitVote(key); });
+    });
+  }
+
+  function openVoting() { closeModal(); switchCreatorTab('annual-voting'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function closeModal() { document.getElementById('annual-engagement-modal').hidden = true; sessionStorage.setItem('annual_engagement_modal_seen', '1'); }
+  function completed() { return ['community_heart', 'community_choice'].filter(function (key) { return saved[key].length; }).length; }
+  function updateProgress() {
+    var count = completed();
+    document.getElementById('annual-engagement-progress').textContent = count === 2 ? '✓ Both ballots submitted' : count + '/2 ballots submitted';
+    document.getElementById('annual-engagement-dot').classList.toggle('complete', count === 2);
+  }
+
+  async function load() {
+    injectUi();
+    await Promise.all([loadReservation(), loadVotes()]);
+    if (completed() < 2 && !sessionStorage.getItem('annual_engagement_modal_seen')) document.getElementById('annual-engagement-modal').hidden = false;
+  }
+
+  async function loadReservation() {
+    var button = document.getElementById('annual-engagement-reservation-button');
+    var status = document.getElementById('annual-engagement-reservation-status');
+    try {
+      var result = await request('creator-auth', 'annual_report_reservation');
+      renderReservation(result.reserved === true);
+    } catch (error) { button.disabled = false; status.textContent = 'Reservation status is temporarily unavailable. Please try again.'; }
+  }
+
+  function renderReservation(reserved) {
+    var button = document.getElementById('annual-engagement-reservation-button');
+    var status = document.getElementById('annual-engagement-reservation-status');
+    button.disabled = reserved;
+    button.classList.toggle('reserved', reserved);
+    button.textContent = reserved ? '✓ Report Reserved' : 'Reserve My Report';
+    status.textContent = reserved ? 'Your reservation is saved. The report entrance will appear here when the yearbook opens.' : 'Reserve once now. Your choice is saved to your Creator account.';
+  }
+
+  async function reserve() {
+    var button = document.getElementById('annual-engagement-reservation-button');
+    button.disabled = true; button.textContent = 'Reserving...';
+    try { var result = await request('creator-auth', 'reserve_annual_report'); renderReservation(result.reserved === true); showToast('Your 2026 Creator Yearbook is reserved!', 'success'); }
+    catch (error) { button.disabled = false; button.textContent = 'Try Again'; showToast(error.message, 'error'); }
+  }
+
+  async function loadVotes() {
+    try {
+      var result = await request('annual-engagement', 'state');
+      candidates = result.candidates || [];
+      (result.ballots || []).forEach(function (ballot) { saved[ballot.award_key] = ballot.nominee_creator_ids || []; state[ballot.award_key] = saved[ballot.award_key].slice(); });
+      ['community_heart', 'community_choice'].forEach(function (key) { renderOptions(key, ''); renderSelection(key); });
+      updateProgress();
+    } catch (error) { document.getElementById('annual-engagement-progress').textContent = error.message; }
+  }
+
+  function renderOptions(key, query) {
+    var cardElement = document.querySelector('[data-award="' + key + '"]');
+    var root = cardElement.querySelector('.annual-engagement-options');
+    if (saved[key].length) { root.innerHTML = ''; return; }
+    var needle = String(query || '').trim().toLowerCase();
+    root.innerHTML = candidates.filter(function (candidate) { return state[key].indexOf(candidate.id) < 0 && (!needle || candidate.name.toLowerCase().indexOf(needle) >= 0); }).map(function (candidate) {
+      return '<button class="annual-engagement-option" type="button" data-id="' + candidate.id + '" ' + (candidate.self ? 'disabled' : '') + '><strong>' + esc(candidate.name) + (candidate.self ? ' · You' : '') + '</strong><span>' + esc(candidate.tier) + '</span></button>';
+    }).join('');
+    root.querySelectorAll('button:not(:disabled)').forEach(function (button) { button.addEventListener('click', function () { choose(key, this.dataset.id); }); });
+  }
+
+  function choose(key, id) { if (state[key].length >= 3 || saved[key].length) return; state[key].push(id); renderOptions(key, ''); renderSelection(key); }
+  function remove(key, id) { if (saved[key].length) return; state[key] = state[key].filter(function (value) { return value !== id; }); renderOptions(key, ''); renderSelection(key); }
+  function renderSelection(key) {
+    var cardElement = document.querySelector('[data-award="' + key + '"]');
+    var root = cardElement.querySelector('.annual-engagement-selected');
+    var locked = saved[key].length > 0;
+    var html = state[key].map(function (id, index) { var candidate = candidates.find(function (item) { return item.id === id; }); return '<div class="annual-engagement-choice"><span>' + (index + 1) + '</span><strong>' + esc(candidate ? candidate.name : 'Creator') + '</strong>' + (locked ? '<span>✓</span>' : '<button type="button" data-id="' + id + '">×</button>') + '</div>'; });
+    while (html.length < 3) html.push('<div class="annual-engagement-slot">Choice ' + (html.length + 1) + ' · Optional</div>');
+    root.innerHTML = html.join('');
+    root.querySelectorAll('button').forEach(function (button) { button.addEventListener('click', function () { remove(key, this.dataset.id); }); });
+    var submit = cardElement.querySelector('.annual-engagement-submit');
+    submit.disabled = locked || !state[key].length;
+    submit.textContent = locked ? '✓ Vote Submitted · Final' : 'Submit Final Vote';
+    cardElement.querySelector('.annual-engagement-search').disabled = locked;
+  }
+
+  async function submitVote(key) {
+    if (!state[key].length || saved[key].length || !window.confirm('Submit this ballot? You will not be able to change it afterward.')) return;
+    var button = document.querySelector('[data-award="' + key + '"] .annual-engagement-submit');
+    button.disabled = true; button.textContent = 'Submitting...';
+    try { await request('annual-engagement', 'submit', { award_key: key, nominee_creator_ids: state[key] }); saved[key] = state[key].slice(); renderSelection(key); updateProgress(); showToast('Your final vote has been submitted.', 'success'); }
+    catch (error) { button.disabled = false; button.textContent = 'Submit Final Vote'; showToast(error.message, 'error'); }
+  }
+
+  function start() {
+    injectUi();
+    var original = window.showDashboard;
+    window.showDashboard = function () { var result = original.apply(this, arguments); setTimeout(load, 80); return result; };
+    if (window.currentUser) setTimeout(load, 80);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
