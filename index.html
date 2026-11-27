@@ -1612,7 +1612,10 @@ async function refreshCreatorSessionIfNeeded() {
     headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ refresh_token: creatorAuthSession.refresh_token })
   });
-  if (!response.ok) throw new Error('Creator session expired');
+  if (!response.ok) {
+    clearCreatorAuthSession();
+    return;
+  }
   var refreshed = await response.json();
   creatorAuthSession = {
     access_token: refreshed.access_token,
@@ -1784,9 +1787,9 @@ async function login() {
     }, 20000);
     var result = await response.json().catch(function() { return {}; });
     if (!response.ok || !result.challenge_id) {
-      var deliveryError = new Error(result.error || 'We could not deliver a verification code to the Discord account linked to these creator details.');
-      deliveryError.code = 'CODE_NOT_DELIVERED';
-      throw deliveryError;
+      var loginError = new Error(result.error || 'We could not match an active Creator account with that Game UID and System ID.');
+      loginError.code = result.code || 'LOGIN_REQUEST_FAILED';
+      throw loginError;
     }
     pendingLoginChallenge = { id: result.challenge_id, uid: uid, account_id: accountId };
     document.getElementById('input-uid').disabled = true;
@@ -1806,7 +1809,9 @@ async function login() {
     if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = currentLoginButtonLabel(); }
     var loginStatus = document.getElementById('login-status');
     if (loginStatus) {
-      if (e.code === 'CODE_NOT_DELIVERED') {
+      if (e.code === 'CREATOR_DETAILS_NOT_FOUND') {
+        loginStatus.innerHTML = '<span style="color:#b4235d;font-weight:800;">Creator details did not match.</span><br>Enter the exact Game UID and 19-digit System ID registered to your Creator account. The Game UID is case-sensitive.<br><span style="color:#76536a;">If you recently changed accounts or still cannot log in, post only your Discord username in <strong>#town-service-station</strong>. Never post your System ID publicly.</span>';
+      } else if (e.code === 'CODE_NOT_DELIVERED') {
         loginStatus.innerHTML = '<span style="color:#b4235d;font-weight:800;">Code not delivered.</span><br>Check that your Game UID and 19-digit System ID are exact, you are still in the official creator Discord, and direct messages from server members are enabled.<br><span style="color:#76536a;">If it still fails, post your Discord username in <strong>#town-service-station</strong>. Never post your System ID publicly.</span>';
       } else {
         loginStatus.textContent = errMsg;
