@@ -720,9 +720,9 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
       <input type="text" id="reg-account-id" placeholder="System ID (numbers starting with 6)" inputmode="numeric" style="margin-bottom:8px;">
       <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:8px;">Find it: login page → Customer Service Center → Tickets Center.</span>
 
-      <label>Game UID (exactly 12 letters) *</label>
-      <input type="text" id="reg-game-uid" placeholder="12-letter Game UID" minlength="12" maxlength="12" pattern="[A-Za-z]{12}" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-bottom:8px;">
-      <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:8px;line-height:1.5;"><strong>Do not enter your character name, Discord name, or System ID.</strong> Your Game UID is the unique 12-letter code shown after you launch the game → tap your avatar → profile page.</span>
+      <label>Game UID (letters only) *</label>
+      <input type="text" id="reg-game-uid" placeholder="Letter code from your game profile — not your name" pattern="[A-Za-z]+" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-bottom:8px;">
+      <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:8px;line-height:1.5;"><strong>Do not enter your character name, Discord name, or System ID.</strong> Copy the unique letter code shown after you launch the game → tap your avatar → profile page. Game UID length may vary.</span>
       
       <label>Full Legal Name *</label>
       <input type="text" id="reg-fullname" placeholder="Full legal name" style="margin-bottom:8px;">
@@ -2801,7 +2801,7 @@ async function registerCreator() {
   if (!accountId) { status.textContent = '❌ Please enter your System ID'; status.style.color = '#e74c3c'; return; }
   if (!/^6\d{18}$/.test(accountId)) { status.textContent = '❌ System ID must start with 6 and contain exactly 19 digits'; status.style.color = '#e74c3c'; return; }
   if (!gameUid) { status.textContent = '❌ Please enter your Game UID'; status.style.color = '#e74c3c'; return; }
-  if (!/^[A-Za-z]{12}$/.test(gameUid)) { status.textContent = '❌ Game UID must be exactly 12 letters. Do not enter your character name, Discord name, or System ID.'; status.style.color = '#e74c3c'; return; }
+  if (!/^[A-Za-z]+$/.test(gameUid)) { status.textContent = '❌ Game UID can contain letters only. Copy the UID from your game profile; do not enter your character name, Discord name, or System ID.'; status.style.color = '#e74c3c'; return; }
   if (!fullname) { status.textContent = '❌ Please enter your full legal name'; status.style.color = '#e74c3c'; return; }
   if (!server) { status.textContent = '❌ Please select your server'; status.style.color = '#e74c3c'; return; }
   if (!street || !city || !state || !zip || !country) { status.textContent = '❌ Please fill in all shipping address fields'; status.style.color = '#e74c3c'; return; }
