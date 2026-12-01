@@ -309,6 +309,7 @@ button,.btn,.tab,.btn-qty,select,input,textarea,a{touch-action:manipulation;-web
 #creator-tab-redeem .reward-name{font-size:15px;color:#633149;font-weight:900;line-height:1.25}
 #creator-tab-redeem .reward-desc{max-width:none;margin-top:5px;color:#806b75;font-size:11px;line-height:1.45}
 #creator-tab-redeem .qty-selector{display:grid;grid-template-columns:34px 28px 34px;align-items:center;gap:6px;padding:0!important}
+.gift-card-variants{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gift-card-variant{min-height:34px;padding:7px 9px;border:1px solid var(--portal-line,#d7cad2);border-radius:6px;background:var(--portal-panel,#fff);color:inherit;font-size:11px;font-weight:800;cursor:pointer}.gift-card-variant.active{border-color:#a77cff;background:rgba(167,124,255,.18);box-shadow:0 0 0 2px rgba(167,124,255,.12)}
 #creator-tab-redeem .btn-qty{width:34px;height:34px;padding:0!important;border:1px solid #b58ca2!important;background:#fff!important;color:#763b5a!important;box-shadow:none!important;font-size:18px!important}
 #creator-tab-redeem .btn-qty:not(:disabled):hover{background:#f9e7f0!important;border-color:#a94382!important}
 #creator-tab-redeem .btn-qty:disabled{opacity:.35}.qty-value{font-size:18px!important;text-align:center;color:#593547!important}
@@ -828,6 +829,15 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
       <div class="community-milestone-track"><div id="community-milestone-fill" class="community-milestone-fill" style="width:0%"></div></div>
       <div class="community-milestone-foot"><span id="community-milestone-status">Loading community progress...</span><span class="community-milestone-refer">Creator activities and deadlines follow the latest official Discord announcement.</span></div>
     </div>
+    <section id="annual-report-reservation" class="annual-report-reservation" aria-live="polite">
+      <div class="annual-report-reservation-copy">
+        <span class="annual-report-kicker">2026 CREATOR YEARBOOK</span>
+        <h2>Your year deserves its own story.</h2>
+        <p>Your personal report will bring together your works, creative milestones, platform activity, and moments from the Creator Program.</p>
+        <span id="annual-report-reservation-status" class="annual-report-reservation-status">Checking your reservation...</span>
+      </div>
+      <button type="button" id="annual-report-reservation-button" class="annual-report-reservation-button" onclick="reserveAnnualReport()" disabled>Reserve My Report</button>
+    </section>
     <!-- Redeem Tab -->
     <div id="creator-tab-redeem" class="tab-content">
       <div class="nav-bar"><button class="nav-back" onclick="logout()">‹ Back</button><span class="nav-title">🎁 Redeem Rewards</span></div>
@@ -1550,6 +1560,40 @@ async function fetchCurrentCampaignAccess() {
 }
 let selections = {};
 let editingRedemption = null;
+let giftCardBrand = 'google_play';
+const GIFT_CARD_VARIANTS = [
+  { id:'google_play', label:'Google Play', icon:'▶', amount:'$10 Google Play Gift Card' },
+  { id:'apple', label:'Apple', icon:'', amount:'$10 Apple Gift Card' },
+  { id:'razer_gold', label:'Razer Gold', icon:'◆', amount:'$10 Razer Gold' }
+];
+
+function digitalGiftCardChoicesEnabled() {
+  return currentPeriod >= '2026-12' || Date.now() >= Date.parse('2026-12-01T00:00:00-07:00');
+}
+function getGiftCardVariant() {
+  return GIFT_CARD_VARIANTS.find(function(item) { return item.id === giftCardBrand; }) || GIFT_CARD_VARIANTS[0];
+}
+function selectGiftCardBrand(brand) {
+  if (!GIFT_CARD_VARIANTS.some(function(item) { return item.id === brand; })) return;
+  giftCardBrand = brand;
+  document.querySelectorAll('.gift-card-variant').forEach(function(button) {
+    button.classList.toggle('active', button.dataset.brand === brand);
+    button.setAttribute('aria-pressed', String(button.dataset.brand === brand));
+  });
+  updateUI();
+}
+function giftCardBrandFromOrder(order) {
+  var text = String((order && order.option_name) || '') + ' ' + String((order && order.reward_amount) || '');
+  if (/razer\s*gold/i.test(text)) return 'razer_gold';
+  if (/apple/i.test(text)) return 'apple';
+  return 'google_play';
+}
+function rewardSelectionName(opt) {
+  return opt.id === 'gplay' && digitalGiftCardChoicesEnabled() ? getGiftCardVariant().label + ' Gift Card' : opt.name;
+}
+function rewardSelectionAmount(opt) {
+  return opt.id === 'gplay' && digitalGiftCardChoicesEnabled() ? getGiftCardVariant().amount : opt.amount;
+}
 
 // Load current period from campaign_config on page load
 async function loadCurrentPeriod() {
@@ -1969,6 +2013,7 @@ function initSubmitTab() {
 
 function showDashboard() {
   loadCommunityMilestone();
+  loadAnnualReportReservation();
   updateShowcaseCampaignCopy();
   // Check the single newcomer month used by registration and settlement.
   setTimeout(function() {
@@ -2051,6 +2096,67 @@ function showDashboard() {
   loadOrders();
 }
 
+async function annualReportReservationRequest(action) {
+  var response = await fetchWithTimeout(SUPABASE_URL + '/functions/v1/creator-auth', {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: action, data: { project_key: PROJECT_KEY, year: 2026 } })
+  }, 20000);
+  var result = await response.json().catch(function() { return {}; });
+  if (!response.ok || !result.ok) throw new Error(result.error || 'Annual report reservation is temporarily unavailable');
+  return result;
+}
+
+function renderAnnualReportReservation(reserved) {
+  var button = document.getElementById('annual-report-reservation-button');
+  var status = document.getElementById('annual-report-reservation-status');
+  if (!button || !status) return;
+  button.disabled = false;
+  if (reserved) {
+    button.textContent = '✓ Report Reserved';
+    button.classList.add('reserved');
+    button.disabled = true;
+    status.textContent = 'Your reservation is saved. Your report entrance will appear here when the 2026 Yearbook opens.';
+  } else {
+    button.textContent = 'Reserve My Report';
+    button.classList.remove('reserved');
+    status.textContent = 'Reserve once now. You will not need to enter your information again.';
+  }
+}
+
+async function loadAnnualReportReservation() {
+  var button = document.getElementById('annual-report-reservation-button');
+  var status = document.getElementById('annual-report-reservation-status');
+  if (!button || !status || !currentUser) return;
+  button.disabled = true;
+  status.textContent = 'Checking your reservation...';
+  try {
+    var result = await annualReportReservationRequest('annual_report_reservation');
+    renderAnnualReportReservation(result.reserved === true);
+  } catch (error) {
+    button.disabled = false;
+    status.textContent = 'Reservation status is temporarily unavailable. Please try again.';
+  }
+}
+
+async function reserveAnnualReport() {
+  var button = document.getElementById('annual-report-reservation-button');
+  var status = document.getElementById('annual-report-reservation-status');
+  if (!button || !status) return;
+  button.disabled = true;
+  button.textContent = 'Reserving...';
+  try {
+    var result = await annualReportReservationRequest('reserve_annual_report');
+    renderAnnualReportReservation(result.reserved === true);
+    showToast('Your 2026 Creator Yearbook is reserved!', 'success');
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = 'Try Again';
+    status.textContent = error.message || 'Reservation failed. Please try again.';
+    showToast(status.textContent, 'error');
+  }
+}
+
 function updateShowcaseCampaignCopy() {
   var title = document.getElementById('showcase-title');
   var description = document.getElementById('showcase-description');
@@ -2108,7 +2214,9 @@ function renderOptions(initialSelections) {
     const row = document.createElement('div');
     row.className = 'reward-row';
     row.dataset.rewardId = opt.id;
-    row.innerHTML = '<div><div class="reward-name">' + opt.name + '</div><div class="reward-desc">' + opt.desc + '</div></div>' +
+    var isDigitalGiftCard = opt.id === 'gplay' && digitalGiftCardChoicesEnabled();
+    var variants = isDigitalGiftCard ? '<div class="gift-card-variants" aria-label="Choose a digital gift card"><button type="button" class="gift-card-variant active" data-brand="google_play" aria-pressed="true" onclick="selectGiftCardBrand(&quot;google_play&quot;)">▶ Google Play</button><button type="button" class="gift-card-variant" data-brand="apple" aria-pressed="false" onclick="selectGiftCardBrand(&quot;apple&quot;)"> Apple</button><button type="button" class="gift-card-variant" data-brand="razer_gold" aria-pressed="false" onclick="selectGiftCardBrand(&quot;razer_gold&quot;)">◆ Razer Gold</button></div>' : '';
+    row.innerHTML = '<div><div class="reward-name">' + (isDigitalGiftCard ? '🎁 $10 Digital Gift Card' : opt.name) + '</div><div class="reward-desc">' + (isDigitalGiftCard ? '2 Points = $10 · choose one card type' : opt.desc) + '</div>' + variants + '</div>' +
       '<div class="qty-selector">' +
         '<button class="btn-qty" id="m-' + opt.id + '" onclick="changeQty(&quot;' + opt.id + '&quot;,-1)">−</button>' +
         '<span class="qty-value" id="q-' + opt.id + '">0</span>' +
@@ -2116,6 +2224,7 @@ function renderOptions(initialSelections) {
       '</div>';
     container.appendChild(row);
   });
+  if (digitalGiftCardChoicesEnabled()) selectGiftCardBrand(giftCardBrand);
 
   const footer = document.createElement('div');
   footer.id = 'sel-footer'; footer.style.cssText = 'margin-top:12px;';
@@ -2148,7 +2257,7 @@ function updateUI() {
   }
   const rem = bal - totalCost;
   footer.innerHTML = '<div style="font-size:14px;font-weight:600;">Total: ' + totalCost + ' pts <span style="color:' + (rem >= 0 ? 'var(--pink-dark)' : '#e74c3c') + ';">(rem ' + rem + ' pts)</span></div>' +
-    '<div style="font-size:12px;color:var(--text-light);margin:4px 0 8px;">' + chosen.map(s => s.name + ' ×' + selections[s.id]).join(' · ') + '</div>';
+    '<div style="font-size:12px;color:var(--text-light);margin:4px 0 8px;">' + chosen.map(s => rewardSelectionName(s) + ' ×' + selections[s.id]).join(' · ') + '</div>';
 
   var redeemButton = document.getElementById('btn-redeem');
   redeemButton.disabled = !redemptionOpen || totalCost === 0;
@@ -2179,7 +2288,7 @@ async function editPendingRedemption(requestId) {
     return;
   }
   try {
-    var response = await supabaseFetch(SUPABASE_URL + '/rest/v1/redemption_orders?uid=eq.' + encodeURIComponent(currentUser.uid) + '&period=eq.' + encodeURIComponent(currentPeriod) + '&request_id=eq.' + encodeURIComponent(requestId) + '&points_spent=gt.0&status=eq.pending&select=id,request_id,option_type,points_spent');
+    var response = await supabaseFetch(SUPABASE_URL + '/rest/v1/redemption_orders?uid=eq.' + encodeURIComponent(currentUser.uid) + '&period=eq.' + encodeURIComponent(currentPeriod) + '&request_id=eq.' + encodeURIComponent(requestId) + '&points_spent=gt.0&status=eq.pending&select=id,request_id,option_type,option_name,reward_amount,points_spent');
     if (!response.ok) throw new Error('Unable to load your pending reward selection.');
     var rows = await response.json() || [];
     if (!rows.length) throw new Error('This reward selection is no longer pending and cannot be edited.');
@@ -2188,6 +2297,7 @@ async function editPendingRedemption(requestId) {
     rows.forEach(function(row) {
       var reward = REWARDS.find(function(item) { return item.id === row.option_type; });
       if (reward && reward.cost > 0) loadedSelections[reward.id] = Math.max(0, Math.round((Number(row.points_spent) || 0) / reward.cost));
+      if (row.option_type === 'gplay') giftCardBrand = giftCardBrandFromOrder(row);
     });
     editingRedemption = { requestId: requestId, oldTotal: oldTotal };
     renderOptions(loadedSelections);
@@ -2252,15 +2362,15 @@ async function redeem() {
         discord_name: currentUser.discord_name,
         koc_name: currentUser.name || '',
         option_type: opt.id,
-        option_name: opt.name + ' ×' + qty,
+        option_name: rewardSelectionName(opt) + ' ×' + qty,
         points_spent: opt.cost * qty,
-        reward_amount: qty + 'x ' + opt.amount,
+        reward_amount: qty + 'x ' + rewardSelectionAmount(opt),
         contact_info: (opt.id === 'merch') ? contact : '',
         period: currentPeriod
       };
     });
 
-    var summary = chosen.map(function(opt) { return '• ' + opt.name + ' ×' + selections[opt.id] + ' = ' + (opt.cost * selections[opt.id]) + ' pts'; }).join('\n');
+    var summary = chosen.map(function(opt) { return '• ' + rewardSelectionName(opt) + ' ×' + selections[opt.id] + ' = ' + (opt.cost * selections[opt.id]) + ' pts'; }).join('\n');
     var oldTotal = editingRedemption ? editingRedemption.oldTotal : 0;
     var confirmationTitle = editingRedemption ? 'Replace your pending reward selection?' : 'Confirm redemption?';
     var differenceText = editingRedemption ? '\nPrevious total: ' + oldTotal + ' pts\nDifference: ' + (totalCost - oldTotal >= 0 ? '+' : '') + (totalCost - oldTotal) + ' pts' : '';
@@ -2433,9 +2543,10 @@ function renderCreatorFulfillment(row, order) {
     return '<div class="reward-status-card"><div class="reward-status-title"><span>⏳ Reward Status</span><span>Processing</span></div><div class="reward-status-note">' + esc(waiting) + '</div></div>';
   }
   if (row.reward_type === 'gplay') {
-    var isRazerGold = /razer\s*gold/i.test(String(row.reward_note || ''));
+    var giftCardText = String(row.reward_note || '') + ' ' + String((order && order.option_name) || '') + ' ' + String((order && order.reward_amount) || '');
+    var giftCardLabel = /razer\s*gold/i.test(giftCardText) ? 'Razer Gold' : /apple/i.test(giftCardText) ? 'Apple Gift Card' : 'Google Play';
     var codes = Array.isArray(row.gift_codes) ? row.gift_codes : [];
-    return '<div class="reward-status-card"><div class="reward-status-title"><span>🎮 ' + (isRazerGold ? 'Razer Gold Code Ready' : 'Google Play Code Ready') + '</span><span>Ready</span></div>' +
+    return '<div class="reward-status-card"><div class="reward-status-title"><span>🎁 ' + giftCardLabel + ' Code Ready</span><span>Ready</span></div>' +
       '<div class="reward-status-note">Redeem each code in the matching account or region. Keep these codes private.</div>' +
       codes.map(function(code) { return '<div class="reward-code-row"><span class="reward-code">' + esc(code) + '</span><button class="reward-copy-btn" data-copy-value="' + escAttr(code) + '" onclick="copyRewardValue(this.dataset.copyValue,this)">Copy</button></div>'; }).join('') + '</div>';
   }
@@ -3392,6 +3503,17 @@ setTimeout(openLocalDashboardPreview, 650);
 </script>
 
 <style id="creator-portal-dashboard-final-guard">
+body #step-dashboard .annual-report-reservation{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;margin:14px 0 18px;padding:24px;overflow:hidden;border:1px solid rgba(165,140,255,.4);border-radius:12px;background:linear-gradient(135deg,#15182a 0%,#20203b 48%,#2c1d3b 100%);box-shadow:0 18px 42px rgba(0,0,0,.24)}
+body #step-dashboard .annual-report-reservation:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 12%,rgba(94,215,242,.16),transparent 34%),radial-gradient(circle at 88% 82%,rgba(240,109,171,.18),transparent 38%);pointer-events:none}
+body #step-dashboard .annual-report-reservation-copy,body #step-dashboard .annual-report-reservation-button{position:relative;z-index:1}
+body #step-dashboard .annual-report-kicker{display:block;margin-bottom:7px;color:#9beaff;font-size:12px!important;font-weight:850;letter-spacing:.12em}
+body #step-dashboard .annual-report-reservation h2{margin:0 0 8px;color:#fff;font-size:24px;line-height:1.2;letter-spacing:0}
+body #step-dashboard .annual-report-reservation p{max-width:700px;margin:0 0 10px;color:#d3d8e6!important;font-size:14px!important;line-height:1.6!important}
+body #step-dashboard .annual-report-reservation-status{display:block;color:#b9c3d9;font-size:13px!important;line-height:1.5}
+body #step-dashboard .annual-report-reservation-button{min-width:184px;min-height:48px;padding:12px 18px;border:1px solid rgba(255,255,255,.24);border-radius:10px;background:linear-gradient(135deg,#5865f2,#9b6df2,#ee6fae);color:#fff;font-size:14px;font-weight:800;letter-spacing:0;box-shadow:0 10px 28px rgba(88,101,242,.28);cursor:pointer}
+body #step-dashboard .annual-report-reservation-button:disabled{cursor:default;opacity:.68}
+body #step-dashboard .annual-report-reservation-button.reserved{background:#243243;border-color:#4fd1a1;color:#a9f4d5;box-shadow:none}
+@media(max-width:700px){body #step-dashboard .annual-report-reservation{grid-template-columns:1fr;padding:20px;gap:16px}body #step-dashboard .annual-report-reservation h2{font-size:21px}body #step-dashboard .annual-report-reservation-button{width:100%;min-width:0}}
 body #step-dashboard{color:var(--portal-text)!important}
 body #step-dashboard{font-size:15px!important;line-height:1.6!important}
 body #step-dashboard p,
