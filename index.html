@@ -343,6 +343,17 @@ button,.btn,.tab,.btn-qty,select,input,textarea,a{touch-action:manipulation;-web
 #creator-tab-history .submission-record-card{position:relative;border:2px solid #d1b4c4!important;border-left:6px solid #9d62cd!important;border-radius:6px;background:linear-gradient(110deg,#fff,#fff8fb 55%,#f6f0ff)!important;background-size:180% 100%!important;box-shadow:3px 4px 0 rgba(120,57,91,.13)!important;animation:rewardIdleGlow 7s ease-in-out infinite}
 #creator-tab-history .submission-status{border-width:1px!important;border-radius:4px;box-shadow:2px 2px 0 rgba(80,36,63,.1)}
 #creator-tab-history .submission-record-score{display:inline-block;padding:4px 7px;background:#fff0c5;border:1px solid #e0b649;color:#8b5800}
+#creator-tab-history .submission-links-details{margin-top:14px;border-top:1px solid var(--portal-line,#d1b4c4);padding-top:11px}
+#creator-tab-history .submission-links-details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:8px 10px;border:1px solid var(--portal-line,#d1b4c4);border-radius:7px;background:rgba(115,96,178,.10);color:inherit;font-size:12px;font-weight:800;cursor:pointer;list-style:none}
+#creator-tab-history .submission-links-details summary::-webkit-details-marker{display:none}
+#creator-tab-history .submission-links-details summary:after{content:'+';font-size:20px;line-height:1}
+#creator-tab-history .submission-links-details[open] summary:after{content:'−'}
+#creator-tab-history .submission-links-list{display:grid;gap:8px;margin-top:9px}
+#creator-tab-history .submission-link-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px;border:1px solid var(--portal-line,#d1b4c4);border-radius:7px;background:rgba(10,13,21,.20)}
+#creator-tab-history .submission-link-platform{padding:3px 6px;border-radius:4px;background:#252c40;color:#dce4f4;font-size:10px;font-weight:800;white-space:nowrap}
+#creator-tab-history .submission-link-url{min-width:0;overflow-wrap:anywhere;word-break:break-word;color:inherit;font-size:11px;line-height:1.45;text-decoration:none}
+#creator-tab-history .submission-link-open{display:inline-grid;place-items:center;width:32px;height:32px;border:1px solid #52617e;border-radius:6px;color:#dce8ff;text-decoration:none;font-size:15px}
+@media(max-width:560px){#creator-tab-history .submission-link-row{grid-template-columns:auto minmax(0,1fr)}#creator-tab-history .submission-link-open{grid-column:1/-1;width:100%;height:34px}#creator-tab-history .submission-links-details summary{font-size:11px}}
 /* FAQ workspace */
 #creator-tab-faq>div[style*="linear-gradient(135deg,#fce4ec"]{position:relative;padding:18px!important;border:2px solid #b26d96!important;border-radius:6px!important;background:linear-gradient(120deg,#fff1f7,#eee7ff,#eaf7ff,#fff1f7)!important;background-size:300% 100%!important;box-shadow:4px 4px 0 rgba(185,47,114,.2),0 0 18px rgba(155,92,204,.2)!important;animation:workspaceTitleFlow 8s linear infinite}
 #creator-tab-faq>div[style*="linear-gradient(135deg,#fce4ec"] a{border:2px solid #8d4069!important;border-radius:5px!important;background:linear-gradient(90deg,#df4e95,#9561cf,#df4e95)!important;background-size:220% 100%!important;box-shadow:3px 3px 0 rgba(109,45,79,.22),0 0 14px rgba(155,92,204,.25)!important;animation:portalButtonSweep 4s linear infinite}
@@ -3164,6 +3175,25 @@ function getPrevMonth(ym) {
   m--; if (m < 1) { m = 12; y--; }
   return y + '-' + String(m).padStart(2,'0');
 }
+function getSubmissionLinkPlatform(link) {
+  var normalized = String(link || '').toLowerCase();
+  if (normalized.indexOf('tiktok.com') >= 0) return 'TikTok';
+  if (normalized.indexOf('youtube.com') >= 0 || normalized.indexOf('youtu.be') >= 0) return 'YouTube';
+  if (normalized.indexOf('instagram.com') >= 0) return 'Instagram';
+  if (normalized.indexOf('facebook.com') >= 0 || normalized.indexOf('fb.com') >= 0) return 'Facebook';
+  if (normalized.indexOf('reddit.com') >= 0) return 'Reddit';
+  if (normalized.indexOf('pinterest.') >= 0 || normalized.indexOf('pin.it') >= 0) return 'Pinterest';
+  if (normalized.indexOf('twitter.com') >= 0 || normalized.indexOf('x.com') >= 0) return 'X';
+  return 'Link';
+}
+function renderSubmittedLinkDetails(submission) {
+  var links = splitLinks(submission.links_engagement).concat(splitLinks(submission.links_views));
+  if (!links.length) return '';
+  return '<details class="submission-links-details"><summary><span>🔗 View submitted links</span><span>' + links.length + ' total</span></summary><div class="submission-links-list">' + links.map(function(link) {
+    var platform = getSubmissionLinkPlatform(link);
+    return '<div class="submission-link-row"><span class="submission-link-platform">' + esc(platform) + '</span><a class="submission-link-url" href="' + escAttr(link) + '" target="_blank" rel="noopener noreferrer">' + esc(link) + '</a><a class="submission-link-open" href="' + escAttr(link) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + escAttr(platform) + ' link">↗</a></div>';
+  }).join('') + '</div></details>';
+}
 function renderMonthView(ym, months, byMonth, ptLogs, container, countEl, periodLabel) {
   window._subViewMonth = ym;
   var subs = (byMonth[ym] || []).slice().sort(function(a, b) {
@@ -3326,7 +3356,8 @@ function renderMonthView(ym, months, byMonth, ptLogs, container, countEl, period
       if (status === 'scored' && isShowcase) html += '<div class="submission-record-score">Showcase Bonus: +' + Number(submission.points_earned || 1) + '</div>';
       if (status === 'pending') html += '<div class="submission-record-meta">Waiting for monthly review and scoring.</div>';
       if (status === 'rejected') html += '<div class="submission-record-meta">This entry does not count toward your submission limit or Continuous Creation reward.</div>';
-      html += '</div><span class="submission-status submission-status-' + esc(status) + '">' + statusLabel + '</span></div></div>';
+      html += '</div><span class="submission-status submission-status-' + esc(status) + '">' + statusLabel + '</span></div>';
+      html += renderSubmittedLinkDetails(submission) + '</div>';
     });
     html += '</div>';
   }
