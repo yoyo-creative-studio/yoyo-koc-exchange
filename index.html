@@ -1771,6 +1771,7 @@ async function loadCreatorRewardEvents() {
     console.error('Creator reward event load failed:', error);
   }
 }
+window.addEventListener('creator-reward-effects-ready', loadCreatorRewardEvents);
 
 function showToast(msg, type) {
   const t = document.getElementById('toast');
