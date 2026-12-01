@@ -19,7 +19,7 @@
   function injectUi() {
     if (document.getElementById('annual-engagement-reservation') || document.getElementById('annual-vote-dashboard-banner')) return;
     var milestone = document.querySelector('#step-dashboard .community-milestone');
-    if (milestone) milestone.insertAdjacentHTML('afterend', '<section id="annual-engagement-reservation" class="annual-engagement-reservation"><div class="annual-engagement-reservation-art"><img src="assets/annual-report/anniversary-letter.webp" alt="Yoyo Town first anniversary letter"></div><div class="annual-engagement-reservation-copy"><div class="annual-engagement-kicker">2026 CREATOR YEARBOOK · COMING JANUARY 2027</div><h2>Reserve your personal Creator Yearbook</h2><p>Your reservation saves your place for the personalized annual experience. The complete yearbook is not available yet.</p><span id="annual-engagement-reservation-status" class="annual-engagement-reservation-status">Checking your reservation...</span></div><button id="annual-engagement-reservation-button" class="annual-engagement-button" type="button" disabled>Reserve My Report</button></section>');
+    if (milestone && !document.getElementById('annual-report-reservation')) milestone.insertAdjacentHTML('afterend', '<section id="annual-engagement-reservation" class="annual-engagement-reservation"><div class="annual-engagement-reservation-art"><img src="assets/annual-report/anniversary-letter.webp" alt="Yoyo Town first anniversary letter"></div><div class="annual-engagement-reservation-copy"><div class="annual-engagement-kicker">2026 CREATOR YEARBOOK · COMING JANUARY 2027</div><h2>Reserve your personal Creator Yearbook</h2><p>Your reservation saves your place for the personalized annual experience. The complete yearbook is not available yet.</p><span id="annual-engagement-reservation-status" class="annual-engagement-reservation-status">Checking your reservation...</span></div><button id="annual-engagement-reservation-button" class="annual-engagement-button" type="button" disabled>Reserve My Report</button></section>');
     var tabs = document.querySelector('#step-dashboard .tabs');
     if (tabs) tabs.insertAdjacentHTML('beforeend', '<button class="tab annual-engagement-vote-tab" type="button" data-tab="annual-voting">🏆 Annual Awards<span id="annual-engagement-dot" class="annual-engagement-dot"></span></button>');
     var faq = document.getElementById('creator-tab-faq');
@@ -34,7 +34,7 @@
 
   function bindUi() {
     var reservation = document.getElementById('annual-engagement-reservation-button');
-    reservation.addEventListener('click', reserve);
+    if (reservation) reservation.addEventListener('click', reserve);
     document.querySelector('.annual-engagement-vote-tab').addEventListener('click', openVoting);
     document.querySelector('#creator-tab-annual-voting .nav-back').addEventListener('click', function () { switchCreatorTab('submit'); });
     document.querySelector('.annual-engagement-dialog-primary').addEventListener('click', openVoting);
@@ -66,6 +66,7 @@
   async function loadReservation() {
     var button = document.getElementById('annual-engagement-reservation-button');
     var status = document.getElementById('annual-engagement-reservation-status');
+    if (!button || !status) return;
     try {
       var result = await request('creator-auth', 'annual_report_reservation');
       renderReservation(result.reserved === true);
