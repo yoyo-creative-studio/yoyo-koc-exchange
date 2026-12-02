@@ -613,7 +613,7 @@ html[data-portal-theme="light"] textarea::placeholder{color:#8a93a5!important;-w
 </style>
 <script>
 function setPortalTheme(theme) {
-  var selected = 'dark';
+  var selected = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-portal-theme', selected);
   ['creator-portal-product-preview', 'creator-portal-dashboard-final-guard'].forEach(function(id) {
     var style = document.getElementById(id);
@@ -628,8 +628,8 @@ function setPortalTheme(theme) {
 }
 (function() {
   var saved = 'dark';
-  try { localStorage.setItem('creator_portal_theme_v2', 'dark'); } catch (error) {}
-  document.documentElement.setAttribute('data-portal-theme', 'dark');
+  try { saved = localStorage.getItem('creator_portal_theme_v2') || 'dark'; } catch (error) {}
+  document.documentElement.setAttribute('data-portal-theme', saved === 'light' ? 'light' : 'dark');
   document.addEventListener('DOMContentLoaded', function() {
     setPortalTheme(saved);
     var countryInput = document.getElementById('reg-country');
@@ -641,7 +641,7 @@ function setPortalTheme(theme) {
 })();
 </script>
 <style id="portal-theme-controls-persistent">
-.portal-theme-switch{display:none!important;align-items:center;gap:5px;width:max-content;margin:0;padding:5px;background:rgba(255,255,255,.88);border:1px solid rgba(120,72,104,.24);border-radius:10px;position:fixed;right:20px;top:20px;bottom:auto;z-index:80;box-shadow:0 8px 22px rgba(85,36,66,.14)}
+.portal-theme-switch{display:flex;align-items:center;gap:5px;width:max-content;margin:0;padding:5px;background:rgba(255,255,255,.88);border:1px solid rgba(120,72,104,.24);border-radius:10px;position:fixed;right:20px;top:20px;bottom:auto;z-index:80;box-shadow:0 8px 22px rgba(85,36,66,.14)}
 .portal-theme-button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:76px;height:38px;padding:0 10px;color:#70475b;background:transparent;border:1px solid transparent;border-radius:7px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;font-weight:750;line-height:1;cursor:pointer;transition:color .2s,background .2s,transform .2s,box-shadow .2s}
 .portal-theme-button>span:first-child{font-size:18px;line-height:1}
 .portal-theme-button:hover{color:#6d2448;background:rgba(255,255,255,.92);transform:translateY(-1px)}
@@ -659,7 +659,6 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
 }
 </style>
 <link rel="stylesheet" href="developer-credit.css">
-<link rel="stylesheet" href="assets/creator-lucky-draw.css?v=20261202r">
 <link rel="stylesheet" href="annual-engagement.css">
 </head>
 <body>
@@ -955,43 +954,13 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
 
     <!-- History Tab -->
     <div id="creator-tab-history" class="tab-content">
-      <div class="nav-bar"><button class="nav-back" onclick="logout()">‹ Back</button><span class="nav-title">🎯 My Missions</span></div>
+      <div class="nav-bar"><button class="nav-back" onclick="logout()">‹ Back</button><span class="nav-title">📋 My Submissions</span></div>
       <div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-          <div class="card-title" style="margin-bottom:0;">🎯 My Missions</div>
+          <div class="card-title" style="margin-bottom:0;">📋 My Submissions</div>
           <select id="submission-month-select" onchange="switchSubMonth(this.value)" style="min-width:150px;padding:8px 10px;border:1.5px solid var(--pink);border-radius:10px;background:white;color:var(--text);font-size:13px;font-weight:700;"></select>
         </div>
         <div id="submission-count" style="font-size:11px;color:var(--text-light);"></div>
-        <section id="creator-lucky-draw" class="creator-lucky-draw" aria-label="Monthly creator missions and lucky draw">
-          <div id="lucky-claim-effects" class="lucky-claim-effects" aria-hidden="true"></div>
-          <div class="lucky-draw-topline"><span class="lucky-draw-kicker">MONTHLY CREATOR MISSIONS</span><div class="lucky-draw-actions"><button class="lucky-record-button" type="button" onclick="toggleLuckyDrawRecords()">↺ <span>MY DRAW HISTORY</span></button><span class="lucky-draw-chances">🎟 <strong id="lucky-ticket-count">0</strong></span></div></div>
-          <div class="lucky-draw-layout">
-            <div class="lucky-board-wrap">
-              <div class="lucky-board">
-                <div class="lucky-board-lights"></div>
-                <div class="lucky-nine-grid" id="lucky-nine-grid">
-                  <div class="lucky-grid-cell" data-pos="0"><span>⭐</span><small>ALL REWARDS</small></div>
-                  <div class="lucky-grid-cell" data-pos="1"><span>🧸</span><small>PLUSH</small></div>
-                  <div class="lucky-grid-cell" data-pos="2"><span>🏅</span><small>STANDEE</small></div>
-                  <div class="lucky-grid-cell" data-pos="7"><span>💗</span><small>THANK YOU</small></div>
-                  <button class="lucky-grid-roll" id="lucky-grid-roll" type="button" onclick="previewLuckyDraw()"><strong>🎲</strong><span>DRAW</span></button>
-                  <div class="lucky-grid-cell" data-pos="3"><span>🎁</span><small>MERCH PICK</small></div>
-                  <div class="lucky-grid-cell" data-pos="6"><span>💗</span><small>THANK YOU</small></div>
-                  <div class="lucky-grid-cell" data-pos="5"><span>🐚</span><small>SHELLY PACK</small></div>
-                  <div class="lucky-grid-cell" data-pos="4"><span>📐</span><small>DESIGN PACK</small></div>
-                </div>
-              </div>
-              <div class="lucky-result" id="lucky-result">Claim a ticket, then tap DRAW.</div>
-              <div class="lucky-records" id="lucky-records" hidden><div class="lucky-records-head"><strong>MY DRAW HISTORY</strong><button type="button" onclick="toggleLuckyDrawRecords(false)" aria-label="Close draw history">×</button></div><div id="lucky-records-list"></div></div>
-            </div>
-            <div class="lucky-missions-panel">
-              <div class="lucky-missions-head"><div><span>MY MISSIONS</span><small id="lucky-period-label">Monthly progress</small></div><strong id="lucky-mission-summary">0 / 6</strong></div>
-              <div id="lucky-mission-list"></div>
-              <div class="lucky-tier-benefit"><span id="lucky-tier-icon">✅</span><div><strong id="lucky-tier-title">Certified Creator</strong><small id="lucky-tier-copy">Tier benefit is checked from Discord when the activity launches.</small></div><button id="lucky-tier-ticket" class="lucky-claim-button" type="button" disabled>LOCKED</button></div>
-            </div>
-          </div>
-        </section>
-        <div class="submission-history-heading"><strong>📋 Submission History</strong><span>Your saved links and review results</span></div>
         <div id="submissions-list"><div style="color:var(--text-light);font-size:13px;">Loading...</div></div>
       </div>
     </div>
@@ -1734,44 +1703,6 @@ async function fetchWithTimeout(url, opts = {}, ms = 15000) {
   finally { clearTimeout(id); }
 }
 
-async function acknowledgeCreatorRewardEvents(eventIds) {
-  if (!creatorAuthSession || !currentPeriod || !Array.isArray(eventIds) || !eventIds.length) return;
-  var response = await fetchWithTimeout(SUPABASE_URL + '/functions/v1/creator-auth', {
-    method: 'POST',
-    body: JSON.stringify({
-      action: 'creator_reward_events',
-      data: { project_key: PROJECT_KEY, period: currentPeriod, mode: 'acknowledge', event_ids: eventIds }
-    })
-  }, 15000);
-  if (!response.ok) throw new Error('Unable to acknowledge creator reward event');
-}
-
-async function loadCreatorRewardEvents() {
-  if (!creatorAuthSession || !currentUser || !currentPeriod || window._creatorRewardEventsActive) return;
-  window._creatorRewardEventsActive = true;
-  try {
-    var response = await fetchWithTimeout(SUPABASE_URL + '/functions/v1/creator-auth', {
-      method: 'POST',
-      body: JSON.stringify({ action: 'creator_reward_events', data: { project_key: PROJECT_KEY, period: currentPeriod, mode: 'fetch' } })
-    }, 20000);
-    var result = await response.json().catch(function() { return {}; });
-    if (!response.ok || !result.ok) throw new Error(result.error || 'Unable to load creator reward events');
-    var events = Array.isArray(result.events) ? result.events : [];
-    if (!events.length || typeof window.playCreatorRewardEventQueue !== 'function') {
-      window._creatorRewardEventsActive = false;
-      return;
-    }
-    window.playCreatorRewardEventQueue(events, function(eventIds) {
-      acknowledgeCreatorRewardEvents(eventIds).catch(function(error) { console.error('Reward event acknowledgement failed:', error); });
-    }, function() {
-      window._creatorRewardEventsActive = false;
-    });
-  } catch (error) {
-    window._creatorRewardEventsActive = false;
-    console.error('Creator reward event load failed:', error);
-  }
-}
-
 function showToast(msg, type) {
   const t = document.getElementById('toast');
   if (!t) return;
@@ -2175,7 +2106,6 @@ function showDashboard() {
   }, 50);
   renderOptions();
   loadOrders();
-  loadCreatorRewardEvents();
 }
 
 async function annualReportReservationRequest(action) {
@@ -3095,12 +3025,7 @@ async function submitWorks() {
     }
 
     showToast('✅ Submission received! Check My Submissions for review status.', 'success');
-    if (typeof window.playCreatorRewardEffect === 'function') {
-      var previousWorkCount = typeof window.getCreatorMissionWorkCount === 'function' ? window.getCreatorMissionWorkCount() : 0;
-      window.playCreatorRewardEffect('submission', { count: links.length, from: previousWorkCount, to: previousWorkCount + links.length });
-    }
     loadMySubmissions();
-    loadCreatorRewardEvents();
   } catch(e) {
     status.textContent = '❌ ' + e.message;
     status.style.color = '#e74c3c';
@@ -3440,7 +3365,6 @@ function renderMonthView(ym, months, byMonth, ptLogs, container, countEl, period
   }
 
   container.innerHTML = html;
-  if (typeof window.renderCreatorLuckyDraw === 'function') window.renderCreatorLuckyDraw(totalLinks, currentTier, ym);
   if (countEl) countEl.textContent = monthLabel + ' · ' + totalLinks + ' valid work links' + (showcaseSubs.length ? ' · ' + showcaseSubs.length + ' showcase' : '');
   if (periodLabel) periodLabel.textContent = monthLabel;
 }
@@ -4150,7 +4074,6 @@ body #step-dashboard #showcase-description span:last-child{
   body #step-dashboard #creator-tab-history .submission-record-art{left:9px!important;width:50px!important;height:50px!important}
 }
 </style>
-<script src="assets/creator-lucky-draw.js?v=20261202r"></script>
 <script src="annual-engagement.js"></script>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 
