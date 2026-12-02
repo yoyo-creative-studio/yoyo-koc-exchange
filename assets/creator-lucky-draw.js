@@ -262,5 +262,4 @@
       if(resumed&&typeof resumed.then==='function')resumed.then(startSpin).catch(startSpin);else startSpin();
     }else startSpin();
   };
-  window.dispatchEvent(new Event('creator-reward-effects-ready'));
 })();
