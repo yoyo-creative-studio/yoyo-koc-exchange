@@ -1843,6 +1843,10 @@ async function login() {
       body: JSON.stringify({ action: 'request_code', data: { project_key: PROJECT_KEY, uid: uid, account_id: accountId } })
     }, 20000);
     var result = await response.json().catch(function() { return {}; });
+    if (response.ok && result.session) {
+      await completeCreatorLogin(result.session, statusEl);
+      return;
+    }
     if (!response.ok || !result.challenge_id) {
       var loginError = new Error(result.error || 'We could not match an active Creator account with that Game UID and System ID.');
       loginError.code = result.code || 'LOGIN_REQUEST_FAILED';
@@ -1877,6 +1881,15 @@ async function login() {
   }
 }
 
+async function completeCreatorLogin(session, statusEl) {
+  creatorAuthSession = session;
+  localStorage.setItem('koc_auth_session', JSON.stringify(creatorAuthSession));
+  if (statusEl) statusEl.textContent = 'Verified! Loading your dashboard...';
+  await loadCurrentPeriod();
+  await loadAuthenticatedCreator();
+  pendingLoginChallenge = null;
+}
+
 function resetCreatorCodeForm() {
   pendingLoginChallenge = null;
   var codeForm = document.getElementById('creator-code-form');
@@ -1907,12 +1920,7 @@ async function verifyLoginCode() {
     });
     var result = await response.json().catch(function() { return {}; });
     if (!response.ok || !result.session) throw new Error(result.error || 'Verification failed');
-    creatorAuthSession = result.session;
-    localStorage.setItem('koc_auth_session', JSON.stringify(creatorAuthSession));
-    if (statusEl) statusEl.textContent = 'Verified! Loading your dashboard...';
-    await loadCurrentPeriod();
-    await loadAuthenticatedCreator();
-    pendingLoginChallenge = null;
+    await completeCreatorLogin(result.session, statusEl);
   } catch (error) {
     showToast(error.message || 'Verification failed', 'error');
     if (statusEl) statusEl.textContent = error.message || 'Verification failed';
