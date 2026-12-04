@@ -660,6 +660,55 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
 </style>
 <link rel="stylesheet" href="developer-credit.css">
 <link rel="stylesheet" href="annual-engagement.css">
+<!-- FAQ_THEME_START -->
+<style>
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .search-meta {
+  color:#aeb8ca!important;
+}
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .search-clear {
+  color:#aeb8ca!important;background:#1b2130!important;border-color:#3d4861!important;box-shadow:none!important;
+}
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .search-clear:hover {
+  color:#fff!important;background:#5865f2!important;border-color:#5865f2!important;
+}
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .category-nav {
+  scrollbar-color:#46516a transparent!important;
+}
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .category-nav button {
+  color:#aeb8ca!important;background:#121722!important;border-color:#30394d!important;box-shadow:none!important;
+}
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .category-nav button:hover,
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .category-nav button:focus-visible {
+  color:#fff!important;background:#1b2130!important;border-color:#747fff!important;outline:none!important;
+}
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .item-header::after {
+  color:#aeb8ca!important;background:transparent!important;border-color:#46516a!important;box-shadow:none!important;
+}
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .item.open .item-header::after {
+  color:#fff!important;background:#5865f2!important;border-color:#5865f2!important;
+}
+html:not([data-portal-theme="light"]) body #step-dashboard #creator-tab-faq .item-header mark {
+  color:#fff3a5!important;background:#504b20!important;box-shadow:none!important;
+}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .search-meta {
+  color:#687184!important;
+}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .category-nav button {
+  color:#596377!important;background:#fff!important;border-color:#d8dde8!important;box-shadow:none!important;
+}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .category-nav button:hover,
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .category-nav button:focus-visible {
+  color:#4d57d5!important;background:#eef0ff!important;border-color:#aeb4ef!important;outline:none!important;
+}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .search-clear {
+  color:#687184!important;background:#fff!important;border-color:#d8dde8!important;box-shadow:none!important;
+}
+@media (max-width:680px) {
+  #step-dashboard #creator-tab-faq .category-nav button{font-size:12px!important;padding:8px 10px!important}
+  #step-dashboard #creator-tab-faq .search-meta{font-size:12px!important}
+}
+</style>
+<!-- FAQ_THEME_END -->
 </head>
 <body>
 <div class="container">
@@ -1008,11 +1057,10 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
         <!-- FAQ Tab -->
     <div id="creator-tab-faq" class="tab-content">
       <div class="nav-bar"><button class="nav-back" onclick="logout()">‹ Back</button><span class="nav-title">❓ FAQ</span></div>
-      <div class="faq-support-card" style="background:linear-gradient(135deg,#fce4ec,#fff5f9);border:2px solid #f8bbd0;border-radius:16px;padding:16px;margin-bottom:12px;text-align:center;">
-        <div style="font-size:14px;font-weight:700;color:#880e4f;margin-bottom:4px;">❓ Can't find your question?</div>
-        <div style="font-size:12px;color:#ad1457;margin-bottom:10px;">Post in our Discord channel #town-service-station, and we'll reply ASAP</div>
-        <a href="https://discord.com/channels/1263505733180854392/1458347958389965035" target="_blank" rel="noopener" style="display:inline-block;padding:10px 28px;background:#e88dae;color:white;border-radius:20px;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 4px 16px rgba(232,141,174,0.3);">📝 Post in #town-service-station</a>
-        <div style="font-size:11px;color:#d4869c;margin-top:6px;">or click the button above to jump directly 👆</div>
+      <div class="faq-support-card" style="background:linear-gradient(135deg,#fce4ec,#fff5f9);border:2px solid #f8bbd0;border-radius:8px;padding:16px;margin-bottom:12px;text-align:center;">
+        <div style="font-size:14px;font-weight:700;color:#880e4f;margin-bottom:4px;">❓ Still need help?</div>
+        <div style="font-size:12px;color:#ad1457;margin-bottom:10px;">DM Seraphina's Bot first. If the Bot cannot resolve it, open a support post with private information hidden.</div>
+        <a href="https://discord.com/channels/1458340952358785193/1523878501571367005" target="_blank" rel="noopener" style="display:inline-block;padding:10px 20px;background:#e88dae;color:white;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 4px 16px rgba(232,141,174,0.3);">Open #town-service-station</a>
       </div>
       <style>
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
@@ -1032,15 +1080,18 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1
 .lang-toggle .sep{color:var(--line);font-size:15px}
 .container{max-width:800px;margin:0 auto;padding:22px;position:relative;z-index:1}
 .search-wrap{position:relative;margin-bottom:16px}
-.search-wrap input{width:100%;padding:10px 36px;background:var(--card);border:2px solid var(--ink);border-radius:99px;font-family:var(--body);font-size:13px;outline:none;transition:all .2s;color:var(--ink)}
+.search-wrap input{width:100%;padding:10px 44px 10px 36px;background:var(--card);border:2px solid var(--ink);border-radius:8px;font-family:var(--body);font-size:13px;outline:none;transition:all .2s;color:var(--ink)}
 .search-wrap input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(242,97,140,.15)}
 .search-wrap .icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+.search-clear{display:none;position:absolute;right:8px;top:50%;width:28px;height:28px;transform:translateY(-50%);border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--rose);font-size:17px;font-weight:800;cursor:pointer}.search-clear.show{display:grid;place-items:center}.search-clear:hover{background:var(--rose);color:#fff}
+.search-meta{min-height:20px;margin:-9px 4px 10px;color:var(--ink-soft);font-family:var(--body);font-size:11px;font-weight:700}
 .suggestions{display:none;margin:-8px 5px 14px;background:#fff;border:2px solid var(--line);border-top:0;box-shadow:4px 5px 0 rgba(185,47,114,.22);position:relative;z-index:5}
 .suggestions.active{display:block}
 .suggestions .suggestion-row{display:flex;align-items:flex-start;gap:9px;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);font-family:var(--body);font-size:12px;font-weight:700;text-align:left;cursor:pointer}
 .suggestions .suggestion-row:last-child{border-bottom:0}
 .suggestions .suggestion-row:hover,.suggestions .suggestion-row:focus{background:#fff3f6;outline:none}
 .suggestions .suggestion-icon{flex:none;color:var(--rose)}
+.category-nav{display:flex;gap:7px;margin:0 0 18px;padding:2px 1px 7px;overflow-x:auto}.category-nav button{flex:0 0 auto;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-family:var(--body);font-size:11px;font-weight:700;cursor:pointer}.category-nav button:hover{background:#fff0f5;border-color:var(--rose);color:var(--rose)}
 .category{margin-bottom:22px}
 .category-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:6px 0}
 .category-header .icon{font-size:22px;width:32px;text-align:center}
@@ -1048,13 +1099,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1
 .category-header .count{font-family:var(--mono);font-size:11px;color:var(--ink-soft);background:var(--line);padding:2px 8px;border-radius:99px;margin-left:auto}
 .item{border:2px solid var(--line);border-radius:var(--radius);margin-bottom:8px;overflow:hidden;background:var(--card);transition:all .2s}
 .item.hidden{display:none}
-.item-header{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;cursor:pointer;transition:background .2s;-webkit-user-select:none;user-select:none}
+.item-header{display:flex;align-items:flex-start;gap:8px;width:100%;padding:12px 14px;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer;transition:background .2s;-webkit-user-select:none;user-select:none}
 .item-header:hover{background:rgba(242,97,140,.04)}
 .item-header .q-num{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--rose);line-height:1.2;min-width:30px}
 .item-header .q-text{flex:1;font-weight:600;font-size:14px;color:var(--ink);padding-top:4px}
 .item-header .q-text .highlight{background:#FFE066;border-radius:4px;padding:1px 3px}
-.item-header .rarity-tag{font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:99px;background:var(--line);color:var(--ink-soft);margin-top:5px;white-space:nowrap;letter-spacing:.05em}
-.item-header .rarity-tag.ssr{background:linear-gradient(135deg,#F0A93B,#F2618C);color:#fff}
+.item-header mark{background:#FFE9A6;color:var(--ink);padding:0 2px}
 .item-body{padding:0 14px 14px;border-top:1px solid var(--line);display:none}
 .item-body.open{display:block}
 .item-body p{margin-bottom:6px;font-size:13px;white-space:pre-wrap}
@@ -1083,236 +1133,252 @@ html[lang="en"] body{font-family:var(--en-body)}
 <div class="container">
   <div class="search-wrap">
     <span class="icon">🔍</span>
-    <input type="text" id="search" placeholder="Search questions..." autocomplete="off" oninput="handleFAQSearch(this.value)" onfocus="updateFAQSuggestions(this.value)">
+    <input type="search" id="search" placeholder="Search questions..." autocomplete="off" oninput="handleFAQSearch(this.value)" onfocus="updateFAQSuggestions(this.value)">
+    <button class="search-clear" id="search-clear" type="button" onclick="clearFAQSearch()" aria-label="Clear search">×</button>
   </div>
+  <div class="search-meta"><span id="faq-result-count" aria-live="polite"></span></div>
   <div class="suggestions" id="suggestions"></div>
+  <nav class="category-nav" id="faq-category-nav" aria-label="FAQ categories"></nav>
   <div id="faq-root"></div>
   <div class="footer">✦ Yoyo Creative Studio · KOC FAQ · Data updated December 2026 ✦</div>
 </div>
 
 <script>
-const EN_DATA = [{"name":"📌 1. Getting Started","icon":"🌟","items":[{"id":"Q1","q":"What is Yoyo Creative Studio?","a":"We are the official KOC creator community for the casual mobile game My Leisure Time. By creating UGC content (images/videos) promoting the game, you earn rewards and in-game benefits.","rarity":"r"},{"id":"Q2","q":"Who can participate?","a":"Applications are currently accepted. Administrators mainly review your community activity during the **previous 30 days**, such as posts and comments on Facebook or other social platforms; Facebook is not mandatory. Admission depends on administrator review, and the program currently focuses primarily on creators in North America and Europe.","rarity":"r"},{"id":"Q3","q":"How do I join?","a":"Select `I'm a New Creator` in the Creator Portal to submit an application. Provide your Discord username, Game UID, **19-digit System ID**, server, and required creator information. You can log in only after an administrator approves the application. Approval may be sent through in-game mail, Facebook Messenger, or Discord.\n\nIf you want to receive physical merchandise, also provide complete shipping information: Full Legal Name, Street Address, City, State/Province, Postal Code, Country, and Phone Number.\n\nYour Game UID is the letter-based in-game character ID. Your System ID is the 19-digit account ID beginning with 6. To log in, enter both IDs and then use the six-digit code Seraphina's Bot sends to your linked Discord account.","rarity":"r"},{"id":"Q4","q":"Is there a minimum output requirement? Will I be removed if inactive?","a":"There is no fixed minimum monthly point requirement. However, if you submit no work for **2 consecutive months**, your KOC creator status may be removed. You can contact an administrator to reapply later.","rarity":"r"},{"id":"Q5","q":"Does joining the Discord mean I have officially joined?","a":"No. Joining Discord or gaining access to the server does not by itself make you an official creator. You must submit an application through the official entry point, complete your Creator Portal information, and pass administrator review. You officially join only after your information is added to the KOC creator database.","rarity":"r"}]},{"name":"📝 2. Content Creation","icon":"🎨","items":[{"id":"Q6","q":"What type of content should I create?","a":"Supported platforms include Instagram, Facebook, TikTok, YouTube, Pinterest, X, and Reddit.\n\nYou may create image or video content related to My Leisure Time, such as home builds, outfit styling, fan art, guides and tips, cosplay, and news roundups. Your account and posts must be publicly accessible.","rarity":"r"},{"id":"Q7","q":"Can I post the same work on multiple platforms?","a":"Yes. When the same work is posted on different platforms, each platform submission is reviewed and scored independently. On the same platform, submit only valid work and do not submit the same link more than once.","rarity":"r"},{"id":"Q8","q":"Can I promote my own Instagram account?","a":"You can share it within the community, but please keep the focus on MLT game content.","rarity":"r"},{"id":"Q9","q":"What are the content requirements? Does it need to be in English? Can I use AI?","a":"✅ Original content only (no copying or plagiarism)\n✅ Clearly show My Leisure Time gameplay\n✅ Recommended: use the official hashtag **#myleisuretime**\n✅ English text is recommended\n⚠️ AI-assisted tools are allowed, but do not rely on them entirely. Make sure the content reflects your own creativity.","rarity":"r"},{"id":"Q10","q":"Can videos only be posted on TikTok and YouTube? Do Instagram Reels count?","a":"Video content from all supported platforms can be submitted. The scoring metric depends on the platform:\n\n- TikTok / YouTube: views per individual post\n- Facebook / Instagram / Pinterest / X / Reddit: engagements per individual post\n\nInstagram Reels and Facebook Reels are scored by engagement under their respective platforms.","rarity":"r"}]},{"name":"📮 3. Submission & Review","icon":"📄","items":[{"id":"Q11","q":"What should I do after publishing content?","a":"After publishing, wait for an administrator to announce in Discord that submissions for the month are open. **You may log in to the Yoyo KOC Creator Portal and submit your post links only after this announcement.**\n\nOnce submissions are open, submit on the current month’s submission page, make sure each link opens correctly, and select the correct platform. After submitting, you can check the submission and review status in the Creator Portal.","rarity":"r"},{"id":"Q12","q":"How long does review take?","a":"The review and monthly settlement schedule follows the current month's announcement in `📢｜yoyo-bulletin-board`.\n\nYou can check the status in the Creator Portal after submitting. If it is still not updated after the announced time, ask in `📪｜town-service-station`.","rarity":"r"},{"id":"Q13","q":"What are common reasons for rejection?","a":"Common reasons include:\n- The link does not open, the post was deleted, or the account is private\n- The post was deleted or edited after submission, or its visibility changed\n- The link no longer leads to the original post\n- The content is unrelated to My Leisure Time\n- The same link was submitted more than once\n- The wrong month or platform was selected\n- The content does not meet originality or community requirements\n\nKeep every submitted post public, accessible, and unchanged until review is complete. To add information or make a correction, follow the current month's announcement or the instructions shown in the Portal.","rarity":"r"},{"id":"Q14","q":"I edited a published post. Do I need to submit it again?","a":"Until review is complete, do not delete or edit a submitted post, change its visibility, move it to private, or make the submitted link point to different content. The original link must continue to lead to the original post.\n\nIf a correction is necessary, first check the review status in the Creator Portal and follow the current month's announcement or Portal instructions. Do not submit the same link again. For technical issues, post in `📪｜town-service-station`.","rarity":"r"},{"id":"Q15","q":"Can I submit posts from a Facebook group?","a":"Yes. Public My Leisure Time content posted on a personal Facebook profile or in a Facebook group can be submitted. Log in to the Yoyo KOC Creator Portal and submit the publicly accessible post link on the current month's submission page.","rarity":"r"},{"id":"Q16","q":"Should I send links to an assistant or submit them through the system?","a":"Submit directly through the Yoyo KOC Creator Portal. You do not need to send the links separately to an administrator or assistant.\n\nIf you encounter a technical issue while submitting, report it in `📪｜town-service-station`.","rarity":"r"},{"id":"Q17","q":"Should I submit only challenge posts or all posts?","a":"You may submit all eligible My Leisure Time content published during the current month, not only challenge posts. Select the correct month and platform in the Creator Portal and make sure every link is publicly accessible.","rarity":"r"},{"id":"Q19","q":"My Discord and social platform usernames differ. How is my work identified?","a":"When you submit a post after logging in to the Yoyo KOC Creator Portal, it is linked to your creator account. Enter and maintain the correct Discord Display Name, and submit only your own publicly accessible posts.","rarity":"r"}]},{"name":"💰 4. Rewards & Settlement","icon":"💎","items":[{"id":"Q20","q":"How are points calculated?","a":"**TikTok / YouTube: calculated by views on each individual post**\n- 200 views = 1 Point\n- 400 views = 2 Points\n\nThe 20-second note for YouTube refers to the **recommended video length**, not a minimum watch-time requirement. Videos shorter than 20 seconds are still accepted; videos over 20 seconds may receive better traffic incentives from YouTube.\n\n**Facebook / Instagram / Pinterest / X / Reddit: calculated by engagements on each individual post**\n- 40 engagements = 1 Point\n- 80 engagements = 2 Points\n\nEngagement definitions by platform:\n- Facebook: likes + comments + shares\n- Instagram: likes + comments + shares + saves\n- Pinterest: likes + comments + saves\n- X: likes + comments + reposts + bookmarks\n- Reddit: upvotes + comments\n\nStarting with November 2026 submissions, Pinterest Saves may count toward engagement. Enter the Saves total and upload a Pinterest analytics screenshot in the Creator Portal. Some submissions may be checked at random. Unverified Saves do not count, and falsified evidence may result in penalties. October 2026 and earlier submissions are not recalculated.\n\nEach post is scored independently.","rarity":"r"},{"id":"Q21","q":"How many points per month is normal?","a":"Each creator's points vary based on the number of posts and their actual performance.\n\nContent points use tiered caps:\n- Content score ≤20: settled at the actual score\n- Content score >20 and <40: settled at 20 points\n- Content score ≥40: settled at 40 points","rarity":"r"},{"id":"Q22","q":"What is the point cap? Do bonus rewards count toward it?","a":"Content points use the 20/40 tiered cap rule.\n\nMerchandise-unboxing, creator-recruitment promotion, new-creator, referral, and other bonuses are added separately after the content-point cap is applied. They do not use the content-point allowance. Specific conditions follow the current month's announcement and portal activity settings.","rarity":"r"},{"id":"Q23","q":"What rewards are available?","a":"Current redemption options:\n- **Option A: 5 Points → 3 Random Merchandise Items**\n- **Option B: 2 Points → 10 USD Digital Gift Card**, with Google Play Gift Card, Apple Gift Card, or Razer Gold available\n- **Option C: 1 Point → 450 Diamonds**\n\nEach redemption can include only **one reward type**, but you may select the corresponding quantity. Available card types, values, and regional availability follow the options currently shown in the Creator Portal. Unused points remain available for future redemption periods.","rarity":"r"},{"id":"Q24","q":"Can I redeem more than once, how much can I redeem, and can I edit an order?","a":"You may submit only one redemption order per redemption period. Until the community reaches the 300-active-creator milestone, each order may contain only **one reward type**. The system will unlock two reward types after the milestone is reached.\n\nThere is no additional quantity limit for one reward type as long as you have enough available points.\n\nIf the order is still `Pending` and the redemption period remains open, go to `My Orders` in the Creator Portal and select `Edit Reward Selection`. The new selection completely replaces the previous one. Once the order is `Processing`, it can no longer be edited.","rarity":"r"},{"id":"Q25","q":"Do unused points carry over?","a":"Yes. Unredeemed points and any points remaining after redemption stay in your account and do not reset automatically at the beginning of the month. You can use them in a future redemption period.","rarity":"r"},{"id":"Q26","q":"When are settlement and redemption?","a":"Monthly submission, settlement notification, and redemption deadlines follow the current month's announcement in `📢｜yoyo-bulletin-board`.\n\nAfter backend review, an Agent calculates and imports the points, and Seraphina's Bot normally sends a settlement notification. Discord privacy or account settings may prevent that DM from arriving, so also check your balance and redemption status in the Creator Portal; the Portal is the primary place to verify settlement data. Points remain available if the redemption deadline is missed.","rarity":"r"},{"id":"Q27","q":"What is the minimum number of points required to redeem?","a":"The minimum redemption is 1 Point, which can be exchanged for 450 Diamonds. See the current redemption options for the point requirements of other rewards.","rarity":"r"},{"id":"Q28","q":"How is a post containing both video and images scored?","a":"The scoring metric is determined by the publishing platform, not by whichever metric is higher:\n- TikTok / YouTube: calculated by views\n- Facebook / Instagram / Pinterest / X / Reddit: calculated by engagements\n\nA post is not scored twice using both views and engagements.","rarity":"r"},{"id":"Q29","q":"Does every post need 40 engagements for the Continuous Creation Bonus?","a":"No. The Continuous Creation Bonus counts the number of valid posts submitted during the month. Each post does not need to reach 40 engagements or 200 views.\n\nSubmit **at least 15 valid posts** during the month to receive the bonus. `Bonus Showcase` posts, including Merchandise Showcase or Creator Program Promotion bonus submissions, are calculated separately and **do not count toward the 15 valid posts**.","rarity":"r"}]},{"name":"🏆 5. Continuous Creation Bonus","icon":"🏆","items":[{"id":"Q31","q":"What is the Continuous Creation Bonus?","a":"Submit at least 15 valid posts during the month to receive:\n- Premium Monthly Card ×1\n- Shelly Coin ×500\n- Gold ×1000\n\nThis reward is calculated separately from content points. `Bonus Showcase` posts do not count toward the 15 valid posts.","rarity":"r"}]},{"name":"🔗 6. Links & Publishing","icon":"🔗","items":[{"id":"Q32","q":"Do I need to post on my personal page?","a":"Both personal Facebook profiles and group pages are acceptable — both count for submissions.\n\nHowever, we highly recommend sharing your creations on public platforms like TikTok and YouTube for maximum exposure.","rarity":"r"},{"id":"Q33","q":"What if the share link does not open?","a":"Check whether the post was deleted, the account is private, or the share link is not publicly accessible. Generate a new public link if necessary.\n\nAfter submission and until review is complete, keep the post public and accessible, and make sure the link continues to lead to the original post. Do not delete or edit the post or change its visibility. If the work has already been submitted, follow the Creator Portal instructions or the current month's announcement to correct it, and do not submit the same link again. For technical issues, post in `📪｜town-service-station`.","rarity":"r"},{"id":"Q34","q":"How are duplicate posts counted?","a":"When the same work is posted on different platforms, each platform is reviewed and scored independently. Do not submit the same link more than once on the same platform; duplicate links are not scored again.","rarity":"r"}]},{"name":"🆕 7. Reddit","icon":"🆕","items":[{"id":"Q35","q":"Can Reddit posts participate?","a":"Yes. Reddit is a supported platform. Engagement is calculated as upvotes + comments on each individual post: 40 engagements = 1 Point and 80 engagements = 2 Points.","rarity":"r"},{"id":"Q36","q":"What should I post on Reddit?","a":"Any MLT game-related content: home builds, outfit styling, tips, questions, discussions. Engagement (upvotes + comments) on Reddit counts toward scoring.","rarity":"r"}]},{"name":"🎁 8. Refer-a-Friend","icon":"🎁","items":[{"id":"Q37","q":"Is there a reward for referring friends?","a":"For a regular referral, the referrer becomes eligible for **+1 bonus point** after the referred friend passes review and officially joins as a KOC creator. The point is added during monthly settlement and does not use the content-point cap.\n\nThe friend should enter the referrer's exact **Discord username** during registration. If the referrer has a personal invitation link or Referral Invite Code, the friend must enter the matching code during their first registration. Regular Discord-username referrals and personal invite codes are tracked separately and cannot be added or linked retroactively after registration. Special referral events follow the latest announcement.","rarity":"r"},{"id":"Q38","q":"What creator activities are currently available?","a":"Current activities may include new-creator bonuses, referral bonuses, the Continuous Creation Bonus, merchandise-post bonuses, and the creator tier program.\n\nActivities may change monthly. Follow the latest announcement in `📢｜yoyo-bulletin-board` and the information shown in the Creator Portal.","rarity":"r"}]},{"name":"📋 9. Community Rules","icon":"📋","items":[{"id":"Q39","q":"What can I post in Discord?","a":"✅ Work sharing · Creative exchange · Game discussion\n✅ Design tips (accessibility, creative builds)\n❌ Ads/third-party promotion · Spam/personal attacks\n❌ Leaking internal incentives, tasks, or unreleased info\n\nFull rules in #yoyo-rules-read-first.","rarity":"r"},{"id":"Q40","q":"Who should I ask for help?","a":"Start by checking this FAQ. If you still need help, send **Seraphina's Bot** a direct message first. It can answer common Creator Program questions and check your Creator Program records, including your own login, points, tier, rewards, delivery, submissions, and deadlines.\n\nIf the Bot cannot resolve the issue, it will direct you to `📪｜town-service-station` or ask you to contact Seraphina privately when sensitive information is involved. Never post verification codes, gift card codes, System IDs, addresses, or phone numbers in public channels.","rarity":"r"}]},{"name":"❓ 10. Other","icon":"❓","items":[{"id":"Q41","q":"Do previously published posts count?","a":"A post can count as long as it was published during the current settlement calendar month and successfully submitted after submissions open. You may submit it even if it was published before you officially joined the Creator Program.\n\nPosts from an earlier calendar month do not count toward the current month unless an official announcement explicitly opens a supplemental submission.","rarity":"r"},{"id":"Q42","q":"What is the new-creator bonus?","a":"A creator's new-creator month is the **first full calendar month after joining (T+1)**.\n\nFor example, if you join in June, July is your new-creator month; if you join in July, August is your new-creator month. This prevents unfair participation time differences between creators who join early or late in a month.\n\nEarn **at least 5 pure content points** during your new-creator month to receive a one-time **+2 Points** bonus. Each creator may receive this benefit only once, and overdue submissions do not receive retroactive bonus points. Specific conditions follow the current month's announcement and Portal settings.","rarity":"r"},{"id":"Q43","q":"Canva exports are blurry. What should I do?","a":"Export at the highest quality setting. Avoid using Canva's AI features (they may be flagged).","rarity":"r"},{"id":"Q44","q":"How do I record game video and take screenshots?","a":"Use your phone's built-in screen recorder and manual editing tools (ibisPaint recommended). Avoid relying entirely on AI enhancement tools.","rarity":"r"}]},{"name":"💬 11. Common CS Questions","icon":"💬","items":[{"id":"Q46","q":"Is the hashtag mandatory?","a":"Hashtags are not mandatory, but adding **#myleisuretime** is recommended on platforms where hashtags are appropriate to help people discover your content. Platforms such as Reddit that do not normally use hashtags do not require one.","rarity":"r"},{"id":"Q47","q":"Can videos only be posted on TikTok? Do Instagram Reels count?","a":"Instagram Reels, Facebook Reels, TikTok videos, and YouTube videos can all be submitted. TikTok / YouTube are scored by views; Facebook / Instagram / Pinterest / X / Reddit are scored by engagements.","rarity":"r"},{"id":"Q48","q":"Same work on multiple platforms — how does scoring work?","a":"Each platform counts separately. Cross-posting the same work is allowed and each gets its own score.","rarity":"r"},{"id":"Q49","q":"Can I save points without redeeming them? Do they expire?","a":"Yes. Unredeemed points and any points remaining after redemption stay in your account and do not reset automatically at the beginning of the month. You can use them in a future redemption period.","rarity":"r"},{"id":"Q50","q":"Are TikTok and Instagram scored the same way?","a":"No. TikTok / YouTube are scored by views on each individual post: 200 views = 1 Point and 400 views = 2 Points. Instagram is scored by engagements on each individual post: 40 engagements = 1 Point and 80 engagements = 2 Points.","rarity":"r"},{"id":"Q51","q":"Does every post need 40 engagements for the Continuous Creation Bonus?","a":"No. The Continuous Creation Bonus counts valid posts submitted during the month. Each post does not need to reach 40 engagements or 200 views. Submit at least 15 valid posts during the month to receive the bonus. `Bonus Showcase` posts do not count toward the 15 valid posts.","rarity":"r"},{"id":"Q52","q":"Will I be removed for long inactivity? Can I recover?","a":"If you submit no work for **2 consecutive months**, your KOC creator status may be removed. You can contact an administrator to reapply later. The latest community rules determine the final handling.","rarity":"r"},{"id":"Q53","q":"What information is required for physical merchandise delivery?","a":"To receive physical merchandise, enter complete shipping information in the Yoyo KOC Creator Portal: Full Legal Name, Street Address, City, State/Province, Postal Code, Country, and Phone Number. You can edit the address later in the Portal, but confirm that the final information is complete, accurate, and deliverable before the monthly orders are collected and shipping is processed.","rarity":"r"},{"id":"Q54","q":"Which server are rewards sent to? What's the difference?","a":"Choose one server:\n\nBeacon Server (Test Server): A dedicated test server for previewing unreleased updates. All data on Beacon will NOT sync to the Official Server once testing ends.\n\nOfficial Server: The main server for all regular players. Your game data is saved permanently.\n\nBeacon is the beta server (APK access only) and usually gets updates a few days earlier.","rarity":"r"},{"id":"Q55","q":"Can a Google Play gift card be used to buy a monthly pass?","a":"A Google Play gift card is credited to a Google Play account in the corresponding country or region. Whether it can be used for a game monthly pass, subscription, or other in-game purchase depends on the user's country or region, Google Play policies, and the payment options actually supported by the game.\n\nGoogle Play gift cards are region-locked and can only be redeemed to a Google Play account matching the gift card's country or region. Confirm this before redemption; after a gift card is issued, its region usually cannot be changed and it normally cannot be refunded. Apple Gift Cards and Razer Gold have their own platform, account, and regional restrictions, so confirm compatibility before selecting one.","rarity":"r"},{"id":"Q56","q":"Does “40 engagements” mean total engagement or engagement on one post?","a":"It means **one individual post** must reach 40 engagements to earn 1 Point; one individual post reaching 80 engagements earns 2 Points.\n\nEngagement from multiple posts is not combined before scoring.\n\nThe 15-post requirement is only the threshold for the Continuous Creation Bonus; it is not a maximum number of posts that can earn content points.","rarity":"r"},{"id":"Q57","q":"What is the new-creator bonus?","a":"A creator's new-creator month is the **first full calendar month after joining (T+1)**.\n\nFor example, if you join in June, July is your new-creator month; if you join in July, August is your new-creator month. This prevents unfair participation time differences between creators who join early or late in a month.\n\nEarn **at least 5 pure content points** during your new-creator month to receive a one-time **+2 Points** bonus. Each creator may receive this benefit only once, and overdue submissions do not receive retroactive bonus points. Specific conditions follow the current month's announcement and Portal settings.","rarity":"r"},{"id":"Q58","q":"Do posts published before joining or in an earlier month count?","a":"Yes, if the post was published during the current settlement calendar month and successfully submitted after submissions open. You may submit it even if it was published before you officially joined the Creator Program.\n\nPosts from an earlier calendar month do not count toward the current month unless an official announcement explicitly opens a supplemental submission.","rarity":"r"},{"id":"Q59","q":"How do I submit a post link?","a":"Log in to the Yoyo KOC Creator Portal and add the post link on the current month's submission page. Make sure the link is publicly accessible and select the correct platform. You can check the submission status in the Creator Portal afterward.","rarity":"r"},{"id":"Q60","q":"Who should I contact if I have a question?","a":"Search this FAQ first, then send **Seraphina's Bot** a direct message. The Bot can continue the conversation and inspect your own Creator Program records.\n\nIf the issue is still unresolved, post in `📪｜town-service-station` with all private information hidden. Contact Seraphina privately only when sensitive account, identity, verification-code, gift-card-code, address, phone, or compensation information is required, or when the public support ticket remains unresolved.","rarity":"ssr"},{"id":"Q62","q":"When are rewards distributed, and where can I find them?","a":"Reward delivery timing follows the current month's announcement in `📢｜yoyo-bulletin-board`.\n\n- Diamonds and other in-game rewards: check your in-game mailbox\n- Google Play, Apple, or Razer Gold digital gift card codes: check `My Orders` in the Creator Portal\n- Merchandise tracking numbers: check `My Orders` in the Creator Portal\n\nDiscord privacy or account settings may prevent settlement DMs from Seraphina's Bot from arriving. Even without a DM, log in to the Creator Portal to check your points, redemption status, and order information. Merchandise ships from China, so international delivery may take time. If a reward is still missing after the announced time, ask in `📪｜town-service-station`.","rarity":"r"},{"id":"Q63","q":"Can I participate if I play on the international server?","a":"✅ Yes. You may participate on any server as long as you submit an application and are approved.","rarity":"r"},{"id":"Q64","q":"I forgot one submission link. Should I submit all of my work again?","a":"No. During a supplemental submission, submit only the missing work and do not resubmit links that are already saved. Administrators will merge the records in the backend.\n\nAfterward, open `My Submissions` and confirm that every link and the total submission count were saved correctly.","rarity":"r"},{"id":"Q65","q":"What should I do after changing my Discord name or account?","a":"If you change your Discord Display Name, notify an administrator immediately because rewards and records are matched using that name.\n\nFor a completely new Discord account, contact Seraphina privately from the new account. An administrator will invite it and manually relink it to the Creator Portal. Leave the server with the old account only after the migration is complete.","rarity":"r"},{"id":"Q66","q":"How do I become a Gold or Platinum Creator?","a":"Starting with **September 2026 work**:\n- Gold Creator: earn at least 20 content points per month for 2 consecutive months\n- Platinum Creator: earn at least 40 content points per month for 3 consecutive months\n\nOnly content points count. Bonus points and carried-over balances are excluded. Progress from August 2026 and earlier follows the old rules, and existing tiers will not be revoked retroactively.\n\n**Temporary December 2026 exception:** Because the work period is shorter, a Gold Creator who entered December only one qualifying month away from Platinum keeps their existing consecutive progress even if they do not reach 40 content points in December. Their progress does not restart.","rarity":"r"},{"id":"Q67","q":"Can merchandise unboxing or Creator Program promotion posts earn bonus points?","a":"Yes. Official merchandise-unboxing content and eligible posts introducing or promoting the Creator Program can earn **+1 bonus point**. This bonus is calculated separately and does not use the monthly content-point cap.\n\nCreator Program applications are currently accepted. Specific eligibility follows the current announcement and Portal activity settings. `Bonus Showcase` posts do not count toward the 15 valid posts required for the Continuous Creation Bonus.","rarity":"r"},{"id":"Q68","q":"How can a collaboration post qualify for points?","a":"Use the social platform's official Collaborator or Collab feature so the participants appear as collaborators on the post. Writing a name in the image, adding a normal tag, or only mentioning another account does not qualify.\n\nOnly creators who genuinely participated in the collaboration may submit it. Each creator may submit a maximum of **2 collaboration posts per month** for point review.","rarity":"r"},{"id":"Q69","q":"Can I buy engagement, manipulate metrics, or submit false data?","a":"No. Buying, fabricating, or manipulating likes, comments, shares, views, or submission data is strictly prohibited.\n\nReport suspicious activity to the Creator Program team. **Two verified violations** will result in removal from the Creator Program.","rarity":"r"},{"id":"Q70","q":"What should I do if I didn't receive a settlement DM from Seraphina's Bot?","a":"Discord privacy or account settings may prevent Seraphina's Bot from sending you a DM. Log in to the Creator Portal and check your point balance and redemption status directly; the Portal is the primary source for settlement data.\n\nIf the Portal data also appears incorrect, DM Seraphina's Bot first. If the issue remains unresolved, ask in `📪｜town-service-station`.","rarity":"r"},{"id":"Q71","q":"What if a digital gift card code fails, the value is incomplete, or the currency is different?","a":"Digital gift card rewards are listed in **USD** in the Creator Portal. Depending on the card type, country, and region, the issued card may use an equivalent local-currency value, so the local numeric amount may differ from the USD number. Google Play, Apple Gift Card, and Razer Gold each have their own platform, account, and regional restrictions; confirm compatibility before redemption.\n\nFor an invalid code, incomplete total value, or missing code, keep screenshots of the redemption page and error message. DM Seraphina's Bot first; if the issue remains unresolved, post in `📪｜town-service-station` so the team can ask the gift card supplier to verify the reward. Never post a gift card code publicly.","rarity":"r"},{"id":"Q72","q":"Do my social media accounts need to post only MLT content?","a":"No. Your social accounts may continue posting other games, artwork, or fandom content. Only works submitted to the Creator Program must be related to My Leisure Time and follow the program content and public-access rules.","rarity":"r"},{"id":"Q73","q":"How do I log in to the Creator Portal, and what if I do not receive the Discord code?","a":"Enter your Game UID and **19-digit System ID**. Seraphina's Bot will send a six-digit code to the linked Discord account. The code is single-use and expires after 10 minutes. More than three code requests within 15 minutes triggers a temporary limit.\n\nBefore logging in, confirm that you:\n- Are still in the official Creator Discord server\n- Allow direct messages from server members\n- Have not blocked Seraphina's Bot\n- Entered the correct Game UID and System ID\n\nIf the code still does not arrive, DM Seraphina's Bot first. If it remains unresolved, post only your Discord username in `📪｜town-service-station`. **Never post your System ID or verification code publicly.**","rarity":"ssr"},{"id":"Q74","q":"May creators organize their own giveaways or community contests?","a":"Yes. You may organize a community event in the Facebook group, but clearly state that it is a player- or community-run event and **not an official My Leisure Time event**. Schedule it thoughtfully so it does not overlap with official MLT contests.","rarity":"r"},{"id":"Q75","q":"Why am I not included in this month's newcomer list?","a":"Newcomer lists are based on the time your application is **actually approved**. If approval happens after the monthly newcomer-batch cutoff, you will be included in the next month's newcomer list. Applying through an invitation link does not guarantee inclusion in the month when you applied; the approval time and official list are authoritative.","rarity":"r"},{"id":"Q76","q":"What is the special December 2026 submission schedule?","a":"**This applies only to December 2026:**\n- Eligible work period: December 1–20 (UTC-7)\n- Creator Portal submission window: December 17–20 (UTC-7)\n\nKeep the public links for winter cultural holiday works posted from December 20–31. They may be submitted as a special bonus themed submission for January 2027 and count toward January points. The theme is not limited to Christmas; Yule, Hanukkah, Bodhi Day, Kwanzaa, and other winter cultural holidays are also eligible.","rarity":"ssr"},{"id":"Q77","q":"Will the shortened December reset a Gold Creator's Platinum progress?","a":"No. **This exception applies only to December 2026:** A Gold Creator who entered December only one qualifying month away from Platinum keeps their previous consecutive progress even if they do not reach 40 content points during the shortened December period. Their progress does not restart.","rarity":"ssr"}]}];
+const EN_DATA = [{"id":"join-account","name":"1. Join & Account","icon":"🌟","items":[{"id":"Q1","q":"What is Yoyo Creative Studio?","a":"Yoyo Creative Studio is the official KOC creator community for My Leisure Time. Creators publish original game-related images or videos and participate in the points, rewards, and creator activity programs.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q2","q":"Who can participate?","a":"Applications are currently accepted. Administrators mainly review your community activity during the **previous 30 days**, such as posts and comments on Facebook or other social platforms; Facebook is not mandatory. Admission depends on administrator review, and the program currently focuses primarily on creators in North America and Europe.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q3","q":"How do I join?","a":"Select `I'm a New Creator` in the Creator Portal and provide your Discord username, Game UID, **19-digit System ID**, server, and required creator information. You can log in only after administrator approval; the result may arrive through in-game mail, Facebook Messenger, or Discord.\n\nYour Game UID is the letter-based in-game character ID. Your System ID is the 19-digit account ID beginning with 6. Enter both IDs, then use the six-digit code sent to your linked Discord account by Seraphina's Bot. See Q53 for the complete shipping information required for physical merchandise.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q5","q":"Does joining the Discord mean I have officially joined?","a":"No. Joining Discord or gaining access to the server does not by itself make you an official creator. You must submit an application through the official entry point, complete your Creator Portal information, and pass administrator review. You officially join only after your information is added to the KOC creator database.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q4","q":"Is there a minimum output requirement? Will I be removed if inactive?","a":"There is no fixed minimum monthly point requirement. However, if you submit no work for **2 consecutive months**, your KOC creator status may be removed. You can contact an administrator to reapply later.","aliasIds":["Q52"],"searchAliases":["Will I be removed for long inactivity? Can I recover?"],"temporary":false,"activeUntil":null},{"id":"Q54","q":"Which server are rewards sent to? What's the difference?","a":"**Beacon Server** is a test server for previewing unreleased content. Test progress does not sync or transfer to the Official Server.\n\n**Official Server** is the main server for regular players, where game data is saved permanently. Select the server you actually use so in-game rewards are not sent to the wrong place.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q63","q":"Can I participate if I play on the international server?","a":"✅ Yes. You may participate on any server as long as you submit an application and are approved.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q65","q":"What should I do after changing my Discord name or account?","a":"If only the Username or Display Name changed on the same Discord account, notify an administrator so the public name stays consistent with your records; the account can still be identified by Discord User ID.\n\nFor a completely new Discord account, state that this is an account migration and DM Seraphina's Bot or Seraphina to request Creator Portal relinking. Do not send a System ID or verification code in chat. Leave the server with the old account only after migration is complete.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q73","q":"How do I log in to the Creator Portal, and what if I do not receive the Discord code?","a":"Enter your Game UID and **19-digit System ID**. Seraphina's Bot will send a six-digit code to the linked Discord account. The code is single-use and expires after 10 minutes. More than three code requests within 15 minutes triggers a temporary limit.\n\nBefore logging in, confirm that you:\n- Are still in the official Creator Discord server\n- Allow direct messages from server members\n- Have not blocked Seraphina's Bot\n- Entered the correct Game UID and System ID\n\nIf the code still does not arrive, DM Seraphina's Bot first. If it remains unresolved, post only your Discord username in `📪｜town-service-station`. **Never post your System ID or verification code publicly.**","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q75","q":"Why am I not included in this month's newcomer list?","a":"Newcomer lists are based on the time your application is **actually approved**. If approval happens after the monthly newcomer-batch cutoff, you will be included in the next month's newcomer list. Applying through an invitation link does not guarantee inclusion in the month when you applied; the approval time and official list are authoritative.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null}]},{"id":"content-rules","name":"2. Content Rules","icon":"🎨","items":[{"id":"Q6","q":"What type of content should I create?","a":"Supported platforms include Instagram, Facebook, TikTok, YouTube, Pinterest, X, and Reddit.\n\nYou may create image or video content related to My Leisure Time, such as home builds, outfit styling, fan art, guides and tips, cosplay, and news roundups. Your account and posts must be publicly accessible.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q9","q":"What are the content requirements? Does it need to be in English? Can I use AI?","a":"✅ Original content only (no copying or plagiarism)\n✅ Clearly show My Leisure Time gameplay\n✅ Recommended: use the official hashtag **#myleisuretime**\n✅ English text is recommended\n⚠️ AI-assisted tools are allowed, but do not rely on them entirely. Make sure the content reflects your own creativity.","aliasIds":[],"searchAliases":["Canva exports are blurry. What should I do?","How do I record game video and take screenshots?"],"temporary":false,"activeUntil":null},{"id":"Q46","q":"Is the hashtag mandatory?","a":"Hashtags are not mandatory, but adding **#myleisuretime** is recommended on platforms where hashtags are appropriate to help people discover your content. Platforms such as Reddit that do not normally use hashtags do not require one.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q7","q":"Can I post the same work on multiple platforms?","a":"Yes. When the same work is posted on different platforms, each platform submission is reviewed and scored independently. On the same platform, submit only valid work and do not submit the same link more than once.","aliasIds":["Q48"],"searchAliases":["Same work on multiple platforms — how does scoring work?"],"temporary":false,"activeUntil":null},{"id":"Q10","q":"Can videos only be posted on TikTok and YouTube? Do Instagram Reels count?","a":"Video content from all supported platforms can be submitted. The scoring metric depends on the platform:\n\n- TikTok / YouTube: views per individual post\n- Facebook / Instagram / Pinterest / X / Reddit: engagements per individual post\n\nInstagram Reels and Facebook Reels are scored by engagement under their respective platforms.","aliasIds":["Q47"],"searchAliases":["Can videos only be posted on TikTok? Do Instagram Reels count?"],"temporary":false,"activeUntil":null},{"id":"Q15","q":"Must I post on my personal page? Do Facebook group posts count?","a":"You do not have to post only on a personal page. My Leisure Time content on a Facebook profile or in a public Facebook group may be submitted as long as the post and link are publicly accessible.","aliasIds":["Q32"],"searchAliases":["Do I need to post on my personal page?"],"temporary":false,"activeUntil":null},{"id":"Q34","q":"How are duplicate posts counted?","a":"When the same work is posted on different platforms, each platform is reviewed and scored independently. Do not submit the same link more than once on the same platform; duplicate links are not scored again.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q35","q":"Can Reddit posts participate, and what should I publish?","a":"Yes. Publish original My Leisure Time content in a public community, such as design showcases, gameplay experiences, guides, or discussions. Reddit engagement is calculated as upvotes + comments on each post: 40 engagements = 1 Point and 80 engagements = 2 Points.","aliasIds":["Q36"],"searchAliases":["What should I post on Reddit?"],"temporary":false,"activeUntil":null},{"id":"Q68","q":"How can a collaboration post qualify for points?","a":"Use the social platform's official Collaborator or Collab feature so the participants appear as collaborators on the post. Writing a name in the image, adding a normal tag, or only mentioning another account does not qualify.\n\nOnly creators who genuinely participated in the collaboration may submit it. Each creator may submit a maximum of **2 collaboration posts per month** for point review.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q69","q":"Can I buy engagement, manipulate metrics, or submit false data?","a":"No. Buying, fabricating, or manipulating likes, comments, shares, views, or submission data is strictly prohibited.\n\nReport suspicious activity to the Creator Program team. **Two verified violations** will result in removal from the Creator Program.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q72","q":"Do my social media accounts need to post only MLT content?","a":"No. Your social accounts may continue posting other games, artwork, or fandom content. Only works submitted to the Creator Program must be related to My Leisure Time and follow the program content and public-access rules.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q74","q":"May creators organize their own giveaways or community contests?","a":"Yes. You may organize a community event in the Facebook group, but clearly state that it is a player- or community-run event and **not an official My Leisure Time event**. Schedule it thoughtfully so it does not overlap with official MLT contests.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null}]},{"id":"submission-review","name":"3. Submission & Review","icon":"📄","items":[{"id":"Q11","q":"What should I do after publishing content?","a":"After publishing, wait for an administrator to announce in Discord that submissions for the month are open. **You may log in to the Yoyo KOC Creator Portal and submit your post links only after this announcement.**\n\nOnce submissions are open, submit on the current month’s submission page, make sure each link opens correctly, and select the correct platform. After submitting, you can check the submission and review status in the Creator Portal.","aliasIds":["Q59"],"searchAliases":["How do I submit a post link?"],"temporary":false,"activeUntil":null},{"id":"Q17","q":"Should I submit only challenge posts or all posts?","a":"You may submit all eligible My Leisure Time content published during the current month, not only challenge posts. Select the correct month and platform in the Creator Portal and make sure every link is publicly accessible.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q16","q":"Should I send links to an assistant or submit them through the system?","a":"Submit directly through the Yoyo KOC Creator Portal. You do not need to send the links separately to an administrator or assistant.\n\nIf you encounter a technical issue while submitting, report it in `📪｜town-service-station`.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q19","q":"My Discord and social platform usernames differ. How is my work identified?","a":"When you submit a post after logging in to the Yoyo KOC Creator Portal, it is linked to your creator account. Enter and maintain the correct Discord Display Name, and submit only your own publicly accessible posts.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q12","q":"How long does review take?","a":"The review and monthly settlement schedule follows the current month's announcement in `📢｜yoyo-bulletin-board`.\n\nYou can check the status in the Creator Portal after submitting. If it is still not updated after the announced time, ask in `📪｜town-service-station`.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q13","q":"What are common reasons for rejection?","a":"Common reasons include:\n- The link does not open, the post was deleted, or the account is private\n- The post was deleted or edited after submission, or its visibility changed\n- The link no longer leads to the original post\n- The content is unrelated to My Leisure Time\n- The same link was submitted more than once\n- The wrong month or platform was selected\n- The content does not meet originality or community requirements\n\nKeep every submitted post public, accessible, and unchanged until review is complete. To add information or make a correction, follow the current month's announcement or the instructions shown in the Portal.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q14","q":"I edited a published post. Do I need to submit it again?","a":"Until review is complete, do not delete or edit a submitted post, change its visibility, move it to private, or make the submitted link point to different content. The original link must continue to lead to the original post.\n\nIf a correction is necessary, first check the review status in the Creator Portal and follow the current month's announcement or Portal instructions. Do not submit the same link again. For technical issues, post in `📪｜town-service-station`.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q33","q":"What if the share link does not open?","a":"Check whether the post was deleted, the account is private, or the share link is not publicly accessible. Generate a new public link if necessary.\n\nAfter submission and until review is complete, keep the post public and accessible, and make sure the link continues to lead to the original post. Do not delete or edit the post or change its visibility. If the work has already been submitted, follow the Creator Portal instructions or the current month's announcement to correct it, and do not submit the same link again. For technical issues, post in `📪｜town-service-station`.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q41","q":"Do previously published posts count?","a":"A post can count as long as it was published during the current settlement calendar month and successfully submitted after submissions open. You may submit it even if it was published before you officially joined the Creator Program.\n\nPosts from an earlier calendar month do not count toward the current month unless an official announcement explicitly opens a supplemental submission.","aliasIds":["Q58"],"searchAliases":["Do posts published before joining or in an earlier month count?"],"temporary":false,"activeUntil":null},{"id":"Q64","q":"I forgot one submission link. Should I submit all of my work again?","a":"No. During a supplemental submission, submit only the missing work and do not resubmit links that are already saved. Administrators will merge the records in the backend.\n\nAfterward, open `My Submissions` and confirm that every link and the total submission count were saved correctly.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null}]},{"id":"points-bonuses","name":"4. Points & Bonuses","icon":"💎","items":[{"id":"Q20","q":"How are points calculated?","a":"**TikTok / YouTube: views on each post**\n- 200 views = 1 Point\n- 400 views = 2 Points\n\n**Facebook / Instagram / Pinterest / X / Reddit: engagements on each post**\n- 40 engagements = 1 Point\n- 80 engagements = 2 Points\n\nEngagement definitions:\n- Facebook: likes + comments + shares\n- Instagram: likes + comments + shares + saves\n- Pinterest: likes + comments + saves\n- X: likes + comments + reposts + bookmarks\n- Reddit: upvotes + comments\n\nEvery post is scored independently; metrics from different posts are not combined. The 20-second YouTube note is a recommended video length, not a minimum. Pinterest Saves require an entered total and an analytics screenshot. Unverified Saves do not count, and falsified evidence may result in penalties.","aliasIds":["Q50"],"searchAliases":["Are TikTok and Instagram scored the same way?"],"temporary":false,"activeUntil":null},{"id":"Q28","q":"How is a post containing both video and images scored?","a":"The scoring metric is determined by the publishing platform, not by whichever metric is higher:\n- TikTok / YouTube: calculated by views\n- Facebook / Instagram / Pinterest / X / Reddit: calculated by engagements\n\nA post is not scored twice using both views and engagements.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q56","q":"Does “40 engagements” mean total engagement or engagement on one post?","a":"It means **one individual post** must reach 40 engagements to earn 1 Point; one individual post reaching 80 engagements earns 2 Points.\n\nEngagement from multiple posts is not combined before scoring.\n\nThe 15-post requirement is only the threshold for the Continuous Creation Bonus; it is not a maximum number of posts that can earn content points.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q22","q":"What is the point cap? Do bonus rewards count toward it?","a":"Content points use the 20/40 tiered cap rule.\n\nMerchandise-unboxing, creator-recruitment promotion, new-creator, referral, and other bonuses are added separately after the content-point cap is applied. They do not use the content-point allowance. Specific conditions follow the current month's announcement and portal activity settings.","aliasIds":[],"searchAliases":["How many points per month is normal?"],"temporary":false,"activeUntil":null},{"id":"Q31","q":"What is the Continuous Creation Bonus? Must every post reach a scoring threshold?","a":"No individual post needs 40 engagements or 200 views for this bonus. Submit **at least 15 valid posts** during the month to receive:\n- Premium Monthly Card ×1\n- Shelly Coin ×500\n- Gold ×1000\n\nThis reward is separate from content points. `Bonus Showcase` posts, including Merchandise Showcase and Creator Program Promotion bonus posts, do not count toward the 15 valid posts.","aliasIds":["Q29","Q51"],"searchAliases":["Does every post need 40 engagements for the Continuous Creation Bonus?","Does every post need 40 engagements for the Continuous Creation Bonus?"],"temporary":false,"activeUntil":null},{"id":"Q42","q":"What is the new-creator bonus?","a":"A creator's new-creator month is the **first full calendar month after joining (T+1)**.\n\nFor example, if you join in June, July is your new-creator month; if you join in July, August is your new-creator month. This prevents unfair participation time differences between creators who join early or late in a month.\n\nEarn **at least 5 pure content points** during your new-creator month to receive a one-time **+2 Points** bonus. Each creator may receive this benefit only once, and overdue submissions do not receive retroactive bonus points. Specific conditions follow the current month's announcement and Portal settings.","aliasIds":["Q57"],"searchAliases":["What is the new-creator bonus?"],"temporary":false,"activeUntil":null},{"id":"Q67","q":"Can merchandise unboxing or Creator Program promotion posts earn bonus points?","a":"Yes. Official merchandise-unboxing content and eligible posts introducing or promoting the Creator Program can earn **+1 bonus point**. This bonus is calculated separately and does not use the monthly content-point cap.\n\nCreator Program applications are currently accepted. Specific eligibility follows the current announcement and Portal activity settings. `Bonus Showcase` posts do not count toward the 15 valid posts required for the Continuous Creation Bonus.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null}]},{"id":"rewards-delivery","name":"5. Rewards & Delivery","icon":"🎁","items":[{"id":"Q23","q":"What rewards are available?","a":"Current redemption options:\n- **Option A: 5 Points → 3 Random Merchandise Items**\n- **Option B: 2 Points → 10 USD Digital Gift Card**, with Google Play Gift Card, Apple Gift Card, or Razer Gold available\n- **Option C: 1 Point → 450 Diamonds**\n\nEach redemption can include only **one reward type**, but you may select the corresponding quantity. Available card types, values, and regional availability follow the options currently shown in the Creator Portal. Unused points remain available for future redemption periods.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q27","q":"What is the minimum number of points required to redeem?","a":"The minimum redemption is 1 Point, which can be exchanged for 450 Diamonds. See the current redemption options for the point requirements of other rewards.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q24","q":"Can I redeem more than once, how much can I redeem, and can I edit an order?","a":"You may submit only one redemption order per redemption period. Until the community reaches the 300-active-creator milestone, each order may contain only **one reward type**. The system will unlock two reward types after the milestone is reached.\n\nThere is no additional quantity limit for one reward type as long as you have enough available points.\n\nIf the order is still `Pending` and the redemption period remains open, go to `My Orders` in the Creator Portal and select `Edit Reward Selection`. The new selection completely replaces the previous one. Once the order is `Processing`, it can no longer be edited.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q25","q":"Do unused points carry over?","a":"Yes. Unredeemed points and any points remaining after redemption stay in your account and do not reset automatically at the beginning of the month. You can use them in a future redemption period.","aliasIds":["Q49"],"searchAliases":["Can I save points without redeeming them? Do they expire?"],"temporary":false,"activeUntil":null},{"id":"Q26","q":"When are settlement and redemption?","a":"Monthly submission, settlement notification, and redemption deadlines follow the current month's announcement in `📢｜yoyo-bulletin-board`.\n\nAfter backend review, an Agent calculates and imports the points, and Seraphina's Bot normally sends a settlement notification. Discord privacy or account settings may prevent that DM from arriving, so also check your balance and redemption status in the Creator Portal; the Portal is the primary place to verify settlement data. Points remain available if the redemption deadline is missed.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q53","q":"What information is required for physical merchandise delivery?","a":"Enter your Full Legal Name, Street Address or P.O. Box, Apartment/Suite/Unit/Box Number, City, State/Province, Postal Code, Country, and Phone Number.\n\nPhysical rewards may be delivered by USPS or another local postal service, not only UPS, FedEx, or DHL. The address must be complete and able to receive regular mail. In the United States or a U.S. territory, provide a valid P.O. Box if the residential address cannot receive USPS mail.\n\nYou can edit the address later in the Creator Portal, but confirm the final details before monthly orders are collected and shipping is processed. International packages returned because of incomplete, incorrect, or undeliverable information cannot be processed or resent by the Creator Program team.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q55","q":"How should I choose between Google Play, Apple Gift Card, and Razer Gold?","a":"Choose based on the account, platform, and country or region where you will actually use the card, not only the phone model.\n\n- Google Play: for a supported Google Play account and region\n- Apple Gift Card: the card region must match the Apple Account country or region\n- Razer Gold: requires an account and region that support the issued card\n\nConfirm the account region and intended use before redeeming. Issued gift cards normally cannot be changed to another type or region and cannot be refunded.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q62","q":"When are rewards distributed, and where can I find them?","a":"Reward delivery timing follows the current month's announcement in `📢｜yoyo-bulletin-board`.\n\n- Diamonds and other in-game rewards: check your in-game mailbox\n- Google Play, Apple, or Razer Gold digital gift card codes: check `My Orders` in the Creator Portal\n- Merchandise tracking numbers: check `My Orders` in the Creator Portal\n\nDiscord privacy or account settings may prevent settlement DMs from Seraphina's Bot from arriving. Even without a DM, log in to the Creator Portal to check your points, redemption status, and order information. Merchandise ships from China, so international delivery may take time. If a reward is still missing after the announced time, ask in `📪｜town-service-station`.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q70","q":"What should I do if I didn't receive a settlement DM from Seraphina's Bot?","a":"Discord privacy or account settings may prevent Seraphina's Bot from sending you a DM. Log in to the Creator Portal and check your point balance and redemption status directly; the Portal is the primary source for settlement data.\n\nIf the Portal data also appears incorrect, DM Seraphina's Bot first. If the issue remains unresolved, ask in `📪｜town-service-station`.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q71","q":"What if a digital gift card code fails, the value is incomplete, or the currency is different?","a":"Digital gift cards are issued at a **$10 USD equivalent** value. Depending on the card type, country, and region, the displayed amount may use the corresponding local currency. Google Play, Apple Gift Card, and Razer Gold may all have account and regional restrictions.\n\nIf a code is invalid, incomplete, missing, or issued for the wrong region, keep a screenshot of the error page with the full code hidden, then DM Seraphina's Bot and identify the affected order. Never send or publicly screenshot the complete code in Discord.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null}]},{"id":"referral-tier","name":"6. Referral & Tier","icon":"🏆","items":[{"id":"Q37","q":"Is there a reward for referring friends?","a":"For a regular referral, the referrer becomes eligible for **+1 bonus point** after the referred friend passes review and officially joins as a KOC creator. The point is added during monthly settlement and does not use the content-point cap.\n\nThe friend should enter the referrer's exact **Discord username** during registration. If the referrer has a personal invitation link or Referral Invite Code, the friend must enter the matching code during their first registration. Regular Discord-username referrals and personal invite codes are tracked separately and cannot be added or linked retroactively after registration. Special referral events follow the latest announcement.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null},{"id":"Q66","q":"How do I become a Gold or Platinum Creator?","a":"Starting with **September 2026 work**:\n- Gold Creator: earn at least 20 content points per month for 2 consecutive months\n- Platinum Creator: earn at least 40 content points per month for 3 consecutive months\n\nOnly content points count. Bonus points and carried-over balances are excluded. Progress from August 2026 and earlier follows the old rules, and existing tiers will not be revoked retroactively.\n\n**Temporary December 2026 exception:** Because the work period is shorter, a Gold Creator who entered December only one qualifying month away from Platinum keeps their existing consecutive progress even if they do not reach 40 content points in December. Their progress does not restart.","aliasIds":[],"searchAliases":[],"temporary":false,"activeUntil":null}]},{"id":"support-privacy","name":"7. Support & Privacy","icon":"🛟","items":[{"id":"Q39","q":"What can I post in Discord?","a":"You may share work, discuss creation and the game, and offer design tips. Do not post ads or third-party promotions, spam, personal attacks, or leaked internal rewards, tasks, or unreleased information. Follow the full rules in the Discord rules channel.","aliasIds":[],"searchAliases":["Can I promote my own Instagram account?"],"temporary":false,"activeUntil":null},{"id":"Q40","q":"Who should I ask for help?","a":"Search this FAQ first. If you still need help, send **Seraphina's Bot** a direct message. The Bot can answer common rule questions and check your own login, points, tier, rewards, delivery, submissions, and deadline records.\n\nIf the Bot cannot resolve the issue, post in `📪｜town-service-station`. Never post verification codes, gift card codes, System IDs, addresses, or phone numbers publicly; contact Seraphina privately when sensitive information is required.","aliasIds":["Q60"],"searchAliases":["Who should I contact if I have a question?"],"temporary":false,"activeUntil":null}]},{"id":"current-notices","name":"8. Current Notices","icon":"📅","items":[{"id":"Q76","q":"What is the special December 2026 submission schedule?","a":"**This applies only to December 2026:**\n- Eligible work period: December 1–20 (UTC-7)\n- Creator Portal submission window: December 17–20 (UTC-7)\n\nKeep the public links for winter cultural holiday works posted from December 20–31. They may be submitted as a special bonus themed submission for January 2027 and count toward January points. The theme is not limited to Christmas; Yule, Hanukkah, Bodhi Day, Kwanzaa, and other winter cultural holidays are also eligible.","aliasIds":[],"searchAliases":[],"temporary":true,"activeUntil":"2027-01-31T23:59:59-08:00"},{"id":"Q77","q":"Will the shortened December reset a Gold Creator's Platinum progress?","a":"No. **This exception applies only to December 2026:** A Gold Creator who entered December only one qualifying month away from Platinum keeps their previous consecutive progress even if they do not reach 40 content points during the shortened December period. Their progress does not restart.","aliasIds":[],"searchAliases":[],"temporary":true,"activeUntil":"2026-12-31T23:59:59-08:00"}]}];
 
-EN_DATA.forEach(function(category) {
-  category.items.forEach(function(item) {
-    if (item.id === 'Q37') item.a = 'The final creator referral round is open through **December 15, 2026 (Pacific Time)**. Eligible Gold and Platinum creators receive a personal invite code from Seraphina\'s Bot. Their friends must enter that code when submitting their first Creator Portal application.\n\nPlatinum Creators may invite up to **4** new creators and automatically receive **+1 Point for every 2 referrals who pass review**, up to +2 Points. Gold Creators may invite up to **2** new creators but do not receive point rewards in this round. Duplicate, rejected, or incomplete applications do not use an invite place.';
-  });
-});
-
-EN_DATA.forEach(function(category) {
-  category.items.forEach(function(item) {
-    item.q = item.q.replaceAll('MochiBot', "Seraphina's Bot");
-    item.a = item.a.replaceAll('MochiBot', "Seraphina's Bot");
-  });
-});
-
-const SHIPPING_FAQ_ANSWERS = {
-  Q2: 'The **Rising Creator Discovery Season** runs through Chinese New Year 2027. During this special recruitment initiative, administrators use a broader evaluation to discover promising creators whose audience or performance data may still be developing. Strong activity in the official Facebook group during the **previous 30 days**, consistent activity on other public social platforms, and clear creative potential will receive greater consideration; current performance statistics are not the only deciding factor. Content must still be authentic and relevant, and every application requires administrator review. The program currently focuses primarily on creators in North America and Europe.',
-  Q3: 'Select `I\'m a New Creator` in the Creator Portal to submit an application. Provide your Discord username, Game UID, 19-digit System ID, server, and required creator information. You can log in only after an administrator approves the application. Approval may be sent through in-game mail, Facebook Messenger, or Discord.\n\nIf you want to receive physical merchandise, provide your Full Legal Name, Street Address or P.O. Box, Apartment/Suite/Unit/Box Number, City, State/Province, Postal Code, Country, and Phone Number. Physical rewards may be delivered by USPS or another local postal service, not only by UPS, FedEx, or DHL. Your address must be complete, detailed, and able to receive regular postal mail. If you are in the United States or a U.S. territory and your residential address cannot receive USPS mail, provide a valid P.O. Box. Because rewards are shipped internationally, a package returned due to incomplete, incorrect, or undeliverable address information cannot be handled or resent by the Creator Program team.\n\nYour Game UID is the letter-based in-game character ID. Your System ID is the 19-digit account ID beginning with 6. To log in, enter both IDs and then use the six-digit code Seraphina\'s Bot sends to your linked Discord account.',
-  Q37: 'After a referred friend successfully joins and officially becomes a KOC creator, the referrer can receive **+2 Points**.\n\nThe **Rising Creator Discovery Season** runs through Chinese New Year 2027. Strong activity in the official Facebook group during the previous 30 days, consistent activity on other public social platforms, and clear creative potential will receive greater consideration; current performance statistics are not the only deciding factor. A referral is successful only after the applicant passes administrator review and is added to the creator database. Ask the applicant to enter the referrer\'s actual **Discord username**, not their server display name, in the application form.',
-  Q53: 'Enter your Full Legal Name, Street Address or P.O. Box, Apartment/Suite/Unit/Box Number, City, State/Province, Postal Code, Country, and Phone Number.\n\nPhysical rewards may be delivered by USPS or another local postal service, not only by UPS, FedEx, or DHL. Your address must be complete, detailed, and able to receive regular postal mail. If you are in the United States or a U.S. territory and your residential address cannot receive USPS mail, provide a valid P.O. Box.\n\nCheck every field before submitting. Because rewards are shipped internationally, a package returned due to incomplete, incorrect, or undeliverable address information cannot be handled or resent by the Creator Program team.'
-};
-
-const SUPPORT_FAQ_ANSWERS = {
-  Q23: 'Current redemption options:\n- **5 Points → 3 Random Merchandise Items**\n- **2 Points → $10 Digital Gift Card**: choose Google Play, Apple, or Razer Gold\n- **1 Point → 450 Diamonds**\n\nEach redemption can include only one reward type until the community milestone unlocks two types. Unused points remain available for future redemption periods.',
-  Q37: 'The Creator Referral Program is returning. After a referred friend passes review and officially joins as a KOC creator, the referrer becomes eligible for **+1 bonus point**, which is added during the monthly point settlement. This extra bonus does not use the monthly content-point cap.\n\nAsk your friend to enter your exact **Discord username** in the Creator Portal registration form. If you have a personal invite code, your friend may enter that code instead. The official reopening date will be announced separately.',
-  Q40: 'Send Seraphina\'s Bot a direct message and describe the issue in your own words. The Bot can continue the conversation and check your Creator Program records. Do not send verification codes, gift-card codes, addresses, phone numbers, or System IDs in Discord.',
-  Q55: 'Digital gift cards must match the country or region of the account that redeems them. For an **Apple Gift Card**, the card region must match the Apple Account country or region. For Google Play or Razer Gold, use the corresponding account and supported region.\n\nA creator in the Philippines may choose Apple only when the issued Apple Gift Card supports the Philippines account region. Confirm the account region before redeeming because issued codes normally cannot be changed or refunded.',
-  Q60: 'DM Seraphina\'s Bot and describe the issue directly. The Bot can check your Creator Program records, remember follow-up messages in the same case, and save unresolved system issues without asking you to repeat the information elsewhere.',
-  Q71: 'Digital gift cards are valued at **$10 USD equivalent**. Choose Google Play, Apple, or Razer Gold when redeeming. Gift cards may be region-locked, so use the option that matches your account and country.\n\nIf an issued code is invalid, incomplete, missing, or for the wrong region, tell Seraphina\'s Bot which order has the problem. Never send or screenshot the full code in Discord; the Bot will check the order record and save the supplier-verification issue.'
-};
-
-EN_DATA.forEach(function(category) {
-  category.items.forEach(function(item) {
-    const answer = SUPPORT_FAQ_ANSWERS[item.id] || SHIPPING_FAQ_ANSWERS[item.id];
-    if (answer) item.a = answer;
-  });
-});
-
-const APPROVED_FAQ_DECEMBER_2026 = {
-  "Q37": "For a regular referral, the referrer becomes eligible for **+1 bonus point** after the referred friend passes review and officially joins as a KOC creator. The point is added during monthly settlement and does not use the content-point cap.\n\nThe friend should enter the referrer's exact **Discord username** during registration. If the referrer has a personal invitation link or Referral Invite Code, the friend must enter the matching code during their first registration. Regular Discord-username referrals and personal invite codes are tracked separately and cannot be added or linked retroactively after registration. Special referral events follow the latest announcement.",
-  "Q40": "Start by checking this FAQ. If you still need help, send **Seraphina's Bot** a direct message first. It can answer common Creator Program questions and check your Creator Program records, including your own login, points, tier, rewards, delivery, submissions, and deadlines.\n\nIf the Bot cannot resolve the issue, it will direct you to `📪｜town-service-station` or ask you to contact Seraphina privately when sensitive information is involved. Never post verification codes, gift card codes, System IDs, addresses, or phone numbers in public channels.",
-  "Q53": "Enter your Full Legal Name, Street Address or P.O. Box, Apartment/Suite/Unit/Box Number, City, State/Province, Postal Code, Country, and Phone Number.\n\nPhysical rewards may be delivered by USPS or another local postal service, not only by UPS, FedEx, or DHL. Your address must be complete, detailed, and able to receive regular postal mail. If you are in the United States or a U.S. territory and your residential address cannot receive USPS mail, provide a valid P.O. Box.\n\nYou can edit the address later in the Creator Portal, but confirm the final information before the monthly orders are collected and shipping is processed. Check every field carefully. Because rewards are shipped internationally, a package returned due to incomplete, incorrect, or undeliverable address information cannot be handled or resent by the Creator Program team.",
-  "Q60": "Search this FAQ first, then send **Seraphina's Bot** a direct message. The Bot can continue the conversation and inspect your own Creator Program records.\n\nIf the issue is still unresolved, post in `📪｜town-service-station` with all private information hidden. Contact Seraphina privately only when sensitive account, identity, verification-code, gift-card-code, address, phone, or compensation information is required, or when the public support ticket remains unresolved."
-};
-
-EN_DATA.forEach(function(category) {
-  category.items.forEach(function(item) {
-    const patch = APPROVED_FAQ_DECEMBER_2026[item.id];
-    if (patch) item.a = patch;
-  });
-});
-
+// FAQ content is generated from yoyo-koc-faq/faq-data.json.
 let currentLang = 'en';
 
-function esc(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+// FAQ_UI_START
+function esc(value) {
+  return String(value || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
-function fmtInline(t) {
-  return t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+function fmtInline(value) {
+  return value.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
 function fmtAnswer(text) {
-  if (!text) return '<p></p>';
-  let lines = text.split(String.fromCharCode(10));
-  let out = '';
-  let inTable = false;
-  for (let line of lines) {
-    let t = line.trim();
-    // pipe table row
-    if (t.startsWith('|') && t.endsWith('|')) {
-      let cells = t.split('|').filter(c => c.trim());
-      if (cells.length > 1) {
-        if (t.includes('---')) continue;
-        if (!inTable) { out += '<table>'; inTable = true; }
-        let isHead = !inTable && !document.querySelector('#faq-root table');
-        if (out.includes('<tr>')) isHead = false; // already had rows
-        out += '<tr>' + cells.map(c => '<' + (isHead ? 'th' : 'td') + '>' + fmtInline(esc(c.trim())) + '</' + (isHead ? 'th' : 'td') + '>').join('') + '</tr>';
-        continue;
-      }
+  const lines = String(text || '').split(String.fromCharCode(10));
+  let html = '';
+  let listOpen = false;
+  function closeList() {
+    if (listOpen) {
+      html += '</ul>';
+      listOpen = false;
     }
-    if (inTable) { out += '</table>'; inTable = false; }
-    if (t === '') { out += '<br>'; continue; }
-    out += '<p>' + fmtInline(esc(t)) + '</p>';
   }
-  if (inTable) out += '</table>';
-  // tables need th detection: check if first header-like
-  out = out.replace('<table>', function(m) {
-    let idx = out.indexOf('<tr>');
-    if (idx > 0) {
-      let before = out.substring(0, idx);
-      if (!before.includes('<th>')) {
-        // first row should be th
-        out = out.replace('<tr>', '<tr class="first-row">');
-      }
+  lines.forEach(line => {
+    const value = line.trim();
+    if (!value) {
+      closeList();
+      return;
     }
-    return m;
+    if (value.startsWith('- ')) {
+      if (!listOpen) {
+        html += '<ul>';
+        listOpen = true;
+      }
+      html += '<li>' + fmtInline(esc(value.slice(2))) + '</li>';
+      return;
+    }
+    closeList();
+    html += '<p>' + fmtInline(esc(value)) + '</p>';
   });
-  return '<div style="margin-top:4px">' + out + '</div>';
+  closeList();
+  return html || '<p></p>';
+}
+
+function normalizeFAQSearch(value) {
+  return String(value || '').toLowerCase().trim().replace(/[^\p{L}\p{N}#]+/gu, ' ');
+}
+
+function currentPortalFAQData() {
+  return EN_DATA.map(category => ({
+    ...category,
+    items: category.items.filter(item => !item.activeUntil || Date.now() <= Date.parse(item.activeUntil))
+  })).filter(category => category.items.length > 0);
+}
+
+function renderFAQCategoryNav(data) {
+  const nav = document.getElementById('faq-category-nav');
+  if (!nav) return;
+  nav.innerHTML = data.map(category => '<button type="button" onclick="goToFAQCategory(\'' + esc(category.id) + '\')">' + esc(category.icon) + ' ' + esc(category.name) + '</button>').join('');
 }
 
 function renderFAQ(data) {
   const root = document.getElementById('faq-root');
-  const sug = document.getElementById('suggestions');
-  root.innerHTML = '';
-  sug.innerHTML = '';
-
+  const suggestions = document.getElementById('suggestions');
   let html = '';
-  data.forEach(cat => {
-    html += '<div class="category"><div class="category-header"><span class="icon">' + esc(cat.icon) + '</span><h2>' + esc(cat.name) + '</h2><span class="count">' + cat.items.length + '</span></div>';
-    cat.items.forEach(item => {
-      let sid = item.id.slice(1);
-      let rc = item.rarity === 'ssr' ? 'ssr' : '';
-      let qe = esc(item.q);
-      let searchText = esc(item.q.toLowerCase());
-      html += '<div class="item" data-id="' + esc(item.id) + '" data-question="' + qe + '" data-search="' + searchText + '"><div class="item-header" onclick="toggleBody(this)"><span class="q-num">#' + sid + '</span><span class="q-text">' + qe + '</span><span class="rarity-tag ' + rc + '">' + item.rarity.toUpperCase() + '</span></div><div class="item-body">' + fmtAnswer(item.a) + '</div></div>';
+  data.forEach(category => {
+    html += '<section class="category" id="portal-faq-category-' + esc(category.id) + '"><div class="category-header"><span class="icon">' + esc(category.icon) + '</span><h2>' + esc(category.name) + '</h2><span class="count">' + category.items.length + '</span></div>';
+    category.items.forEach(item => {
+      const question = esc(item.q);
+      const aliasIds = (item.aliasIds || []).join(' ');
+      const searchText = normalizeFAQSearch([item.q].concat(item.searchAliases || []).join(' '));
+      const headerId = 'portal-faq-header-' + item.id;
+      const bodyId = 'portal-faq-body-' + item.id;
+      html += '<article class="item" id="portal-faq-' + item.id + '" data-id="' + esc(item.id) + '" data-alias-ids="' + esc(aliasIds) + '" data-question="' + question + '" data-search="' + esc(searchText) + '"><button class="item-header" id="' + headerId + '" type="button" aria-expanded="false" aria-controls="' + bodyId + '" onclick="toggleBody(this)"><span class="q-num">' + esc(item.id.slice(1)) + '</span><span class="q-text">' + question + '</span></button><div class="item-body" id="' + bodyId + '" role="region" aria-labelledby="' + headerId + '">' + fmtAnswer(item.a) + '</div></article>';
     });
-    html += '</div>';
+    html += '</section>';
   });
   root.innerHTML = html;
-
-  sug.classList.remove('active');
+  suggestions.innerHTML = '';
+  suggestions.classList.remove('active');
+  renderFAQCategoryNav(data);
+  updateFAQResultCount(data.reduce((total, category) => total + category.items.length, 0), false);
 }
 
-function toggleBody(h) {
-  h.nextElementSibling.classList.toggle('open');
+function toggleBody(button) {
+  const body = button.nextElementSibling;
+  const opening = !body.classList.contains('open');
+  body.classList.toggle('open', opening);
+  button.closest('.item').classList.toggle('open', opening);
+  button.setAttribute('aria-expanded', String(opening));
 }
 
 function switchLang() {
   currentLang = 'en';
   document.documentElement.lang = 'en';
-  document.getElementById('search').placeholder = 'Search questions...';
-  renderFAQ(EN_DATA);
-  let val = document.getElementById('search').value;
-  if (val) filterFAQ(val);
+  renderFAQ(currentPortalFAQData());
+  const value = document.getElementById('search').value;
+  if (value) filterFAQ(value);
 }
 
-function filterFAQ(q) {
-  let query = String(q || '').trim().toLowerCase();
-  let categories = document.querySelectorAll('#faq-root .category');
+function highlightFAQQuestion(question, terms) {
+  if (!terms.length) return esc(question);
+  let html = esc(question);
+  terms.filter(term => term.length > 1).forEach(term => {
+    const pattern = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    html = html.replace(new RegExp('(' + pattern + ')', 'gi'), '<mark>$1</mark>');
+  });
+  return html;
+}
+
+function filterFAQ(value) {
+  const query = normalizeFAQSearch(value);
+  const terms = query.split(/\s+/).filter(Boolean);
   let count = 0;
-  categories.forEach(category => {
-    let visibleInCategory = 0;
-    category.querySelectorAll('.item').forEach(el => {
-      let matches = !query || (el.dataset.search || '').includes(query);
-      el.classList.toggle('hidden', !matches);
-      if (matches) {
-        visibleInCategory++;
-        count++;
+  const matches = [];
+  document.querySelectorAll('#faq-root .category').forEach(category => {
+    let categoryMatches = 0;
+    category.querySelectorAll('.item').forEach(item => {
+      const matched = !query || terms.every(term => (item.dataset.search || '').includes(term));
+      item.classList.toggle('hidden', !matched);
+      item.querySelector('.q-text').innerHTML = highlightFAQQuestion(item.dataset.question || '', matched ? terms : []);
+      if (matched) {
+        categoryMatches += 1;
+        count += 1;
+        if (query) {
+          const questionText = normalizeFAQSearch(item.dataset.question || '');
+          matches.push({ id: item.dataset.id, q: item.dataset.question || '', score: terms.reduce((score, term) => score + (questionText.includes(term) ? 3 : 1), 0) });
+        }
       }
     });
-    category.classList.toggle('hidden', visibleInCategory === 0);
-    let badge = category.querySelector('.category-header .count');
-    if (badge) badge.textContent = visibleInCategory;
+    category.classList.toggle('hidden', categoryMatches === 0);
+    const badge = category.querySelector('.count');
+    if (badge) badge.textContent = categoryMatches;
   });
+  const clearButton = document.getElementById('search-clear');
+  if (clearButton) clearButton.classList.toggle('show', Boolean(query));
+  updateFAQSuggestionsFromMatches(query, matches);
+  updateFAQResultCount(count, Boolean(query));
+  renderFAQEmptyState(count, Boolean(query));
+}
+
+function updateFAQResultCount(count, filtered) {
+  const result = document.getElementById('faq-result-count');
+  if (result) result.textContent = filtered ? `${count} question${count === 1 ? '' : 's'} found` : `${count} questions`;
+}
+
+function renderFAQEmptyState(count, hasQuery) {
   let empty = document.getElementById('empty-state');
-  if (count === 0 && query) {
+  if (count === 0 && hasQuery) {
     if (!empty) {
-      let e = document.createElement('div');
-      e.id = 'empty-state';
-      e.className = 'empty-state';
-      e.innerHTML = '<span class="emoji">🔮</span><p>No matching questions. Try different keywords?</p>';
-      document.getElementById('faq-root').after(e);
+      empty = document.createElement('div');
+      empty.id = 'empty-state';
+      empty.className = 'empty-state';
+      document.getElementById('faq-root').after(empty);
     }
-  } else {
-    if (empty) empty.remove();
+    empty.innerHTML = '<span class="emoji">🔮</span><p>No matching question. Try another phrase.</p>';
+  } else if (empty) {
+    empty.remove();
   }
 }
 
 function handleFAQSearch(value) {
   filterFAQ(value);
-  updateFAQSuggestions(value);
 }
 
 function updateFAQSuggestions(value) {
-  let query = String(value || '').trim().toLowerCase();
-  let box = document.getElementById('suggestions');
-  if (!box || query.length < 2) {
-    if (box) { box.innerHTML = ''; box.classList.remove('active'); }
+  const query = normalizeFAQSearch(value);
+  const terms = query.split(/\s+/).filter(Boolean);
+  const matches = [];
+  if (query) {
+    document.querySelectorAll('#faq-root .item').forEach(item => {
+      if (terms.every(term => (item.dataset.search || '').includes(term))) {
+        const questionText = normalizeFAQSearch(item.dataset.question || '');
+        matches.push({ id: item.dataset.id, q: item.dataset.question || '', score: terms.reduce((score, term) => score + (questionText.includes(term) ? 3 : 1), 0) });
+      }
+    });
+  }
+  updateFAQSuggestionsFromMatches(query, matches);
+}
+
+function updateFAQSuggestionsFromMatches(query, matches) {
+  const box = document.getElementById('suggestions');
+  if (!box || !query || matches.length === 0) {
+    if (box) {
+      box.innerHTML = '';
+      box.classList.remove('active');
+    }
     return;
   }
-  let matches = Array.from(document.querySelectorAll('#faq-root .item')).filter(item => {
-    return (item.dataset.search || '').includes(query);
-  }).slice(0, 6);
-  if (!matches.length) {
-    box.innerHTML = '';
-    box.classList.remove('active');
-    return;
-  }
-  box.innerHTML = matches.map(item => {
-    return '<button type="button" class="suggestion-row" data-id="' + esc(item.dataset.id || '') + '" onclick="selectFAQSuggestion(this)"><span class="suggestion-icon">🔎</span><span>' + esc(item.dataset.question || '') + '</span></button>';
-  }).join('');
+  matches.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+  box.innerHTML = matches.slice(0, 6).map(item => '<button type="button" class="suggestion-row" data-id="' + esc(item.id) + '" onclick="selectFAQSuggestion(this)"><span class="suggestion-icon">🔎</span><span>' + esc(item.q) + '</span></button>').join('');
   box.classList.add('active');
 }
 
+function findPortalFAQItem(id) {
+  return Array.from(document.querySelectorAll('#faq-root .item')).find(item => item.dataset.id === id || (item.dataset.aliasIds || '').split(/\s+/).includes(id));
+}
+
 function selectFAQSuggestion(button) {
-  let id = button.getAttribute('data-id') || '';
-  let item = Array.from(document.querySelectorAll('#faq-root .item')).find(el => el.dataset.id === id);
+  const item = findPortalFAQItem(button.dataset.id || '');
   if (!item) return;
-  let question = item.dataset.question || '';
-  let input = document.getElementById('search');
-  input.value = question;
-  filterFAQ(question);
-  let box = document.getElementById('suggestions');
-  box.innerHTML = '';
-  box.classList.remove('active');
-  let body = item.querySelector('.item-body');
-  if (body) body.classList.add('open');
-  setTimeout(function() { item.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+  const input = document.getElementById('search');
+  input.value = item.dataset.question || '';
+  filterFAQ(input.value);
+  const header = item.querySelector('.item-header');
+  const body = item.querySelector('.item-body');
+  body.classList.add('open');
+  item.classList.add('open');
+  header.setAttribute('aria-expanded', 'true');
+  document.getElementById('suggestions').classList.remove('active');
+  item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function clearFAQSearch() {
+  const input = document.getElementById('search');
+  input.value = '';
+  filterFAQ('');
+  input.focus();
+}
+
+function goToFAQCategory(categoryId) {
+  clearFAQSearch();
+  const category = document.getElementById('portal-faq-category-' + categoryId);
+  if (category) category.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 document.addEventListener('click', function(event) {
-  let box = document.getElementById('suggestions');
-  let searchWrap = document.querySelector('#creator-tab-faq .search-wrap');
+  const box = document.getElementById('suggestions');
+  const searchWrap = document.querySelector('#creator-tab-faq .search-wrap');
   if (box && searchWrap && !searchWrap.contains(event.target) && !box.contains(event.target)) box.classList.remove('active');
 });
 
-function searchChip(el) {
-  var q = el.getAttribute('data-full') || el.textContent;
-  document.getElementById('search').value = q;
-  filterFAQ(q);
-}
-
-renderFAQ(EN_DATA);
+renderFAQ(currentPortalFAQData());
+// FAQ_UI_END
 </script>
 
     </div>
