@@ -1542,6 +1542,7 @@ async function loadRewardOptions() {
     return true;
   } catch(error) {
     console.error('loadRewardOptions:', error);
+    REWARDS = [];
     return false;
   }
 }
@@ -1711,6 +1712,7 @@ async function fetchCurrentCampaignAccess() {
 }
 let selections = {};
 let editingRedemption = null;
+let rewardTypeLimit = 1;
 let giftCardBrand = 'google_play';
 const GIFT_CARD_VARIANTS = [
   { id:'google_play', label:'Google Play', icon:'▶', amount:'$10 Google Play Gift Card' },
@@ -2346,6 +2348,7 @@ async function loadCommunityMilestone() {
     var count = Number(result.count || 0);
     var target = 300;
     var reached = count >= target;
+    rewardTypeLimit = reached ? 2 : 1;
     countEl.textContent = count + ' / ' + target;
     fillEl.style.width = Math.min(100, Math.round(count / target * 100)) + '%';
     statusEl.textContent = reached ? '🎉 Unlocked: everyone can now choose 2 reward types.' : (target - count) + ' more active creators until everyone unlocks 2 reward types.';
@@ -2354,6 +2357,7 @@ async function loadCommunityMilestone() {
       if (copy) copy.innerHTML = '<strong>Unlocked:</strong> everyone can now choose 2 different reward types during each redemption period.';
     }
   } catch (error) {
+    rewardTypeLimit = 1;
     countEl.textContent = '— / 300';
     statusEl.textContent = 'Community progress temporarily unavailable';
   }
@@ -2404,7 +2408,8 @@ function updateUI() {
     const already = (selections[r.id] || 0) > 0;
     const rewardRow = p.closest('.reward-row');
     if (rewardRow) rewardRow.classList.toggle('selected', already);
-    p.disabled = !(already || totalCost + r.cost <= bal);
+    const typeLimitReached = !already && selCount >= rewardTypeLimit;
+    p.disabled = typeLimitReached || !(already || totalCost + r.cost <= bal);
     if (m) m.disabled = !(selections[r.id] || 0);
   });
 
@@ -2428,6 +2433,10 @@ function changeQty(id, d) {
   const opt = REWARDS.find(r => r.id === id); if (!opt) return;
   const cur = selections[id] || 0; const nxt = cur + d;
   if (nxt < 0) return;
+  if (d > 0 && cur === 0 && getSelCount() >= rewardTypeLimit) {
+    showToast('You can currently choose ' + rewardTypeLimit + ' reward type' + (rewardTypeLimit === 1 ? '' : 's') + ' per redemption.', 'error');
+    return;
+  }
   const newTotal = getTotalCost() - cur * opt.cost + nxt * opt.cost;
   if (newTotal > getRedemptionBudget()) return;
   selections[id] = nxt; updateUI();
@@ -2474,6 +2483,7 @@ async function redeem() {
   if (!redemptionOpen) { showToast('🔒 Redemption Not Open，Please wait for notification', 'error'); return; }
   const totalCost = getTotalCost();
   if (totalCost === 0 || !currentUser) return;
+  if (getSelCount() > rewardTypeLimit) { showToast('Too many reward types selected for the current community milestone.', 'error'); return; }
   if (totalCost > getRedemptionBudget()) { showToast('Insufficient points', 'error'); return; }
 
   const btn = document.getElementById('btn-redeem');
