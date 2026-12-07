@@ -1093,6 +1093,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
         <div style="font-size:14px;font-weight:700;color:#880e4f;margin-bottom:4px;">❓ Still need help?</div>
         <div style="font-size:12px;color:#ad1457;margin-bottom:10px;">DM Seraphina's Bot first. If the Bot cannot resolve it, open a support post with private information hidden.</div>
         <a href="https://discord.com/channels/1458340952358785193/1523878501571367005" target="_blank" rel="noopener" style="display:inline-block;padding:10px 20px;background:#e88dae;color:white;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 4px 16px rgba(232,141,174,0.3);">Open #town-service-station</a>
+        <button id="portal-guide-replay" class="portal-guide-replay" type="button" onclick="openPortalGuideMenu()">↻ Replay Portal Guide</button>
       </div>
       <style>
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
@@ -1429,6 +1430,29 @@ renderFAQ(currentPortalFAQData());
     </div>
   </div>
 
+</div>
+<div id="portal-guide" class="portal-guide" hidden>
+  <div class="portal-guide-dimmer" aria-hidden="true"></div>
+  <div class="portal-guide-spotlight" aria-hidden="true"></div>
+  <section class="portal-guide-coach" role="dialog" aria-modal="true" aria-labelledby="portal-guide-title" aria-describedby="portal-guide-copy" tabindex="-1">
+    <div class="portal-guide-topline"><span id="portal-guide-kicker">CREATOR GUIDE</span><span id="portal-guide-count">1 / 1</span></div>
+    <div class="portal-guide-icon" id="portal-guide-icon" aria-hidden="true">✦</div>
+    <h2 id="portal-guide-title">Welcome to the Creator Program</h2>
+    <p id="portal-guide-copy">Create, submit, earn, and grow.</p>
+    <div id="portal-guide-dots" class="portal-guide-dots" aria-hidden="true"></div>
+    <div class="portal-guide-actions">
+      <button id="portal-guide-back" type="button" onclick="portalGuideBack()">Back</button>
+      <button id="portal-guide-next" type="button" onclick="portalGuideNext()">Next</button>
+    </div>
+  </section>
+</div>
+<div id="portal-guide-menu" class="portal-guide-menu" hidden>
+  <button class="portal-guide-menu-backdrop" type="button" aria-label="Close guide menu" onclick="closePortalGuideMenu()"></button>
+  <section role="dialog" aria-modal="true" aria-labelledby="portal-guide-menu-title">
+    <button class="portal-guide-menu-close" type="button" aria-label="Close" onclick="closePortalGuideMenu()">×</button>
+    <span class="portal-guide-menu-mark">✦</span><h2 id="portal-guide-menu-title">Replay a Guide</h2>
+    <div id="portal-guide-menu-list"></div>
+  </section>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -2192,6 +2216,7 @@ function showDashboard() {
   refreshAvailableBalance().catch(function(error) { console.error('Fresh balance fetch failed:', error); });
   document.getElementById('step-login').classList.add('hidden');
   document.getElementById('step-dashboard').classList.remove('hidden');
+  maybeStartPortalGuide('global');
   document.getElementById('display-points').textContent = Math.max(0, currentUser.points);
   // Fix display - discord_name might be nested
   var displayName = currentUser.discord_name;
@@ -2699,6 +2724,265 @@ function renderCreatorFulfillment(row, order) {
     '<div class="reward-status-note">' + esc(creatorFacingRewardText(row.reward_note) || 'Your in-game reward has been sent. Please open the game and check your in-game mailbox.') + '</div></div>';
 }
 
+// ===== DISTRIBUTED CREATOR ONBOARDING =====
+var PORTAL_GUIDE_VERSION = 1;
+var PORTAL_GUIDE_NEW_CREATOR_START = Date.parse('2026-12-07T00:00:00+08:00');
+var portalGuideProgress = { global_completed_at: null, module_progress: {} };
+var portalGuideState = null;
+var portalGuideLoading = null;
+var portalGuideResizeTimer = null;
+var portalGuideSuppressAuto = false;
+var PORTAL_GUIDES = {
+  global: {
+    label: 'Program Basics', icon: '🌟',
+    steps: [
+      { selector: '#step-dashboard .tabs', icon: '👋', title: 'Welcome, Creator', copy: 'Create publicly. Submit here. Earn monthly rewards.' },
+      { selector: '#community-milestone', icon: '📣', title: 'Follow Official Announcements', copy: 'Discord posts set activities, dates, and rules.' },
+      { selector: '.tab[onclick*="submit"]', icon: '🎨', title: 'Publish Before You Submit', copy: 'Post publicly first. Keep every public link.' },
+      { selector: '.tab[onclick*="history"]', icon: '📋', title: 'Check Every Submission', copy: 'Review saved links, scores, and missing works.' },
+      { selector: '.tab[onclick*="redeem"]', icon: '🎁', title: 'Points Become Rewards', copy: 'Content points, bonus points, and rewards differ.' },
+      { selector: '.tab[onclick*="faq"]', icon: '🛟', title: 'Search Before Asking', copy: 'FAQ first. Then message Seraphina’s Bot.' }
+    ]
+  },
+  submit: {
+    label: 'Submit Works', icon: '🎨',
+    steps: [
+      { selector: '#creator-tab-submit .card:first-of-type', icon: '🌐', title: 'Post Publicly First', copy: 'Only public posts can be reviewed.' },
+      { selector: '#submit-links', icon: '🔗', title: 'Paste Every Work Link', copy: 'One public link per line.', requiredEvent: 'focus' },
+      { selector: '#btn-submit', icon: '📤', title: 'Submit During the Window', copy: 'Check Discord dates before sending.' },
+      { selector: '#creator-feedback-card', icon: '💬', title: 'Program Feedback Goes Here', copy: 'Share portal, points, or reward feedback.' }
+    ]
+  },
+  history: {
+    label: 'My Submissions', icon: '📋',
+    steps: [
+      { selector: '#submission-month-select', icon: '🗓️', title: 'Choose a Work Month', copy: 'Switch months to review older submissions.' },
+      { selector: '#submissions-list', icon: '📋', title: 'Check Every Saved Link', copy: 'Review status and missing links appear here.' }
+    ]
+  },
+  redeem: {
+    label: 'Redeem Rewards', icon: '🎁',
+    steps: [
+      { selector: '.redeem-balance-hero', icon: '💰', title: 'Know Your Point Balance', copy: 'Available, reserved, and redeemed are separate.' },
+      { selector: '#options-container', icon: '🛍️', title: 'Choose Your Reward Type', copy: 'Inventory and point costs update here.' },
+      { selector: '#btn-redeem', icon: '✅', title: 'Confirm Your Choice', copy: 'Review carefully before creating an order.' }
+    ]
+  },
+  faq: {
+    label: 'FAQ & Support', icon: '🛟',
+    steps: [
+      { selector: '#creator-tab-faq .search-wrap', icon: '🔎', title: 'Search the FAQ First', copy: 'Use a few words from your question.', requiredEvent: 'focusin' },
+      { selector: '#creator-tab-faq .faq-support-card', icon: '🤖', title: 'Ask Seraphina’s Bot Next', copy: 'The Bot can check your account data.' },
+      { selector: '#portal-guide-replay', icon: '↻', title: 'Replay Any Guide', copy: 'Return here whenever you need help.' }
+    ]
+  },
+  profile: {
+    label: 'Shipping Profile', icon: '📦',
+    steps: [
+      { selector: '#creator-tab-profile .card', icon: '📦', title: 'Keep Shipping Details Current', copy: 'Wrong details can delay physical rewards.' },
+      { selector: '#profile-confirm', icon: '✓', title: 'Check Before Saving', copy: 'Use a complete deliverable address.' }
+    ]
+  }
+};
+
+function portalGuideStorageKey() {
+  return 'creator_portal_guide:' + PROJECT_KEY + ':' + String(currentUser && (currentUser.creator_id || currentUser.uid) || 'guest') + ':v' + PORTAL_GUIDE_VERSION;
+}
+function readLocalPortalGuideProgress() {
+  try { return JSON.parse(localStorage.getItem(portalGuideStorageKey()) || 'null') || { global_completed_at: null, module_progress: {} }; }
+  catch (_) { return { global_completed_at: null, module_progress: {} }; }
+}
+function saveLocalPortalGuideProgress() {
+  localStorage.setItem(portalGuideStorageKey(), JSON.stringify(portalGuideProgress));
+}
+async function portalGuideRequest(payload) {
+  if (!creatorAuthSession || window._localDashboardPreview) return null;
+  var response = await fetchWithTimeout(SUPABASE_URL + '/functions/v1/creator-auth', {
+    method: 'POST', body: JSON.stringify({ action: 'creator_onboarding', data: Object.assign({ project_key: PROJECT_KEY, guide_version: PORTAL_GUIDE_VERSION }, payload || {}) })
+  }, 12000);
+  var result = await response.json().catch(function() { return {}; });
+  if (!response.ok || !result.ok) throw new Error(result.error || 'Unable to save guide progress');
+  return result;
+}
+async function loadPortalGuideProgress() {
+  if (portalGuideLoading) return portalGuideLoading;
+  portalGuideProgress = readLocalPortalGuideProgress();
+  portalGuideLoading = portalGuideRequest({ mode: 'fetch' }).then(function(result) {
+    if (result && result.progress) {
+      var remote = result.progress;
+      portalGuideProgress.global_completed_at = remote.global_completed_at || portalGuideProgress.global_completed_at;
+      portalGuideProgress.module_progress = Object.assign({}, portalGuideProgress.module_progress || {}, remote.module_progress || {});
+      saveLocalPortalGuideProgress();
+    }
+    return portalGuideProgress;
+  }).catch(function(error) {
+    console.warn('Creator guide progress is using local cache:', error.message || error);
+    return portalGuideProgress;
+  });
+  return portalGuideLoading;
+}
+function recordPortalGuideEvent(tourKey, eventType, stepIndex, metadata) {
+  portalGuideRequest({ mode: 'event', tour_key: tourKey, event_type: eventType, step_index: stepIndex || 0, metadata: metadata || {} })
+    .catch(function(error) { console.warn('Creator guide analytics unavailable:', error.message || error); });
+}
+function shouldAutoShowPortalGuide(tourKey) {
+  if (portalGuideSuppressAuto || portalGuideState || !currentUser) return false;
+  if (window._localDashboardPreview && new URLSearchParams(location.search).get('tutorial-preview') !== '1') return false;
+  if (!window._localDashboardPreview) {
+    var creatorCreatedAt = Date.parse(String(currentUser.created_at || ''));
+    if (!Number.isFinite(creatorCreatedAt) || creatorCreatedAt < PORTAL_GUIDE_NEW_CREATOR_START) return false;
+  }
+  if (tourKey === 'global') return !portalGuideProgress.global_completed_at;
+  return Boolean(portalGuideProgress.global_completed_at && !(portalGuideProgress.module_progress || {})[tourKey]);
+}
+function clearPortalGuideTarget() {
+  document.querySelectorAll('.portal-guide-target').forEach(function(node) {
+    node.classList.remove('portal-guide-target', 'portal-guide-interactive', 'portal-guide-shake');
+  });
+  if (portalGuideState && portalGuideState.actionCleanup) portalGuideState.actionCleanup();
+  if (portalGuideState) portalGuideState.actionCleanup = null;
+}
+function findPortalGuideStep(tour, startIndex) {
+  for (var index = Math.max(0, startIndex || 0); index < tour.steps.length; index += 1) {
+    var target = document.querySelector(tour.steps[index].selector);
+    if (target && target.getClientRects().length) return { index: index, step: tour.steps[index], target: target };
+  }
+  return null;
+}
+function positionPortalGuide(target) {
+  var coach = document.querySelector('#portal-guide .portal-guide-coach');
+  var spotlight = document.querySelector('#portal-guide .portal-guide-spotlight');
+  if (!coach || !spotlight || !target) return;
+  var rect = target.getBoundingClientRect();
+  var spotlightGap = window.innerWidth <= 600 ? 5 : 7;
+  spotlight.style.left = Math.max(3, rect.left - spotlightGap) + 'px';
+  spotlight.style.top = Math.max(3, rect.top - spotlightGap) + 'px';
+  spotlight.style.width = Math.max(12, Math.min(window.innerWidth - Math.max(3, rect.left - spotlightGap) - 3, rect.width + spotlightGap * 2)) + 'px';
+  spotlight.style.height = Math.max(12, Math.min(window.innerHeight - Math.max(3, rect.top - spotlightGap) - 3, rect.height + spotlightGap * 2)) + 'px';
+  spotlight.style.borderRadius = Math.min(16, Math.max(7, parseFloat(getComputedStyle(target).borderRadius) || 8) + 3) + 'px';
+  var gap = 14;
+  var left = Math.min(window.innerWidth - coach.offsetWidth - 10, Math.max(10, rect.left + (rect.width - coach.offsetWidth) / 2));
+  var below = rect.bottom + gap;
+  var top = below + coach.offsetHeight <= window.innerHeight - 8 ? below : Math.max(8, rect.top - coach.offsetHeight - gap);
+  if (window.innerWidth <= 600 && (rect.height > window.innerHeight * .42 || top < 8)) top = Math.max(8, window.innerHeight - coach.offsetHeight - 10);
+  coach.style.left = left + 'px'; coach.style.top = top + 'px';
+}
+function renderPortalGuideStep(startIndex) {
+  if (!portalGuideState) return;
+  clearPortalGuideTarget();
+  var match = findPortalGuideStep(portalGuideState.tour, startIndex);
+  if (!match) { finishPortalGuide(); return; }
+  portalGuideState.index = match.index;
+  portalGuideState.target = match.target;
+  portalGuideState.actionComplete = !match.step.requiredEvent;
+  match.target.classList.add('portal-guide-target');
+  if (match.step.requiredEvent) match.target.classList.add('portal-guide-interactive');
+  match.target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  document.getElementById('portal-guide-icon').textContent = match.step.icon || portalGuideState.tour.icon || '✦';
+  document.getElementById('portal-guide-title').textContent = match.step.title;
+  document.getElementById('portal-guide-copy').textContent = match.step.copy;
+  document.getElementById('portal-guide-count').textContent = (match.index + 1) + ' / ' + portalGuideState.tour.steps.length;
+  document.getElementById('portal-guide-back').hidden = match.index === 0;
+  document.getElementById('portal-guide-next').textContent = match.index === portalGuideState.tour.steps.length - 1 ? 'Got It' : (match.step.requiredEvent ? 'Try It' : 'Next');
+  document.getElementById('portal-guide-dots').innerHTML = portalGuideState.tour.steps.map(function(_, index) { return '<i class="' + (index === match.index ? 'active' : '') + '"></i>'; }).join('');
+  if (match.step.requiredEvent) {
+    var completeAction = function() {
+      if (!portalGuideState) return;
+      portalGuideState.actionComplete = true;
+      document.getElementById('portal-guide-next').textContent = match.index === portalGuideState.tour.steps.length - 1 ? 'Got It' : 'Next';
+    };
+    match.target.addEventListener(match.step.requiredEvent, completeAction, { once: true });
+    portalGuideState.actionCleanup = function() { match.target.removeEventListener(match.step.requiredEvent, completeAction); };
+  }
+  recordPortalGuideEvent(portalGuideState.key, 'step_viewed', match.index, { replay: portalGuideState.replay });
+  setTimeout(function() { positionPortalGuide(match.target); document.querySelector('#portal-guide .portal-guide-coach').focus({ preventScroll: true }); }, 380);
+}
+function startPortalGuide(tourKey, options) {
+  var tour = PORTAL_GUIDES[tourKey];
+  if (!tour || portalGuideState) return;
+  var overlay = document.getElementById('portal-guide');
+  portalGuideState = { key: tourKey, tour: tour, index: 0, target: null, actionComplete: true, actionCleanup: null, replay: Boolean(options && options.replay) };
+  document.getElementById('portal-guide-kicker').textContent = tourKey === 'global' ? 'CREATOR PROGRAM · START HERE' : String(tour.label || 'CREATOR GUIDE').toUpperCase();
+  overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  recordPortalGuideEvent(tourKey, portalGuideState.replay ? 'replayed' : 'started', 0, { viewport: window.innerWidth + 'x' + window.innerHeight });
+  renderPortalGuideStep(0);
+}
+function portalGuideNext() {
+  if (!portalGuideState) return;
+  if (!portalGuideState.actionComplete) {
+    portalGuideState.target.classList.remove('portal-guide-shake');
+    void portalGuideState.target.offsetWidth;
+    portalGuideState.target.classList.add('portal-guide-shake');
+    portalGuideState.target.focus({ preventScroll: true });
+    return;
+  }
+  if (portalGuideState.index >= portalGuideState.tour.steps.length - 1) finishPortalGuide();
+  else renderPortalGuideStep(portalGuideState.index + 1);
+}
+function portalGuideBack() { if (portalGuideState && portalGuideState.index > 0) renderPortalGuideStep(portalGuideState.index - 1); }
+function finishPortalGuide() {
+  if (!portalGuideState) return;
+  var completed = portalGuideState;
+  clearPortalGuideTarget();
+  document.getElementById('portal-guide').hidden = true;
+  document.body.style.overflow = '';
+  portalGuideState = null;
+  var completedAt = new Date().toISOString();
+  if (!completed.replay) {
+    if (completed.key === 'global') portalGuideProgress.global_completed_at = completedAt;
+    else {
+      portalGuideProgress.module_progress = portalGuideProgress.module_progress || {};
+      portalGuideProgress.module_progress[completed.key] = completedAt;
+    }
+    saveLocalPortalGuideProgress();
+    portalGuideRequest({ mode: 'complete', tour_key: completed.key, step_index: completed.tour.steps.length - 1 }).catch(function(error) {
+      console.warn('Creator guide completion is saved locally:', error.message || error);
+    });
+  }
+}
+function maybeStartPortalGuide(tourKey) {
+  loadPortalGuideProgress().then(function() {
+    if (!shouldAutoShowPortalGuide(tourKey)) return;
+    setTimeout(function() { if (shouldAutoShowPortalGuide(tourKey)) startPortalGuide(tourKey); }, tourKey === 'global' ? 650 : 450);
+  });
+}
+function openPortalGuideMenu() {
+  portalGuideSuppressAuto = true;
+  var menu = document.getElementById('portal-guide-menu');
+  var list = document.getElementById('portal-guide-menu-list');
+  list.className = 'portal-guide-menu-list';
+  list.innerHTML = Object.keys(PORTAL_GUIDES).map(function(key) {
+    var tour = PORTAL_GUIDES[key];
+    var done = key === 'global' ? portalGuideProgress.global_completed_at : (portalGuideProgress.module_progress || {})[key];
+    return '<button type="button" onclick="replayPortalGuide(\'' + key + '\')"><b>' + tour.icon + '</b><span>' + tour.label + '</span><small>' + (done ? 'COMPLETED' : 'NEW') + '</small></button>';
+  }).join('');
+  menu.hidden = false;
+}
+function closePortalGuideMenu() { document.getElementById('portal-guide-menu').hidden = true; portalGuideSuppressAuto = false; }
+function replayPortalGuide(tourKey) {
+  closePortalGuideMenu();
+  var tabKey = tourKey === 'global' ? null : tourKey;
+  portalGuideSuppressAuto = true;
+  if (tabKey) switchCreatorTab(tabKey);
+  setTimeout(function() { startPortalGuide(tourKey, { replay: true }); portalGuideSuppressAuto = false; }, 450);
+}
+window.addEventListener('resize', function() {
+  clearTimeout(portalGuideResizeTimer);
+  portalGuideResizeTimer = setTimeout(function() { if (portalGuideState) positionPortalGuide(portalGuideState.target); }, 80);
+});
+window.addEventListener('scroll', function() { if (portalGuideState) positionPortalGuide(portalGuideState.target); }, true);
+document.addEventListener('keydown', function(event) {
+  if (!portalGuideState) return;
+  if (event.key === 'Tab') {
+    var focusable = Array.from(document.querySelectorAll('#portal-guide .portal-guide-coach button:not([hidden])'));
+    if (!focusable.length) return;
+    var index = focusable.indexOf(document.activeElement);
+    event.preventDefault();
+    focusable[(index + (event.shiftKey ? -1 : 1) + focusable.length) % focusable.length].focus();
+  }
+});
+
 // ===== CREATOR TAB SWITCHING =====
 function switchCreatorTab(name) {
   localStorage.setItem('koc_active_tab', name);
@@ -2724,6 +3008,7 @@ function switchCreatorTab(name) {
     refreshAvailableBalance().catch(function(error) { console.error('Balance refresh failed:', error); });
     loadOrders();
   }
+  maybeStartPortalGuide(name);
 }
 
 function loadShippingProfileForm() {
@@ -3634,7 +3919,9 @@ function openLocalDashboardPreview() {
     panel.classList.remove('active');
   });
   document.querySelectorAll('#step-dashboard .tab').forEach(function(tab) { tab.classList.remove('active'); });
+  var tutorialTour = previewParams.get('tutorial-tour');
   var requestedPreviewTab = previewMode === 'profile' ? 'profile' : previewParams.get('preview-tab');
+  if (tutorialTour && tutorialTour !== 'global' && PORTAL_GUIDES[tutorialTour]) requestedPreviewTab = tutorialTour;
   var previewTabName = ['submit','history','redeem','faq','profile'].indexOf(requestedPreviewTab) >= 0 ? requestedPreviewTab : 'redeem';
   var previewTab = document.getElementById('creator-tab-' + previewTabName);
   if (previewTab) { previewTab.style.display = 'block'; previewTab.classList.add('active'); }
@@ -3653,6 +3940,11 @@ function openLocalDashboardPreview() {
       event.stopImmediatePropagation();
     }, true);
   });
+  if (previewParams.get('tutorial-preview') === '1') {
+    portalGuideProgress = { global_completed_at: null, module_progress: {} };
+    var previewTour = tutorialTour && PORTAL_GUIDES[tutorialTour] ? tutorialTour : 'global';
+    setTimeout(function() { startPortalGuide(previewTour, { replay: true }); }, 180);
+  }
 }
 setTimeout(openLocalDashboardPreview, 650);
 
@@ -4196,6 +4488,11 @@ body #step-dashboard #showcase-description span:last-child{
   body #step-dashboard #creator-tab-history .submission-record-with-art{min-height:94px!important;padding-left:72px!important}
   body #step-dashboard #creator-tab-history .submission-record-art{left:9px!important;width:50px!important;height:50px!important}
 }
+
+/* Contextual creator onboarding */
+.portal-guide[hidden],.portal-guide-menu[hidden]{display:none!important}.portal-guide{position:fixed;z-index:12000;inset:0;pointer-events:none;overflow:hidden}.portal-guide-dimmer{position:absolute;inset:0;background:transparent}.portal-guide-spotlight{position:fixed;z-index:12001;left:0;top:0;width:0;height:0;border:3px solid #ffe57f;border-radius:10px;box-shadow:0 0 0 9999px rgba(3,5,12,.84),0 0 0 7px rgba(255,229,127,.18),0 0 34px 8px rgba(255,205,77,.72);transition:left .24s cubic-bezier(.22,1,.36,1),top .24s cubic-bezier(.22,1,.36,1),width .24s cubic-bezier(.22,1,.36,1),height .24s cubic-bezier(.22,1,.36,1);animation:portalSpotlightPulse 1.3s ease-in-out infinite alternate}.portal-guide-target{outline:none!important}.portal-guide-coach{position:fixed;z-index:12003;width:min(340px,calc(100vw - 28px));padding:18px;border:1px solid #7b6ab5;border-radius:10px;background:radial-gradient(circle at 88% 0,rgba(139,111,255,.28),transparent 42%),linear-gradient(145deg,#1c2030,#10131d);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(121,106,255,.28);color:#f6f3ff;pointer-events:auto}.portal-guide-topline{display:flex;justify-content:space-between;gap:12px;color:#b9b0e9;font-size:9px;font-weight:900;letter-spacing:.12em}.portal-guide-icon{display:grid;place-items:center;width:38px;height:38px;margin:14px 0 10px;border:1px solid #e7c762;border-radius:8px;background:linear-gradient(145deg,#7b3eaa,#2b214b);box-shadow:0 0 20px rgba(206,111,255,.32);font-size:20px}.portal-guide-coach h2{margin:0;color:#fff3b2;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.2;letter-spacing:0}.portal-guide-coach p{margin:8px 0 0;color:#d3d8e5;font-size:14px;font-weight:700;line-height:1.45}.portal-guide-dots{display:flex;gap:5px;margin:16px 0}.portal-guide-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#4d5365}.portal-guide-dots i.active{width:18px;border-radius:6px;background:#ffe176;box-shadow:0 0 10px rgba(255,225,118,.6)}.portal-guide-actions{display:flex;justify-content:flex-end;gap:8px}.portal-guide-actions button{min-width:74px;min-height:38px;padding:8px 13px;border:1px solid #555d74;border-radius:6px;background:#22283a;color:#d8deec;font-size:12px;font-weight:900;cursor:pointer}.portal-guide-actions button:last-child{border-color:#f0c94f;background:linear-gradient(135deg,#f1cf5e,#c99522);color:#201706;box-shadow:0 5px 14px rgba(219,169,38,.24)}.portal-guide-actions button[hidden]{display:none}.portal-guide-menu{position:fixed;z-index:12010;inset:0;display:grid;place-items:center;padding:18px}.portal-guide-menu-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(3,5,12,.82);backdrop-filter:blur(4px)}.portal-guide-menu>section{position:relative;width:min(420px,100%);max-height:min(620px,88vh);overflow:auto;padding:20px;border:1px solid #6d638d;border-radius:10px;background:#151925;box-shadow:0 24px 70px rgba(0,0,0,.65);color:#f4f6fb}.portal-guide-menu-close{position:absolute;right:10px;top:8px;width:34px;height:34px;border:0;background:transparent;color:#aab1c2;font-size:25px;cursor:pointer}.portal-guide-menu-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #e3c65e;border-radius:8px;background:#392653;color:#ffe582}.portal-guide-menu h2{margin:10px 0 16px;color:#fff1ad;font-family:Georgia,'Times New Roman',serif;font-size:23px}.portal-guide-menu-list{display:grid;gap:8px}.portal-guide-menu-list button{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;width:100%;min-height:54px;padding:9px 11px;border:1px solid #343b50;border-radius:7px;background:#1b202e;color:#edf1f9;text-align:left;cursor:pointer}.portal-guide-menu-list button:hover{border-color:#8c7ee7;background:#22283a}.portal-guide-menu-list b{font-size:18px;text-align:center}.portal-guide-menu-list span{font-size:13px;font-weight:900}.portal-guide-menu-list small{color:#8f98ab;font-size:9px;font-weight:900}.portal-guide-replay{display:block;margin:10px auto 0;padding:9px 14px;border:1px solid #9e87e8;border-radius:6px;background:#26213a;color:#e7ddff;font-size:11px;font-weight:900;cursor:pointer}.portal-guide-replay:hover{background:#32294b}.portal-guide-target.portal-guide-interactive{pointer-events:auto!important}.portal-guide-shake{animation:portalGuideShake .28s linear 2!important}@keyframes portalSpotlightPulse{to{border-color:#fff7bd;box-shadow:0 0 0 9999px rgba(3,5,12,.84),0 0 0 9px rgba(255,229,127,.24),0 0 42px 10px rgba(255,205,77,.88)}}@keyframes portalGuideShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(max-width:600px){.portal-guide-coach{width:calc(100vw - 20px);padding:15px}.portal-guide-coach h2{font-size:19px}.portal-guide-coach p{font-size:13px}.portal-guide-icon{margin-top:10px}.portal-guide-actions button{min-height:42px}.portal-guide-target{outline-offset:3px!important}}
+@media(prefers-reduced-motion:reduce){.portal-guide-target,.portal-guide-shake{animation:none!important}.portal-guide-coach{scroll-behavior:auto}}
 </style>
 <script src="annual-engagement.js"></script>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
