@@ -2779,7 +2779,7 @@ var PORTAL_GUIDES = {
   profile: {
     label: 'Shipping Profile', icon: '📦',
     steps: [
-      { selector: '#creator-tab-profile .card', icon: '📦', title: 'Keep Shipping Details Current', copy: 'Wrong details can delay physical rewards.' },
+      { selector: '#creator-tab-profile .shipping-update-guide', icon: '📦', title: 'Keep Shipping Details Current', copy: 'Wrong details can delay physical rewards.' },
       { selector: '#profile-confirm', icon: '✓', title: 'Check Before Saving', copy: 'Use a complete deliverable address.' }
     ]
   }
@@ -2854,17 +2854,29 @@ function positionPortalGuide(target) {
   var spotlight = document.querySelector('#portal-guide .portal-guide-spotlight');
   if (!coach || !spotlight || !target) return;
   var rect = target.getBoundingClientRect();
-  var spotlightGap = window.innerWidth <= 600 ? 5 : 7;
+  var isMobileGuide = window.innerWidth <= 760;
+  var spotlightGap = isMobileGuide ? 5 : 7;
   spotlight.style.left = Math.max(3, rect.left - spotlightGap) + 'px';
   spotlight.style.top = Math.max(3, rect.top - spotlightGap) + 'px';
   spotlight.style.width = Math.max(12, Math.min(window.innerWidth - Math.max(3, rect.left - spotlightGap) - 3, rect.width + spotlightGap * 2)) + 'px';
   spotlight.style.height = Math.max(12, Math.min(window.innerHeight - Math.max(3, rect.top - spotlightGap) - 3, rect.height + spotlightGap * 2)) + 'px';
   spotlight.style.borderRadius = Math.min(16, Math.max(7, parseFloat(getComputedStyle(target).borderRadius) || 8) + 3) + 'px';
+  if (isMobileGuide) {
+    coach.style.left = '10px';
+    if (rect.top > window.innerHeight * .56 && rect.height < window.innerHeight * .48) {
+      coach.style.setProperty('top', '10px', 'important');
+      coach.style.setProperty('bottom', 'auto', 'important');
+    } else {
+      coach.style.setProperty('top', 'auto', 'important');
+      coach.style.setProperty('bottom', 'max(10px, env(safe-area-inset-bottom))', 'important');
+    }
+    return;
+  }
+  coach.style.removeProperty('bottom');
   var gap = 14;
   var left = Math.min(window.innerWidth - coach.offsetWidth - 10, Math.max(10, rect.left + (rect.width - coach.offsetWidth) / 2));
   var below = rect.bottom + gap;
   var top = below + coach.offsetHeight <= window.innerHeight - 8 ? below : Math.max(8, rect.top - coach.offsetHeight - gap);
-  if (window.innerWidth <= 600 && (rect.height > window.innerHeight * .42 || top < 8)) top = Math.max(8, window.innerHeight - coach.offsetHeight - 10);
   coach.style.left = left + 'px'; coach.style.top = top + 'px';
 }
 function renderPortalGuideStep(startIndex) {
@@ -2877,7 +2889,7 @@ function renderPortalGuideStep(startIndex) {
   portalGuideState.actionComplete = !match.step.requiredEvent;
   match.target.classList.add('portal-guide-target');
   if (match.step.requiredEvent) match.target.classList.add('portal-guide-interactive');
-  match.target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  match.target.scrollIntoView({ behavior: window.innerWidth <= 760 ? 'auto' : 'smooth', block: 'center', inline: 'center' });
   document.getElementById('portal-guide-icon').textContent = match.step.icon || portalGuideState.tour.icon || '✦';
   document.getElementById('portal-guide-title').textContent = match.step.title;
   document.getElementById('portal-guide-copy').textContent = match.step.copy;
@@ -2904,7 +2916,7 @@ function startPortalGuide(tourKey, options) {
   portalGuideState = { key: tourKey, tour: tour, index: 0, target: null, actionComplete: true, actionCleanup: null, replay: Boolean(options && options.replay) };
   document.getElementById('portal-guide-kicker').textContent = tourKey === 'global' ? 'CREATOR PROGRAM · START HERE' : String(tour.label || 'CREATOR GUIDE').toUpperCase();
   overlay.hidden = false;
-  document.body.style.overflow = 'hidden';
+  document.body.style.overflow = window.innerWidth <= 760 ? '' : 'hidden';
   recordPortalGuideEvent(tourKey, portalGuideState.replay ? 'replayed' : 'started', 0, { viewport: window.innerWidth + 'x' + window.innerHeight });
   renderPortalGuideStep(0);
 }
@@ -4491,7 +4503,22 @@ body #step-dashboard #showcase-description span:last-child{
 
 /* Contextual creator onboarding */
 .portal-guide[hidden],.portal-guide-menu[hidden]{display:none!important}.portal-guide{position:fixed;z-index:12000;inset:0;pointer-events:none;overflow:hidden}.portal-guide-dimmer{position:absolute;inset:0;background:transparent}.portal-guide-spotlight{position:fixed;z-index:12001;left:0;top:0;width:0;height:0;border:3px solid #ffe57f;border-radius:10px;box-shadow:0 0 0 9999px rgba(3,5,12,.84),0 0 0 7px rgba(255,229,127,.18),0 0 34px 8px rgba(255,205,77,.72);transition:left .24s cubic-bezier(.22,1,.36,1),top .24s cubic-bezier(.22,1,.36,1),width .24s cubic-bezier(.22,1,.36,1),height .24s cubic-bezier(.22,1,.36,1);animation:portalSpotlightPulse 1.3s ease-in-out infinite alternate}.portal-guide-target{outline:none!important}.portal-guide-coach{position:fixed;z-index:12003;width:min(340px,calc(100vw - 28px));padding:18px;border:1px solid #7b6ab5;border-radius:10px;background:radial-gradient(circle at 88% 0,rgba(139,111,255,.28),transparent 42%),linear-gradient(145deg,#1c2030,#10131d);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(121,106,255,.28);color:#f6f3ff;pointer-events:auto}.portal-guide-topline{display:flex;justify-content:space-between;gap:12px;color:#b9b0e9;font-size:9px;font-weight:900;letter-spacing:.12em}.portal-guide-icon{display:grid;place-items:center;width:38px;height:38px;margin:14px 0 10px;border:1px solid #e7c762;border-radius:8px;background:linear-gradient(145deg,#7b3eaa,#2b214b);box-shadow:0 0 20px rgba(206,111,255,.32);font-size:20px}.portal-guide-coach h2{margin:0;color:#fff3b2;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.2;letter-spacing:0}.portal-guide-coach p{margin:8px 0 0;color:#d3d8e5;font-size:14px;font-weight:700;line-height:1.45}.portal-guide-dots{display:flex;gap:5px;margin:16px 0}.portal-guide-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#4d5365}.portal-guide-dots i.active{width:18px;border-radius:6px;background:#ffe176;box-shadow:0 0 10px rgba(255,225,118,.6)}.portal-guide-actions{display:flex;justify-content:flex-end;gap:8px}.portal-guide-actions button{min-width:74px;min-height:38px;padding:8px 13px;border:1px solid #555d74;border-radius:6px;background:#22283a;color:#d8deec;font-size:12px;font-weight:900;cursor:pointer}.portal-guide-actions button:last-child{border-color:#f0c94f;background:linear-gradient(135deg,#f1cf5e,#c99522);color:#201706;box-shadow:0 5px 14px rgba(219,169,38,.24)}.portal-guide-actions button[hidden]{display:none}.portal-guide-menu{position:fixed;z-index:12010;inset:0;display:grid;place-items:center;padding:18px}.portal-guide-menu-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(3,5,12,.82);backdrop-filter:blur(4px)}.portal-guide-menu>section{position:relative;width:min(420px,100%);max-height:min(620px,88vh);overflow:auto;padding:20px;border:1px solid #6d638d;border-radius:10px;background:#151925;box-shadow:0 24px 70px rgba(0,0,0,.65);color:#f4f6fb}.portal-guide-menu-close{position:absolute;right:10px;top:8px;width:34px;height:34px;border:0;background:transparent;color:#aab1c2;font-size:25px;cursor:pointer}.portal-guide-menu-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #e3c65e;border-radius:8px;background:#392653;color:#ffe582}.portal-guide-menu h2{margin:10px 0 16px;color:#fff1ad;font-family:Georgia,'Times New Roman',serif;font-size:23px}.portal-guide-menu-list{display:grid;gap:8px}.portal-guide-menu-list button{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;width:100%;min-height:54px;padding:9px 11px;border:1px solid #343b50;border-radius:7px;background:#1b202e;color:#edf1f9;text-align:left;cursor:pointer}.portal-guide-menu-list button:hover{border-color:#8c7ee7;background:#22283a}.portal-guide-menu-list b{font-size:18px;text-align:center}.portal-guide-menu-list span{font-size:13px;font-weight:900}.portal-guide-menu-list small{color:#8f98ab;font-size:9px;font-weight:900}.portal-guide-replay{display:block;margin:10px auto 0;padding:9px 14px;border:1px solid #9e87e8;border-radius:6px;background:#26213a;color:#e7ddff;font-size:11px;font-weight:900;cursor:pointer}.portal-guide-replay:hover{background:#32294b}.portal-guide-target.portal-guide-interactive{pointer-events:auto!important}.portal-guide-shake{animation:portalGuideShake .28s linear 2!important}@keyframes portalSpotlightPulse{to{border-color:#fff7bd;box-shadow:0 0 0 9999px rgba(3,5,12,.84),0 0 0 9px rgba(255,229,127,.24),0 0 42px 10px rgba(255,205,77,.88)}}@keyframes portalGuideShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-@media(max-width:600px){.portal-guide-coach{width:calc(100vw - 20px);padding:15px}.portal-guide-coach h2{font-size:19px}.portal-guide-coach p{font-size:13px}.portal-guide-icon{margin-top:10px}.portal-guide-actions button{min-height:42px}.portal-guide-target{outline-offset:3px!important}}
+@media(max-width:760px){
+  .portal-guide-coach{left:10px!important;right:10px!important;top:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;width:auto!important;max-height:46vh;padding:12px 13px;border-radius:9px;overflow:auto}
+  .portal-guide-topline{font-size:8px;letter-spacing:.08em}
+  .portal-guide-icon{float:left;width:34px;height:34px;margin:10px 10px 5px 0;font-size:18px}
+  .portal-guide-coach h2{margin-top:10px;font-size:17px;line-height:1.18}
+  .portal-guide-coach p{margin-top:5px;font-size:12px;line-height:1.4}
+  .portal-guide-dots{clear:both;margin:10px 0 9px}
+  .portal-guide-actions{gap:7px}
+  .portal-guide-actions button{flex:1;min-width:0;min-height:44px;padding:8px 10px;font-size:13px}
+  .portal-guide-menu{align-items:end;padding:10px 10px max(10px,env(safe-area-inset-bottom))}
+  .portal-guide-menu>section{width:100%;max-height:82vh;padding:16px;border-radius:10px}
+  .portal-guide-menu h2{margin:8px 0 12px;font-size:20px}
+  .portal-guide-menu-list button{min-height:58px;padding:10px}
+  .portal-guide-replay{width:100%;min-height:44px;margin-top:12px}
+  .portal-guide-target{outline-offset:3px!important}
+}
 @media(prefers-reduced-motion:reduce){.portal-guide-target,.portal-guide-shake{animation:none!important}.portal-guide-coach{scroll-behavior:auto}}
 </style>
 <script src="annual-engagement.js"></script>
