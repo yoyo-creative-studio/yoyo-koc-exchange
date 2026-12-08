@@ -3211,6 +3211,43 @@ function confirmRegistrationApproved() {
   var loginStatus = document.getElementById('login-status');
   if (loginStatus) loginStatus.textContent = 'Enter your Game UID and System ID to request a verification code.';
 }
+var registrationFieldIds = {
+  discord_name: 'reg-discord', account_id: 'reg-account-id', uid: 'reg-game-uid', name: 'reg-fullname', server: 'reg-server',
+  street_address: 'reg-street', city: 'reg-city', state: 'reg-state', postal_code: 'reg-zip', country: 'reg-country', phone: 'reg-phone',
+  barangay: 'reg-barangay', postal_mail_confirmed: 'reg-mail-confirm', referral_input: 'reg-referral-code'
+};
+
+function clearRegistrationFieldErrors() {
+  document.querySelectorAll('#new-creator-form .registration-field-error').forEach(function(error) { error.remove(); });
+  document.querySelectorAll('#new-creator-form [data-registration-invalid="true"]').forEach(function(field) {
+    field.removeAttribute('data-registration-invalid');
+    field.style.borderColor = '';
+    field.style.boxShadow = '';
+  });
+}
+
+function showRegistrationFieldError(fieldName, message) {
+  clearRegistrationFieldErrors();
+  var fieldId = registrationFieldIds[fieldName];
+  var field = fieldId ? document.getElementById(fieldId) : null;
+  if (field) {
+    field.setAttribute('data-registration-invalid', 'true');
+    field.style.borderColor = '#d32f2f';
+    field.style.boxShadow = '0 0 0 3px rgba(211,47,47,.16)';
+    var error = document.createElement('div');
+    error.className = 'registration-field-error';
+    error.style.cssText = 'margin:-2px 0 9px;color:#b42318;font-size:12px;font-weight:800;line-height:1.4;text-align:left;';
+    error.textContent = '⚠ ' + message;
+    var anchor = fieldName === 'postal_mail_confirmed' ? field.closest('label') : field;
+    anchor.insertAdjacentElement('afterend', error);
+    field.focus();
+    field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  var status = document.getElementById('reg-status');
+  status.textContent = '❌ ' + message;
+  status.style.color = '#b42318';
+}
+
 async function registerCreator() {
   var discord = document.getElementById('reg-discord').value.trim();
   var accountId = document.getElementById('reg-account-id').value.trim();
@@ -3227,17 +3264,23 @@ async function registerCreator() {
   var referralInput = document.getElementById('reg-referral-code').value.trim();
   var status = document.getElementById('reg-status');
 
-  if (!discord) { status.textContent = '❌ Please enter your Discord username'; status.style.color = '#e74c3c'; return; }
-  if (!accountId) { status.textContent = '❌ Please enter your System ID'; status.style.color = '#e74c3c'; return; }
-  if (!/^6\d{18}$/.test(accountId)) { status.textContent = '❌ System ID must start with 6 and contain exactly 19 digits'; status.style.color = '#e74c3c'; return; }
-  if (!gameUid) { status.textContent = '❌ Please enter your Game UID'; status.style.color = '#e74c3c'; return; }
-  if (!/^[A-Za-z]+$/.test(gameUid)) { status.textContent = '❌ Game UID can contain letters only. Copy the UID from your game profile; do not enter your character name, Discord name, or System ID.'; status.style.color = '#e74c3c'; return; }
-  if (!fullname) { status.textContent = '❌ Please enter your full legal name'; status.style.color = '#e74c3c'; return; }
-  if (!server) { status.textContent = '❌ Please select your server'; status.style.color = '#e74c3c'; return; }
-  if (!street || !city || !state || !zip || !country) { status.textContent = '❌ Please fill in all shipping address fields'; status.style.color = '#e74c3c'; return; }
-  if (/philippines/i.test(country) && !document.getElementById('reg-barangay').value.trim()) { status.textContent = '❌ Please enter your Barangay for Philippines delivery'; status.style.color = '#e74c3c'; return; }
-  if (!phone) { status.textContent = '❌ Please enter your contact phone number'; status.style.color = '#e74c3c'; return; }
-  if (!postalMailConfirmed) { status.textContent = '❌ Please confirm that your address can receive regular postal mail'; status.style.color = '#e74c3c'; return; }
+  clearRegistrationFieldErrors();
+  if (!discord) { showRegistrationFieldError('discord_name', 'Please enter your Discord username.'); return; }
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(discord)) { showRegistrationFieldError('discord_name', 'Enter your Discord username, not your email address.'); return; }
+  if (!accountId) { showRegistrationFieldError('account_id', 'Please enter your System ID.'); return; }
+  if (!/^6\d{18}$/.test(accountId)) { showRegistrationFieldError('account_id', 'System ID must start with 6 and contain exactly 19 digits.'); return; }
+  if (!gameUid) { showRegistrationFieldError('uid', 'Please enter your Game UID.'); return; }
+  if (!/^[A-Za-z]+$/.test(gameUid)) { showRegistrationFieldError('uid', 'Game UID can contain letters only. Copy the UID from your game profile; do not enter your character name, Discord name, or System ID.'); return; }
+  if (!fullname) { showRegistrationFieldError('name', 'Please enter your full legal name.'); return; }
+  if (!server) { showRegistrationFieldError('server', 'Please select your server.'); return; }
+  if (!street) { showRegistrationFieldError('street_address', 'Please enter your street address.'); return; }
+  if (!city) { showRegistrationFieldError('city', 'Please enter your city.'); return; }
+  if (!state) { showRegistrationFieldError('state', 'Please enter your state or province.'); return; }
+  if (!zip) { showRegistrationFieldError('postal_code', 'Please enter your postal code.'); return; }
+  if (!country) { showRegistrationFieldError('country', 'Please enter your country.'); return; }
+  if (/philippines/i.test(country) && !document.getElementById('reg-barangay').value.trim()) { showRegistrationFieldError('barangay', 'Please enter your Barangay for Philippines delivery.'); return; }
+  if (!phone) { showRegistrationFieldError('phone', 'Please enter your contact phone number.'); return; }
+  if (!postalMailConfirmed) { showRegistrationFieldError('postal_mail_confirmed', 'Please confirm that your address can receive regular postal mail.'); return; }
 
   try {
     var notesObj = {
@@ -3292,6 +3335,10 @@ async function registerCreator() {
     });
     if (!resp.ok) {
       var errorBody = await resp.json().catch(function() { return {}; });
+      if (errorBody.field) {
+        showRegistrationFieldError(errorBody.field, errorBody.error || 'Please correct this field.');
+        return;
+      }
       throw new Error(errorBody.error || ('Application failed: ' + resp.status));
     }
     var applicationResult = await resp.json();
