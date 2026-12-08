@@ -3235,6 +3235,7 @@ async function registerCreator() {
   if (!fullname) { status.textContent = '❌ Please enter your full legal name'; status.style.color = '#e74c3c'; return; }
   if (!server) { status.textContent = '❌ Please select your server'; status.style.color = '#e74c3c'; return; }
   if (!street || !city || !state || !zip || !country) { status.textContent = '❌ Please fill in all shipping address fields'; status.style.color = '#e74c3c'; return; }
+  if (/philippines/i.test(country) && !document.getElementById('reg-barangay').value.trim()) { status.textContent = '❌ Please enter your Barangay for Philippines delivery'; status.style.color = '#e74c3c'; return; }
   if (!phone) { status.textContent = '❌ Please enter your contact phone number'; status.style.color = '#e74c3c'; return; }
   if (!postalMailConfirmed) { status.textContent = '❌ Please confirm that your address can receive regular postal mail'; status.style.color = '#e74c3c'; return; }
 
