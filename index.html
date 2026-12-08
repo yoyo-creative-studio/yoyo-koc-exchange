@@ -613,7 +613,7 @@ html[data-portal-theme="light"] textarea::placeholder{color:#8a93a5!important;-w
 </style>
 <script>
 function setPortalTheme(theme) {
-  var selected = theme === 'light' ? 'light' : 'dark';
+  var selected = 'dark';
   document.documentElement.setAttribute('data-portal-theme', selected);
   ['creator-portal-product-preview', 'creator-portal-dashboard-final-guard'].forEach(function(id) {
     var style = document.getElementById(id);
@@ -628,8 +628,8 @@ function setPortalTheme(theme) {
 }
 (function() {
   var saved = 'dark';
-  try { saved = localStorage.getItem('creator_portal_theme_v2') || 'dark'; } catch (error) {}
-  document.documentElement.setAttribute('data-portal-theme', saved === 'light' ? 'light' : 'dark');
+  try { localStorage.setItem('creator_portal_theme_v2', 'dark'); } catch (error) {}
+  document.documentElement.setAttribute('data-portal-theme', 'dark');
   document.addEventListener('DOMContentLoaded', function() {
     setPortalTheme(saved);
     var countryInput = document.getElementById('reg-country');
