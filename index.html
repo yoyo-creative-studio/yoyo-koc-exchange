@@ -849,9 +849,9 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
       </label>
 
       <div id="referral-registration-field">
-        <label>Referral Invite Code <span style="font-weight:500;">(optional)</span></label>
-        <input type="text" id="reg-referral-code" placeholder="Example: MLT-AB12CD34" autocomplete="off" style="margin-bottom:6px;text-transform:uppercase;">
-        <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:14px;text-align:left;line-height:1.5;">Use the unique code sent to you by an eligible Gold or Platinum creator.</span>
+        <label>Referral Code or Inviter's Discord Username <span style="font-weight:500;">(optional)</span></label>
+        <input type="text" id="reg-referral-code" placeholder="Example: MLT-AB12CD34 or creator.username" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-bottom:6px;">
+        <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:14px;text-align:left;line-height:1.5;">Enter the personal invite code or the exact Discord username of the creator who invited you.</span>
       </div>
       
       <button class="btn btn-primary" id="btn-register" onclick="registerCreator()">📝 Submit Application</button>
@@ -3224,7 +3224,7 @@ async function registerCreator() {
   var country = document.getElementById('reg-country').value.trim();
   var phone = document.getElementById('reg-phone').value.trim();
   var postalMailConfirmed = document.getElementById('reg-mail-confirm').checked;
-  var referralCode = document.getElementById('reg-referral-code').value.trim().toUpperCase();
+  var referralInput = document.getElementById('reg-referral-code').value.trim();
   var status = document.getElementById('reg-status');
 
   if (!discord) { status.textContent = '❌ Please enter your Discord username'; status.style.color = '#e74c3c'; return; }
@@ -3280,7 +3280,8 @@ async function registerCreator() {
       country: country,
       landmark: document.getElementById('reg-landmark').value.trim(),
       phone: phone,
-      referral_code: referralCode,
+      postal_mail_confirmed: true,
+      referral_input: referralInput,
       notes: JSON.stringify(notesObj)
     };
 
