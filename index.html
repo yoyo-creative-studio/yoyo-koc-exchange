@@ -820,6 +820,11 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
       </select>
       
       <label style="margin-top:8px;">📦 Shipping Address</label>
+      <label style="display:flex;align-items:flex-start;gap:9px;margin:0 0 12px;padding:12px;background:#171b29;border:1px solid #56617a;border-radius:9px;cursor:pointer;text-align:left;line-height:1.5;">
+        <input type="checkbox" id="reg-physical-opt-out" onchange="toggleRegistrationShippingFields()" style="width:18px;height:18px;flex:0 0 18px;margin-top:1px;">
+        <span><strong>I do not want physical merchandise.</strong><br><small>I will not receive the new creator welcome gift and cannot choose merchandise rewards. I can still receive in-game rewards and gift cards.</small></span>
+      </label>
+      <div id="reg-shipping-fields">
       <div class="shipping-requirements" style="font-size:12px;color:#70475a;line-height:1.55;margin:0 0 10px;padding:11px 12px;background:#fff7f9;border:1px solid #f3c4d4;border-radius:10px;text-align:left;">
         <div style="font-weight:800;color:#ad1457;margin-bottom:5px;">Important delivery requirements</div>
         <div>Physical rewards may be delivered by <strong>USPS or another local postal service</strong>, not only by UPS, FedEx, or DHL. Enter an address that can receive regular postal mail.</div>
@@ -851,6 +856,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
         <input type="checkbox" id="reg-mail-confirm" style="width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#d4749a;">
         <span>I confirm that this address is complete, accurate, and able to receive regular postal mail. I understand that an international package returned because of my address information cannot be handled or resent by the Creator Program team.</span>
       </label>
+      </div>
 
       <div id="referral-registration-field">
         <label>Referral Code or Inviter's Discord Username <span style="font-weight:500;">(optional)</span></label>
@@ -1074,6 +1080,8 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
           </div>
           <div class="profile-sync-note"><span>🔄</span><span>Discord names refresh from your linked server account when you save. Contact support only if the linked Discord account itself is wrong.</span></div>
         </div>
+        <label class="profile-sync-note" style="cursor:pointer;"><input type="checkbox" id="profile-physical-opt-out" onchange="toggleProfileShippingFields()" style="width:18px;height:18px;flex:0 0 18px;margin-top:1px;"><span><strong>Do not send me physical merchandise.</strong><br>I will not receive a newcomer gift and merchandise choices will be unavailable. In-game rewards and gift cards remain available.</span></label>
+        <div id="profile-shipping-fields">
         <div class="shipping-field-group">
           <div class="shipping-field-group-title">Recipient</div>
           <div class="shipping-field-group-note">Use the name shown on your official identification and the phone number used for delivery.</div>
@@ -1094,6 +1102,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
         </div>
         <div style="display:flex;gap:8px;"><div style="flex:1;"><label>City *</label><input type="text" id="profile-city"></div><div style="flex:1;"><label>State / Province *</label><input type="text" id="profile-state"></div></div>
         <div style="display:flex;gap:8px;"><div style="flex:1;"><label>Postal Code *</label><input type="text" id="profile-postal"></div><div style="flex:1;"><label>Country *</label><input type="text" id="profile-country"></div></div>
+        </div>
         </div>
         <label style="display:flex;align-items:flex-start;gap:8px;margin:10px 0 14px;font-size:12px;line-height:1.5;cursor:pointer;"><input type="checkbox" id="profile-confirm" style="width:18px;height:18px;flex:0 0 18px;margin-top:1px;"><span>I confirm that my game, recipient, and shipping information is complete and accurate.</span></label>
         <button class="btn btn-primary" id="btn-save-profile" onclick="saveCreatorProfile()">Save Personal Information</button>
@@ -2411,16 +2420,17 @@ async function loadCommunityMilestone() {
 
 function renderOptions(initialSelections) {
   const container = document.getElementById('options-container');
+  const portalRewards = REWARDS.filter(function(reward) { return !(currentUser && currentUser.physical_rewards_opt_out === true && reward.fulfillmentType === 'merch'); });
   container.innerHTML = '';
   document.getElementById('btn-redeem').disabled = true;
   initSelections();
   if (initialSelections) {
-    REWARDS.forEach(function(reward) {
+    portalRewards.forEach(function(reward) {
       selections[reward.id] = Math.max(0, Number(initialSelections[reward.id]) || 0);
     });
   }
 
-  REWARDS.forEach(function(opt) {
+  portalRewards.forEach(function(opt) {
     const row = document.createElement('div');
     row.className = 'reward-row';
     row.dataset.rewardId = opt.id;
@@ -2571,6 +2581,9 @@ async function redeem() {
 
     const contact = '';
     const chosen = REWARDS.filter(r => selections[r.id] > 0);
+    if (currentUser.physical_rewards_opt_out === true && chosen.some(function(reward) { return reward.fulfillmentType === 'merch'; })) {
+      throw new Error('Physical merchandise is disabled in Personal Information. Choose an in-game reward or gift card instead.');
+    }
     const items = chosen.map(function(opt) {
       var qty = selections[opt.id];
       return {
@@ -3110,8 +3123,23 @@ function loadShippingProfileForm() {
   if (phFields) phFields.style.display = /philippines/i.test(currentUser.country || '') ? 'block' : 'none';
   var confirmed = document.getElementById('profile-confirm');
   if (confirmed) confirmed.checked = false;
+  var physicalOptOut = document.getElementById('profile-physical-opt-out');
+  if (physicalOptOut) physicalOptOut.checked = currentUser.physical_rewards_opt_out === true;
+  toggleProfileShippingFields();
   var status = document.getElementById('profile-status');
   if (status) status.textContent = '';
+}
+
+function toggleProfileShippingFields() {
+  var optedOut = Boolean((document.getElementById('profile-physical-opt-out') || {}).checked);
+  var fields = document.getElementById('profile-shipping-fields');
+  if (fields) fields.style.display = optedOut ? 'none' : 'block';
+}
+
+function toggleRegistrationShippingFields() {
+  var optedOut = Boolean((document.getElementById('reg-physical-opt-out') || {}).checked);
+  var fields = document.getElementById('reg-shipping-fields');
+  if (fields) fields.style.display = optedOut ? 'none' : 'block';
 }
 
 async function saveCreatorProfile() {
@@ -3121,6 +3149,7 @@ async function saveCreatorProfile() {
     uid: document.getElementById('profile-uid').value.trim(),
     account_id: document.getElementById('profile-account-id').value.trim(),
     server: document.getElementById('profile-server').value.trim(),
+    physical_rewards_opt_out: document.getElementById('profile-physical-opt-out').checked,
     name: document.getElementById('profile-name').value.trim(),
     address: document.getElementById('profile-address').value.trim(),
     unit_or_house: (document.getElementById('profile-unit') || {}).value || '',
@@ -3148,12 +3177,13 @@ async function saveCreatorProfile() {
     status.style.color = '#c62828';
     return;
   }
-  if ([profile.server, profile.name, profile.address, profile.city, profile.state, profile.postal_code, profile.country, profile.phone].some(function(value) { return !value; }) || !profile.confirmed) {
+  var requiredProfileFields = profile.physical_rewards_opt_out ? [profile.server, profile.name] : [profile.server, profile.name, profile.address, profile.city, profile.state, profile.postal_code, profile.country, profile.phone];
+  if (requiredProfileFields.some(function(value) { return !value; }) || !profile.confirmed) {
     status.textContent = 'Complete every required field and confirm the information before saving.';
     status.style.color = '#c62828';
     return;
   }
-  if (/philippines/i.test(profile.country) && !String(profile.barangay || '').trim()) {
+  if (!profile.physical_rewards_opt_out && /philippines/i.test(profile.country) && !String(profile.barangay || '').trim()) {
     status.textContent = 'Please enter your Barangay for Philippines delivery.';
     status.style.color = '#c62828';
     return;
@@ -3207,8 +3237,10 @@ function showNewCreatorForm() {
     form.querySelectorAll('input, select, textarea').forEach(function(el) {
       el.disabled = false;
       el.style.opacity = '';
-      if (el.tagName !== 'SELECT') el.value = '';
+      if (el.type === 'checkbox') el.checked = false;
+      else if (el.tagName !== 'SELECT') el.value = '';
     });
+    toggleRegistrationShippingFields();
   }
   var regBtn = document.getElementById('btn-register');
   if (regBtn) { regBtn.disabled = false; regBtn.style.opacity = ''; regBtn.style.cursor = ''; }
@@ -3328,6 +3360,7 @@ async function registerCreator() {
   var country = document.getElementById('reg-country').value.trim();
   var phone = document.getElementById('reg-phone').value.trim();
   var postalMailConfirmed = document.getElementById('reg-mail-confirm').checked;
+  var physicalRewardsOptOut = document.getElementById('reg-physical-opt-out').checked;
   var referralInput = document.getElementById('reg-referral-code').value.trim();
   var status = document.getElementById('reg-status');
 
@@ -3340,14 +3373,14 @@ async function registerCreator() {
   if (!/^[A-Za-z]+$/.test(gameUid)) { showRegistrationFieldError('uid', 'Game UID can contain letters only. Copy the UID from your game profile; do not enter your character name, Discord name, or System ID.'); return; }
   if (!fullname) { showRegistrationFieldError('name', 'Please enter your full legal name.'); return; }
   if (!server) { showRegistrationFieldError('server', 'Please select your server.'); return; }
-  if (!street) { showRegistrationFieldError('street_address', 'Please enter your street address.'); return; }
-  if (!city) { showRegistrationFieldError('city', 'Please enter your city.'); return; }
-  if (!state) { showRegistrationFieldError('state', 'Please enter your state or province.'); return; }
-  if (!zip) { showRegistrationFieldError('postal_code', 'Please enter your postal code.'); return; }
-  if (!country) { showRegistrationFieldError('country', 'Please enter your country.'); return; }
-  if (/philippines/i.test(country) && !document.getElementById('reg-barangay').value.trim()) { showRegistrationFieldError('barangay', 'Please enter your Barangay for Philippines delivery.'); return; }
-  if (!phone) { showRegistrationFieldError('phone', 'Please enter your contact phone number.'); return; }
-  if (!postalMailConfirmed) { showRegistrationFieldError('postal_mail_confirmed', 'Please confirm that your address can receive regular postal mail.'); return; }
+  if (!physicalRewardsOptOut && !street) { showRegistrationFieldError('street_address', 'Please enter your street address.'); return; }
+  if (!physicalRewardsOptOut && !city) { showRegistrationFieldError('city', 'Please enter your city.'); return; }
+  if (!physicalRewardsOptOut && !state) { showRegistrationFieldError('state', 'Please enter your state or province.'); return; }
+  if (!physicalRewardsOptOut && !zip) { showRegistrationFieldError('postal_code', 'Please enter your postal code.'); return; }
+  if (!physicalRewardsOptOut && !country) { showRegistrationFieldError('country', 'Please enter your country.'); return; }
+  if (!physicalRewardsOptOut && /philippines/i.test(country) && !document.getElementById('reg-barangay').value.trim()) { showRegistrationFieldError('barangay', 'Please enter your Barangay for Philippines delivery.'); return; }
+  if (!physicalRewardsOptOut && !phone) { showRegistrationFieldError('phone', 'Please enter your contact phone number.'); return; }
+  if (!physicalRewardsOptOut && !postalMailConfirmed) { showRegistrationFieldError('postal_mail_confirmed', 'Please confirm that your address can receive regular postal mail.'); return; }
 
   try {
     var notesObj = {
@@ -3368,7 +3401,8 @@ async function registerCreator() {
       province: state,
       landmark: document.getElementById('reg-landmark').value.trim(),
       phone: phone,
-      postal_mail_confirmed: true
+      postal_mail_confirmed: !physicalRewardsOptOut,
+      physical_rewards_opt_out: physicalRewardsOptOut
     };
 
     var payload = {
@@ -3391,7 +3425,8 @@ async function registerCreator() {
       country: country,
       landmark: document.getElementById('reg-landmark').value.trim(),
       phone: phone,
-      postal_mail_confirmed: true,
+      postal_mail_confirmed: !physicalRewardsOptOut,
+      physical_rewards_opt_out: physicalRewardsOptOut,
       referral_input: referralInput,
       notes: JSON.stringify(notesObj)
     };
