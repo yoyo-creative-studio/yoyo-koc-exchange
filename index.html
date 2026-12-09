@@ -1441,7 +1441,7 @@ renderFAQ(currentPortalFAQData());
     </div>
 
 <button class="btn" style="width:100%;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--card);font-size:14px;color:var(--text-light);cursor:pointer;" onclick="logout()">Sign Out</button>
-    <aside class="seraphina-card creator-account-credit" aria-label="System creator Seraphina, known to creators as YoYo assistant Mochi">
+    <aside class="seraphina-card creator-account-credit" aria-label="System creator Seraphina">
       <span class="seraphina-card-avatar" role="img" aria-label="Blonde woman">🙎🏼‍♀️</span>
       <span class="seraphina-card-copy">
         <span class="seraphina-card-label">SYSTEM CREATOR</span>
@@ -2670,7 +2670,7 @@ async function redeem() {
       statusEl.innerHTML = '<div style="background:#fff3f3;border:1px solid #ffcdd2;border-radius:14px;padding:12px;text-align:left;color:#c62828;line-height:1.7;">' +
         '<div style="font-weight:800;font-size:14px;">❌ Redemption failed</div>' +
         '<div>' + esc(friendlyError) + '</div>' +
-        '<div style="font-size:11px;margin-top:6px;color:#b71c1c;">Please check your points/contact info and try again. If it still fails, screenshot this page and contact YoYo assistant💗Mochi.</div>' +
+        '<div style="font-size:11px;margin-top:6px;color:#b71c1c;">Please check your points/contact info and try again. If it still fails, screenshot this page and contact Seraphina.</div>' +
         '</div>';
     }
     showToast(friendlyError, 'error');
@@ -4527,7 +4527,7 @@ body #step-dashboard .seraphina-card.creator-account-credit .seraphina-card-name
   text-shadow:0 8px 24px rgba(139,124,255,.18)!important;
 }
 body #step-dashboard .seraphina-card.creator-account-credit .seraphina-card-name:after{
-  content:" · YoYo assistant Mochi"!important;color:#c2cada!important;-webkit-text-fill-color:#c2cada!important;
+  content:""!important;
   display:inline-block!important;margin-left:9px!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-size:11px!important;font-style:normal!important;font-weight:650!important;letter-spacing:.03em!important;text-shadow:none!important;
 }
 body #step-dashboard .seraphina-card.creator-account-credit .seraphina-card-meta{

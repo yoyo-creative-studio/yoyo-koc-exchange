@@ -209,7 +209,7 @@
   text-shadow: 1px 1px 0 #fff, 3px 3px 0 #f0b2cd, 5px 5px 0 rgba(185,47,114,.16), 0 0 9px rgba(232, 117, 177, .25);
 }
 .seraphina-card-name::after {
-  content: "  ·  YoYo assistant Mochi";
+  content: "";
   color: #8e5aa9;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: .30em;
