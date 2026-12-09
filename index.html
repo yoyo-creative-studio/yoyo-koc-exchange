@@ -2507,6 +2507,18 @@ function cancelRedemptionEdit() {
   renderOptions();
 }
 
+function friendlyRedemptionError(error) {
+  var message = String(error && error.message ? error.message : error || '').trim();
+  try {
+    var parsed = JSON.parse(message);
+    if (parsed && parsed.message) message = String(parsed.message);
+  } catch (_) {}
+  if (/sold out/i.test(message)) return 'This reward is currently unavailable. Please choose another reward or try again later.';
+  if (/inventory configuration is unavailable/i.test(message)) return 'This reward is temporarily unavailable while its inventory is being updated.';
+  if (/P0001|details|hint/i.test(message)) return 'The reward request could not be completed. Please refresh the page and try again.';
+  return message || 'The reward request could not be completed. Please try again.';
+}
+
 async function editPendingRedemption(requestId) {
   if (!currentUser || !redemptionOpen) {
     showToast('Reward selections can only be edited while redemption is open.', 'error');
@@ -2653,14 +2665,15 @@ async function redeem() {
     }
     showToast(wasEditing ? '✅ Reward selection updated!' : '✅ Redemption submitted! Track it in My Orders.', 'success');
   } catch (e) {
+    var friendlyError = friendlyRedemptionError(e);
     if (statusEl) {
       statusEl.innerHTML = '<div style="background:#fff3f3;border:1px solid #ffcdd2;border-radius:14px;padding:12px;text-align:left;color:#c62828;line-height:1.7;">' +
         '<div style="font-weight:800;font-size:14px;">❌ Redemption failed</div>' +
-        '<div>' + esc(e.message) + '</div>' +
+        '<div>' + esc(friendlyError) + '</div>' +
         '<div style="font-size:11px;margin-top:6px;color:#b71c1c;">Please check your points/contact info and try again. If it still fails, screenshot this page and contact YoYo assistant💗Mochi.</div>' +
         '</div>';
     }
-    showToast('Error: ' + e.message, 'error');
+    showToast(friendlyError, 'error');
   }
   btn.disabled = false; btn.textContent = editingRedemption ? 'Save Reward Changes' : 'Confirm Redemption';
 }
