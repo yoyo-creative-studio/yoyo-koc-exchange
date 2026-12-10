@@ -2724,8 +2724,10 @@ async function loadOrders() {
       '<strong>Order status:</strong> <b>Pending</b> = waiting for admin review · <b>Processing</b> = admin is preparing your reward · <b>Completed</b> = reward has been sent · <b>Cancelled</b> = order will not be fulfilled.' +
     '</div>' +
     orders.map(function(o) {
-      var statusClass = o.status === 'shipped' ? 'badge-shipped' : (o.status === 'pending' || o.status === 'processing') ? 'badge-pending' : 'badge-cancelled';
-      var statusLabel = o.status === 'shipped' ? 'Completed · Reward sent' : o.status === 'processing' ? 'Processing · Admin preparing reward' : o.status === 'pending' ? 'Pending · Awaiting admin review' : 'Cancelled · Not processed';
+      var fulfillment = fulfillmentMap[String(o.id)];
+      var rewardSent = Boolean(fulfillment);
+      var statusClass = rewardSent || o.status === 'shipped' ? 'badge-shipped' : (o.status === 'pending' || o.status === 'processing') ? 'badge-pending' : 'badge-cancelled';
+      var statusLabel = rewardSent || o.status === 'shipped' ? 'Completed · Reward sent' : o.status === 'processing' ? 'Processing · Admin preparing reward' : o.status === 'pending' ? 'Pending · Awaiting admin review' : 'Cancelled · Not processed';
       var displayName = o.option_name || o.option_type;
       if (displayName === '🎁 新人入职周边' || displayName === '🎁 New Creator Welcome Gift') displayName = '🎁 New Creator Welcome Gift';
       if (/^CC:\d{4}-\d{2}$/i.test(displayName)) displayName = '🏆 Continuous Creation Reward';
@@ -2733,7 +2735,6 @@ async function loadOrders() {
       var orderMonth = o.period || String(o.created_at || '').slice(0, 7);
       if (displayName === '🎁 New Creator Welcome Gift') displayAmount = 'Fridge Magnet × 1';
       if (/^CC:\d{4}-\d{2}$/i.test(o.option_name || '')) displayAmount = 'Premium Monthly Card ×1 · Shelly Coins ×500 · Gold ×1000';
-      var fulfillment = fulfillmentMap[String(o.id)];
       var editButton = '';
       if (editableRequestIds[o.request_id] && !renderedEditButtons[o.request_id]) {
         renderedEditButtons[o.request_id] = true;
