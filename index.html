@@ -1186,6 +1186,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .search-cl
           </div>
           <div id="annual-community-selected" class="annual-vote-selected"></div>
           <button id="annual-community-save" class="annual-vote-save" type="button" onclick="saveAnnualVote('community')" disabled>Save Community Heart Vote</button>
+          <div id="annual-community-top10" class="annual-top10" hidden><div class="annual-top10-heading"><strong>Current Top 10</strong><span>Unofficial · names only</span></div><ol class="annual-top10-list"></ol><button class="annual-top10-refresh" type="button" onclick="loadAnnualVoteTop10('community')">Refresh list</button></div>
         </section>
         <section class="annual-vote-card" data-award="popular">
           <div class="annual-vote-card-head"><span class="annual-vote-symbol">★</span><div><div class="annual-vote-label">COMMUNITY CHOICE AWARD</div><h3>Whose creative work did you enjoy most?</h3><p>Choose the creators whose work stood out to you and made a lasting impression.</p></div></div>
@@ -1199,6 +1200,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .search-cl
           </div>
           <div id="annual-popular-selected" class="annual-vote-selected"></div>
           <button id="annual-popular-save" class="annual-vote-save" type="button" onclick="saveAnnualVote('popular')" disabled>Save Community Choice Vote</button>
+          <div id="annual-popular-top10" class="annual-top10" hidden><div class="annual-top10-heading"><strong>Current Top 10</strong><span>Unofficial · names only</span></div><ol class="annual-top10-list"></ol><button class="annual-top10-refresh" type="button" onclick="loadAnnualVoteTop10('popular')">Refresh list</button></div>
         </section>
       </div>
       <div class="annual-vote-privacy">Your selections are private. Results will be revealed during the annual awards ceremony.</div>
@@ -2415,6 +2417,7 @@ function showDashboard() {
   loadCommunityMilestone();
   loadAnnualReportReservation();
   loadAnnualReportShareStatus();
+  loadAnnualVotingState();
   updateShowcaseCampaignCopy();
   // Check the single newcomer month used by registration and settlement.
   setTimeout(function() {
@@ -3344,15 +3347,87 @@ function renderCreatorFulfillment(row, order) {
 }
 
 // ===== ANNUAL AWARDS VOTING PREVIEW =====
-var annualVoteCandidates = [
+var annualVotePreviewCandidates = [
   ['Aeri','Gold Creator'],['Anxiety.Sommelier','Certified Creator'],['Dynia','Gold Creator'],['Eggy','Certified Creator'],
   ['GingerStarburns','Platinum Creator'],['Holochromatic','Gold Creator'],['Janie','Platinum Creator'],['Kelly Graham','Gold Creator'],
   ['Marta','Certified Creator'],['Melo','Platinum Creator'],['Olithia','Gold Creator'],['Rowdy-Bones','Gold Creator'],
   ['Seraphina Preview','Gold Creator','preview-creator'],['SynchrA','Platinum Creator'],['TheFrogGame','Certified Creator'],['Tiffany Munday','Platinum Creator'],['Valkyrie | Ricardo','Gold Creator']
 ].map(function(row,index) { return { id:row[2] || ('preview-' + (index + 1)), name:row[0], tier:row[1] }; }).sort(function(a,b) { return a.name.localeCompare(b.name, 'en', { sensitivity:'base' }); });
+var annualVoteCandidates = [];
 var annualVoteState = { community:[], popular:[] };
 var annualVoteSaved = { community:[], popular:[] };
 var annualReportReserved = false;
+var annualVoteLoadedForCreator = '';
+var annualVoteAwardKeys = { community:'community_heart', popular:'community_choice' };
+
+async function annualVoteRequest(action,extra) {
+  if (!creatorAuthSession || !creatorAuthSession.access_token) throw new Error('Creator session required');
+  var response = await fetchWithTimeout(SUPABASE_URL + '/functions/v1/annual-engagement', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + creatorAuthSession.access_token },
+    body:JSON.stringify({ action:action, data:Object.assign({ project_key:PROJECT_KEY, year:2026 }, extra || {}) })
+  }, 20000);
+  var result = await response.json().catch(function(){ return {}; });
+  if (!response.ok || !result.ok) throw new Error(result.error || 'Annual voting is temporarily unavailable');
+  return result;
+}
+
+function renderAnnualVoteTop10(award,names) {
+  var panel = document.getElementById('annual-' + award + '-top10');
+  var list = panel && panel.querySelector('.annual-top10-list');
+  if (!panel || !list) return;
+  list.innerHTML = (names || []).map(function(item){ return '<li>' + esc(item.name) + '</li>'; }).join('') || '<li class="annual-top10-empty">No results yet</li>';
+  panel.hidden = false;
+}
+
+async function loadAnnualVoteTop10(award) {
+  if (!annualVoteSaved[award].length) return;
+  var panel = document.getElementById('annual-' + award + '-top10');
+  var refresh = panel && panel.querySelector('.annual-top10-refresh');
+  if (refresh) refresh.disabled = true;
+  try {
+    if (window._localDashboardPreview) renderAnnualVoteTop10(award, annualVotePreviewCandidates.slice(0,10));
+    else {
+      var result = await annualVoteRequest('top_creators',{ award_key:annualVoteAwardKeys[award] });
+      renderAnnualVoteTop10(award,result.top_creators || []);
+    }
+  } catch(error) {
+    if (panel) { panel.hidden = false; panel.querySelector('.annual-top10-list').innerHTML = '<li class="annual-top10-empty">Unable to load the current list. Please refresh.</li>'; }
+  } finally { if (refresh) refresh.disabled = false; }
+}
+
+async function loadAnnualVotingState() {
+  var creatorKey = String(currentUser && (currentUser.creator_id || currentUser.uid) || '');
+  if (!creatorKey || annualVoteLoadedForCreator === creatorKey) return;
+  annualVoteLoadedForCreator = creatorKey;
+  annualVoteState = { community:[], popular:[] };
+  annualVoteSaved = { community:[], popular:[] };
+  if (window._localDashboardPreview) {
+    annualVoteCandidates = annualVotePreviewCandidates.slice();
+    if (new URLSearchParams(location.search).get('vote-preview') === 'submitted') {
+      annualVoteSaved.community = annualVoteState.community = annualVoteCandidates.slice(0,3).map(function(item){ return item.id; });
+      annualVoteSaved.popular = annualVoteState.popular = annualVoteCandidates.slice(3,6).map(function(item){ return item.id; });
+    }
+  } else {
+    try {
+      var result = await annualVoteRequest('state');
+      annualVoteCandidates = Array.isArray(result.candidates) ? result.candidates : [];
+      (result.ballots || []).forEach(function(ballot){
+        var award = ballot.award_key === 'community_heart' ? 'community' : ballot.award_key === 'community_choice' ? 'popular' : '';
+        if (award) annualVoteSaved[award] = annualVoteState[award] = (ballot.nominee_creator_ids || []).slice();
+      });
+    } catch(error) {
+      annualVoteLoadedForCreator = '';
+      showToast(error.message,'error');
+      return;
+    }
+  }
+  ['community','popular'].forEach(function(award){
+    renderAnnualVoteSelection(award);
+    if (annualVoteSaved[award].length) loadAnnualVoteTop10(award);
+  });
+  updateAnnualVoteProgress();
+}
 
 function annualVoteCompletedCount() {
   return ['community','popular'].filter(function(award) { return annualVoteSaved[award].length > 0; }).length;
@@ -3444,14 +3519,24 @@ function renderAnnualVoteSelection(award) {
   var input = annualVoteInput(award);
   if (input) { input.disabled = locked; input.placeholder = locked ? 'This ballot has been submitted' : 'Type a name or open the A–Z list'; }
 }
-function saveAnnualVote(award) {
+async function saveAnnualVote(award) {
   if (annualVoteSaved[award].length || !annualVoteState[award].length) return;
   if (!window.confirm('Submit this ballot? You will not be able to change it afterward.')) return;
-  annualVoteSaved[award] = annualVoteState[award].slice();
-  renderAnnualVoteSelection(award);
-  updateAnnualVoteProgress();
-  showToast('✓ Your final vote has been submitted.', 'success');
-  if (typeof window.playCreatorRewardEffect === 'function') window.playCreatorRewardEffect('ballot', { completed:annualVoteCompletedCount() });
+  var button = document.getElementById('annual-' + award + '-save');
+  button.disabled = true; button.textContent = 'Submitting...';
+  try {
+    if (!window._localDashboardPreview) await annualVoteRequest('submit',{ award_key:annualVoteAwardKeys[award], nominee_creator_ids:annualVoteState[award] });
+    annualVoteSaved[award] = annualVoteState[award].slice();
+    renderAnnualVoteSelection(award);
+    updateAnnualVoteProgress();
+    await loadAnnualVoteTop10(award);
+    showToast('✓ Your final vote has been submitted.', 'success');
+    if (typeof window.playCreatorRewardEffect === 'function') window.playCreatorRewardEffect('ballot', { completed:annualVoteCompletedCount() });
+  } catch(error) {
+    button.disabled = false;
+    button.textContent = award === 'community' ? 'Submit Community Heart Vote' : 'Submit Community Choice Vote';
+    showToast(error.message,'error');
+  }
 }
 function initializeAnnualVotePreview() {
   renderAnnualVoteSelection('community');
@@ -4707,6 +4792,7 @@ function openLocalDashboardPreview() {
     notes: '',
     address: '', city: '', state: '', postal_code: '', country: '', phone: ''
   };
+  loadAnnualVotingState();
   document.getElementById('step-login').classList.add('hidden');
   document.getElementById('step-dashboard').classList.remove('hidden');
   document.getElementById('display-user').textContent = 'Welcome, Seraphina Preview';
@@ -5469,7 +5555,6 @@ body #step-dashboard .tab{
 }
 @media(prefers-reduced-motion:reduce){.portal-guide-target,.portal-guide-shake{animation:none!important}.portal-guide-coach{scroll-behavior:auto}}
 </style>
-<script src="annual-engagement.js"></script>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 
 </body>
