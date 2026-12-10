@@ -2348,6 +2348,16 @@ function initSubmitTab() {
   var discordEl = document.getElementById('submit-discord');
   if (discordEl) discordEl.value = currentUser.discord_name || '';
   var serverEl = document.getElementById('submit-server');
+  var winterButton = document.getElementById('btn-winter-event-submit');
+  var winterStatus = document.getElementById('winter-event-status');
+  var winterOpen = currentPeriod === '2027-01' && isSubmissionsOpen;
+  if (winterButton) {
+    winterButton.disabled = !winterOpen;
+    winterButton.textContent = winterOpen ? '❄️ Submit Winter Event Works' : '🔒 Opens with January Submissions';
+  }
+  if (winterStatus && !winterOpen) {
+    winterStatus.textContent = currentPeriod === '2027-01' ? 'January submissions are not open yet.' : 'Submit these works when the January 2027 submission period opens.';
+  }
   if (serverEl && currentUser.server && !serverEl.value) {
     serverEl.value = currentUser.server;
   }
