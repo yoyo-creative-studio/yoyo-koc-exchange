@@ -2045,6 +2045,23 @@ async function fetchWithTimeout(url, opts = {}, ms = 15000) {
   finally { clearTimeout(id); }
 }
 
+async function fetchCreatorMetric(url, label) {
+  var lastError = null;
+  for (var attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      var response = await fetchWithTimeout(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error(label + ' request failed (' + response.status + ')');
+      var data = await response.json();
+      if (!Array.isArray(data)) throw new Error(label + ' returned invalid data');
+      return data;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 0) await new Promise(function(resolve) { setTimeout(resolve, 250); });
+    }
+  }
+  throw lastError || new Error(label + ' could not be loaded');
+}
+
 async function acknowledgeCreatorRewardEvents(eventIds) {
   if (!creatorAuthSession || !currentPeriod || !Array.isArray(eventIds) || !eventIds.length) return;
   var response = await fetchWithTimeout(SUPABASE_URL + '/functions/v1/creator-auth', {
@@ -2123,26 +2140,17 @@ function showToast(msg, type) {
 }
 
 async function getBalance(uid) {
-  try {
-    const r = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/point_logs?uid=eq.${encodeURIComponent(uid)}&select=change`);
-    const d = await r.json();
-    return (d || []).reduce(function(sum, row) { return sum + (Number(row.change) || 0); }, 0);
-  } catch(e) { return 0; }
+  const d = await fetchCreatorMetric(`${SUPABASE_URL}/rest/v1/point_logs?uid=eq.${encodeURIComponent(uid)}&select=change`, 'Point balance');
+  return d.reduce(function(sum, row) { return sum + (Number(row.change) || 0); }, 0);
 }
 
 async function getPendingRedemptionTotal(uid) {
-  try {
-    const r = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/redemption_orders?uid=eq.${encodeURIComponent(uid)}&status=in.(pending,processing)&select=points_spent`);
-    const d = r.ok ? await r.json() : [];
-    return (d || []).reduce(function(sum, row) { return sum + (Number(row.points_spent) || 0); }, 0);
-  } catch(e) { return 0; }
+  const d = await fetchCreatorMetric(`${SUPABASE_URL}/rest/v1/redemption_orders?uid=eq.${encodeURIComponent(uid)}&status=in.(pending,processing)&select=points_spent`, 'Reserved points');
+  return d.reduce(function(sum, row) { return sum + (Number(row.points_spent) || 0); }, 0);
 }
 async function getMonthEarnedPoints(uid, period) {
-  try {
-    const r = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/point_logs?uid=eq.${encodeURIComponent(uid)}&period=eq.${encodeURIComponent(period)}&change=gt.0&select=change,source,reason,operation_key`);
-    const d = r.ok ? await r.json() : [];
-    return (d || []).reduce(function(sum, row) { return (isCarryoverPointLog(row) || isBalanceRestorationPointLog(row)) ? sum : sum + (Number(row.change) || 0); }, 0);
-  } catch(e) { return 0; }
+  const d = await fetchCreatorMetric(`${SUPABASE_URL}/rest/v1/point_logs?uid=eq.${encodeURIComponent(uid)}&period=eq.${encodeURIComponent(period)}&change=gt.0&select=change,source,reason,operation_key`, 'Monthly earned points');
+  return d.reduce(function(sum, row) { return (isCarryoverPointLog(row) || isBalanceRestorationPointLog(row)) ? sum : sum + (Number(row.change) || 0); }, 0);
 }
 function isCarryoverPointLog(row) {
   if (!row) return false;
@@ -2155,28 +2163,25 @@ function isBalanceRestorationPointLog(row) {
   return /refund|退款|退回|撤销扣分|balance restoration/.test(text);
 }
 async function getCarryoverBalance(uid, period) {
-  try {
-    const r = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/point_logs?uid=eq.${encodeURIComponent(uid)}&select=change,period,source,reason,operation_key`);
-    const d = r.ok ? await r.json() : [];
-    return (d || []).reduce(function(sum, row) { return (row.period < period || isCarryoverPointLog(row)) ? sum + (Number(row.change) || 0) : sum; }, 0);
-  } catch(e) { return 0; }
+  const d = await fetchCreatorMetric(`${SUPABASE_URL}/rest/v1/point_logs?uid=eq.${encodeURIComponent(uid)}&select=change,period,source,reason,operation_key`, 'Carry-over points');
+  return d.reduce(function(sum, row) { return (row.period < period || isCarryoverPointLog(row)) ? sum + (Number(row.change) || 0) : sum; }, 0);
 }
 async function getMonthRedeemedPoints(uid, period) {
-  try {
-    const r = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/redemption_orders?uid=eq.${encodeURIComponent(uid)}&period=eq.${encodeURIComponent(period)}&status=eq.shipped&points_spent=gt.0&select=points_spent`);
-    const d = r.ok ? await r.json() : [];
-    return (d || []).reduce(function(sum, row) { return sum + (Number(row.points_spent) || 0); }, 0);
-  } catch(e) { return 0; }
+  const d = await fetchCreatorMetric(`${SUPABASE_URL}/rest/v1/redemption_orders?uid=eq.${encodeURIComponent(uid)}&period=eq.${encodeURIComponent(period)}&status=eq.shipped&points_spent=gt.0&select=points_spent`, 'Redeemed points');
+  return d.reduce(function(sum, row) { return sum + (Number(row.points_spent) || 0); }, 0);
 }
 async function refreshAvailableBalance() {
   if (!currentUser || !currentUser.uid) return 0;
+  var requestedUid = currentUser.uid;
+  var requestedPeriod = currentPeriod;
   var balanceData = await Promise.all([
-    getBalance(currentUser.uid),
-    getPendingRedemptionTotal(currentUser.uid),
-    getMonthEarnedPoints(currentUser.uid, currentPeriod),
-    getCarryoverBalance(currentUser.uid, currentPeriod),
-    getMonthRedeemedPoints(currentUser.uid, currentPeriod)
+    getBalance(requestedUid),
+    getPendingRedemptionTotal(requestedUid),
+    getMonthEarnedPoints(requestedUid, requestedPeriod),
+    getCarryoverBalance(requestedUid, requestedPeriod),
+    getMonthRedeemedPoints(requestedUid, requestedPeriod)
   ]);
+  if (!currentUser || currentUser.uid !== requestedUid || currentPeriod !== requestedPeriod) return currentUser ? currentUser.points : 0;
   var freshBalance = balanceData[0];
   var pendingTotal = balanceData[1];
   var monthEarned = balanceData[2];
@@ -3297,8 +3302,8 @@ async function loadOrders() {
     orders.map(function(o) {
       var fulfillment = fulfillmentMap[String(o.id)];
       var rewardSent = Boolean(fulfillment);
-      var statusClass = rewardSent || o.status === 'shipped' ? 'badge-shipped' : (o.status === 'pending' || o.status === 'processing') ? 'badge-pending' : 'badge-cancelled';
-      var statusLabel = rewardSent || o.status === 'shipped' ? 'Completed · Reward sent' : o.status === 'processing' ? 'Processing · Admin preparing reward' : o.status === 'pending' ? 'Pending · Awaiting admin review' : 'Cancelled · Not processed';
+      var statusClass = rewardSent ? 'badge-shipped' : o.status === 'cancelled' ? 'badge-cancelled' : 'badge-pending';
+      var statusLabel = rewardSent ? 'Completed · Reward sent' : o.status === 'pending' ? 'Pending · Awaiting admin review' : o.status === 'cancelled' ? 'Cancelled · Not processed' : 'Processing · Admin preparing reward';
       var displayName = o.option_name || o.option_type;
       if (displayName === '🎁 新人入职周边' || displayName === '🎁 New Creator Welcome Gift') displayName = '🎁 New Creator Welcome Gift';
       if (/^CC:\d{4}-\d{2}$/i.test(displayName)) displayName = '🏆 Continuous Creation Reward';
@@ -3353,8 +3358,7 @@ function creatorFacingRewardText(value) {
 
 function renderCreatorFulfillment(row, order) {
   if (!row) {
-    var waiting = order.status === 'shipped' ? 'Your reward was processed. Please contact support only if it has not arrived after the announced delivery time.' : 'Your request has been received. Fulfillment details will appear here after the admin publishes them.';
-    return '<div class="reward-status-card"><div class="reward-status-title"><span>⏳ Reward Status</span><span>Processing</span></div><div class="reward-status-note">' + esc(waiting) + '</div></div>';
+    return '<div class="reward-status-card"><div class="reward-status-title"><span>⏳ Reward Status</span><span>Processing</span></div><div class="reward-status-note">Your request has been received. Fulfillment details will appear here after the admin publishes them.</div></div>';
   }
   if (row.reward_type === 'gplay') {
     var giftCardText = String(row.reward_note || '') + ' ' + String((order && order.option_name) || '') + ' ' + String((order && order.reward_amount) || '');
