@@ -2914,9 +2914,15 @@ async function loadCommunityMilestone() {
   }
 }
 
+function getPortalRewards() {
+  return REWARDS.filter(function(reward) {
+    return !(currentUser && currentUser.physical_rewards_opt_out === true && reward.fulfillmentType === 'merch');
+  });
+}
+
 function renderOptions(initialSelections) {
   const container = document.getElementById('options-container');
-  const portalRewards = REWARDS.filter(function(reward) { return !(currentUser && currentUser.physical_rewards_opt_out === true && reward.fulfillmentType === 'merch'); });
+  const portalRewards = getPortalRewards();
   container.innerHTML = '';
   document.getElementById('btn-redeem').disabled = true;
   initSelections();
@@ -3051,6 +3057,7 @@ function updateUI() {
   const selCount = getSelCount();
   const totalCost = getTotalCost();
   const bal = getRedemptionBudget();
+  const portalRewards = getPortalRewards();
 
   portalRewards.forEach(r => {
     const el = document.getElementById('q-' + r.id); if (el) el.textContent = selections[r.id] || 0;
