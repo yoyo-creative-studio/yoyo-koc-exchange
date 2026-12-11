@@ -2,6 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
+<meta name="portal-build" content="2026-12-11.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -606,7 +607,7 @@ html[data-portal-theme="light"] textarea::placeholder{color:#8a93a5!important;-w
 </style>
 <script>
 function setPortalTheme(theme) {
-  var selected = 'dark';
+  var selected = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-portal-theme', selected);
   ['creator-portal-product-preview', 'creator-portal-dashboard-final-guard'].forEach(function(id) {
     var style = document.getElementById(id);
@@ -621,11 +622,11 @@ function setPortalTheme(theme) {
 }
 (function() {
   var saved = 'dark';
-  try { localStorage.setItem('creator_portal_theme_v2', 'dark'); } catch (error) {}
-  document.documentElement.setAttribute('data-portal-theme', 'dark');
-  new MutationObserver(function() {
-    if (document.documentElement.getAttribute('data-portal-theme') !== 'dark') setPortalTheme('dark');
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-portal-theme'] });
+  try {
+    var stored = localStorage.getItem('creator_portal_theme_v2');
+    if (stored === 'light' || stored === 'dark') saved = stored;
+  } catch (error) {}
+  document.documentElement.setAttribute('data-portal-theme', saved);
   document.addEventListener('DOMContentLoaded', function() {
     setPortalTheme(saved);
     var countryInput = document.getElementById('reg-country');
@@ -635,22 +636,42 @@ function setPortalTheme(theme) {
     });
   });
 })();
+
+(function checkPortalBuild() {
+  var currentMeta = document.querySelector('meta[name="portal-build"]');
+  var currentBuild = currentMeta ? currentMeta.content : '';
+  if (!currentBuild || typeof fetch !== 'function') return;
+  var checkUrl = new URL('index.html', window.location.href);
+  checkUrl.searchParams.set('_portal_check', Date.now().toString());
+  fetch(checkUrl.toString(), { cache: 'no-store' }).then(function(response) {
+    if (!response.ok) return '';
+    return response.text();
+  }).then(function(html) {
+    var match = html.match(/<meta name="portal-build" content="([^"]+)">/);
+    var latestBuild = match ? match[1] : '';
+    if (!latestBuild || latestBuild === currentBuild) return;
+    var reloadUrl = new URL(window.location.href);
+    if (reloadUrl.searchParams.get('portal_build') === latestBuild) return;
+    reloadUrl.searchParams.delete('_portal_check');
+    reloadUrl.searchParams.set('portal_build', latestBuild);
+    window.location.replace(reloadUrl.toString());
+  }).catch(function() {});
+})();
 </script>
 <style id="portal-theme-controls-persistent">
-.portal-theme-switch{display:none!important;align-items:center;gap:5px;width:max-content;margin:0;padding:5px;background:rgba(255,255,255,.88);border:1px solid rgba(120,72,104,.24);border-radius:10px;position:fixed;right:20px;top:20px;bottom:auto;z-index:80;box-shadow:0 8px 22px rgba(85,36,66,.14)}
+.portal-theme-switch{display:flex!important;align-items:center;gap:5px;width:max-content;margin:0 14px 0 auto;padding:5px;background:rgba(255,255,255,.88);border:1px solid rgba(120,72,104,.24);border-radius:10px;position:relative;z-index:80;box-shadow:0 8px 22px rgba(85,36,66,.14)}
 .portal-theme-button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:76px;height:38px;padding:0 10px;color:#70475b;background:transparent;border:1px solid transparent;border-radius:7px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;font-weight:750;line-height:1;cursor:pointer;transition:color .2s,background .2s,transform .2s,box-shadow .2s}
 .portal-theme-button>span:first-child{font-size:18px;line-height:1}
 .portal-theme-button:hover{color:#6d2448;background:rgba(255,255,255,.92);transform:translateY(-1px)}
 .portal-theme-button.active{color:#fff;background:linear-gradient(135deg,#5865f2,#9a67dc);border-color:rgba(255,255,255,.34);box-shadow:0 6px 16px rgba(88,101,242,.30)}
 html[data-portal-theme="dark"] .portal-theme-switch{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
-html[data-portal-theme="dark"] .portal-theme-switch{position:absolute;right:132px;top:50%;bottom:auto;transform:translateY(-50%);box-shadow:0 10px 28px rgba(0,0,0,.20)}
+html[data-portal-theme="dark"] .portal-theme-switch{box-shadow:0 10px 28px rgba(0,0,0,.20)}
 html[data-portal-theme="dark"] .portal-theme-button{color:#c2cada}
 html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:rgba(255,255,255,.08)}
 @media(max-width:620px){
-  .portal-theme-switch{right:10px;top:10px;bottom:auto;padding:4px}
+  .portal-theme-switch{margin-right:8px;padding:4px}
   .portal-theme-button{min-width:66px;width:auto;padding:0 8px;font-size:11px}
   .portal-theme-button>span:first-child{font-size:19px}
-  html[data-portal-theme="dark"] .portal-theme-switch{right:10px;top:auto;bottom:8px;transform:none}
   html[data-portal-theme="dark"] .header:after{display:none!important}
 }
 </style>
@@ -772,6 +793,10 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
     <div class="creator-header-copy">
       <h1 id="portal-header-brand">💗🎀 Yoyo Town</h1>
       <p id="portal-header-tagline">Check your points &amp; redeem rewards</p>
+    </div>
+    <div class="portal-theme-switch" role="group" aria-label="Portal theme">
+      <button type="button" class="portal-theme-button" data-theme-choice="dark" aria-label="Use dark theme" onclick="setPortalTheme('dark')"><span>☾</span><span>Dark</span></button>
+      <button type="button" class="portal-theme-button" data-theme-choice="light" aria-label="Use pink theme" onclick="setPortalTheme('light')"><span>♥</span><span>Pink</span></button>
     </div>
   </div>
 
@@ -2958,7 +2983,7 @@ function renderOptions(initialSelections) {
       '</div>';
     (categoryPanels[row.dataset.category] || categoryPanels.digital).appendChild(row);
   });
-  if (!categoryPanels.tier.children.length) {
+  if (categoryPanels.tier && !categoryPanels.tier.children.length) {
     var highlightTier = String((currentUser && currentUser.tier) || 'certified').toLowerCase();
     var highlightEligible = highlightTier === 'gold' || highlightTier === 'platinum';
     var highlightDisabled = !highlightEligible || !redemptionOpen || getRedemptionBudget() < 2;
