@@ -103,7 +103,7 @@
   function showTierUpgradeNotice(payload,onConfirmed){
     var existing=document.getElementById('tier-upgrade-notice');if(existing)existing.remove();
     var platinum=String(payload&&payload.to||'').toLowerCase()==='platinum';var notice=document.createElement('div');notice.id='tier-upgrade-notice';notice.className='tier-upgrade-notice '+(platinum?'platinum':'gold');
-    notice.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="tier-upgrade-notice-title"><small>CREATOR TIER UPGRADE</small><span>'+(platinum?'💎':'⭐')+'</span><strong id="tier-upgrade-notice-title">WELCOME TO '+(platinum?'PLATINUM':'GOLD')+'</strong><p>Your new tier is active. You can claim '+(platinum?'3 monthly bonus draw tickets':'1 monthly bonus draw ticket')+' when rewards open.</p><button type="button">REVEAL MY NEW TIER</button></section>';
+    notice.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="tier-upgrade-notice-title"><small>CREATOR TIER UPGRADE</small><span>'+(platinum?'💎':'⭐')+'</span><strong id="tier-upgrade-notice-title">WELCOME TO '+(platinum?'PLATINUM':'GOLD')+'</strong><p>Your new tier is active. Claim '+(platinum?'3 monthly bonus draw tickets':'1 monthly bonus draw ticket')+' anytime from My Missions.</p><button type="button">REVEAL MY NEW TIER</button></section>';
     notice.querySelector('button').onclick=function(){notice.classList.remove('show');setTimeout(function(){notice.remove();if(typeof onConfirmed==='function')onConfirmed();},220);};
     document.body.appendChild(notice);requestAnimationFrame(function(){notice.classList.add('show');});
   }
@@ -220,10 +220,10 @@
     var finalTier=highestMissionTier(currentState.workCount);
     var annualState=typeof window.getAnnualShareMissionState==='function'?window.getAnnualShareMissionState():{status:'not_submitted',claimed:false};
     var categoryState={
-      tier:currentState.access.rewardsOpen&&(currentState.tier==='gold'||currentState.tier==='platinum')&&!currentState.claimed.tier,
-      works:currentState.access.rewardsOpen&&currentState.reviewFinal&&(
+      tier:(currentState.tier==='gold'||currentState.tier==='platinum')&&!currentState.claimed.tier,
+      works:currentState.reviewFinal&&(
         finalTier>0&&currentState.claimed.missionTier!==finalTier||
-        currentState.workCount>=15&&!currentState.claimed.continuous
+        currentState.access.rewardsOpen&&currentState.workCount>=15&&!currentState.claimed.continuous
       ),
       special:String(annualState.status||'')==='approved'&&annualState.claimed!==true||!currentState.claimed.quiz||currentState.annualEngagement&&currentState.annualEngagement.eligible===true&&currentState.annualEngagement.claimed!==true
     };
@@ -304,15 +304,15 @@
       var progress=Math.min(100,Math.round(workCount/target*100));
       var remaining=Math.max(0,target-workCount);
       var isFinal=target===finalTier;
-      var canClaim=currentState.access.rewardsOpen&&currentState.reviewFinal&&isFinal&&!claimed;
+      var canClaim=currentState.reviewFinal&&isFinal&&!claimed;
       var ticketAction=canClaim?' onclick="claimCreatorMission('+target+')"':'';
       var ticketState=claimed?' claimed':canClaim?' claimable':done&&target<finalTier?' included':' locked';
-      var ticketStatus=claimed?'✓':canClaim?'CLAIM':done&&target<finalTier?'✓':currentState.access.rewardsOpen&&!currentState.reviewFinal?'REVIEW':'DRAW';
+      var ticketStatus=claimed?'✓':canClaim?'CLAIM':done&&target<finalTier?'✓':done&&!currentState.reviewFinal?'REVIEW':'DRAW';
       var ticketChip='<button class="lucky-ticket-chip'+ticketState+'" type="button"'+ticketAction+(canClaim?'':' disabled')+'><i>🎟</i><b>×'+tierTicketCounts[index]+'</b><small>'+ticketStatus+'</small></button>';
       return {done:done,ticketChip:ticketChip,html:'<div class="lucky-task'+(done?' done':'')+(claimed?' claimed':'')+(isFinal?' final-tier':'')+(canClaim?' claimable':'')+'"><span class="lucky-task-icon">'+icons[index]+'</span><div class="lucky-task-main"><div class="lucky-task-row"><span>'+target+' VALID WORK'+(target===1?'':'S')+'</span>'+ticketChip+'</div><div class="lucky-task-track"><div class="lucky-task-fill" style="width:'+progress+'%"></div></div></div></div>'};
     });
-    var continuousClaimed=currentState.claimed.continuous;var ticketClaimed=currentState.claimed.missionTier===15;var continuousReady=workCount>=15&&currentState.access.rewardsOpen&&currentState.reviewFinal&&!continuousClaimed;var ticketReady=finalTier===15&&currentState.access.rewardsOpen&&currentState.reviewFinal&&!ticketClaimed;
-    var ticketButton=claimButton(ticketClaimed?'TICKETS CLAIMED':ticketReady?'CLAIM ×2':finalTier>15?'HIGHER TIER':workCount>=15?'REWARDS CLOSED':Math.max(0,15-workCount)+' TO GO',!ticketReady,ticketClaimed,ticketReady?'claimCreatorMission(15)':'');
+    var continuousClaimed=currentState.claimed.continuous;var ticketClaimed=currentState.claimed.missionTier===15;var continuousReady=workCount>=15&&currentState.access.rewardsOpen&&currentState.reviewFinal&&!continuousClaimed;var ticketReady=finalTier===15&&currentState.reviewFinal&&!ticketClaimed;
+    var ticketButton=claimButton(ticketClaimed?'TICKETS CLAIMED':ticketReady?'CLAIM ×2':finalTier>15?'HIGHER TIER':workCount>=15?'WAITING FOR REVIEW':Math.max(0,15-workCount)+' TO GO',!ticketReady,ticketClaimed,ticketReady?'claimCreatorMission(15)':'');
     var continuousButton=claimButton(continuousClaimed?'REWARD CLAIMED':continuousReady?'CLAIM PACK':workCount>=15?'REWARDS CLOSED':Math.max(0,15-workCount)+' TO GO',!continuousReady,continuousClaimed,continuousReady?'claimContinuousCreationReward()':'');
     var continuous='<section class="continuous-reward-card'+(workCount>=15?' unlocked':'')+(ticketReady||continuousReady?' claimable':'')+'"><div class="continuous-reward-title"><span>✦</span><div><strong>15 WORKS</strong><em>DOUBLE WIN</em></div></div><div class="continuous-reward-actions"><article><span>🎟 ×2 TICKETS</span>'+ticketButton+'</article><article><div><span>🎁 CREATION PACK</span><small>Monthly Card · 500 Shelly · 1000 Gold</small></div>'+continuousButton+'</article></div></section>';
     missionList.innerHTML=missionGroup('START CREATING','Final valid-work results','starter',missionItems.slice(0,1))+continuous+missionGroup('BUILD MOMENTUM','Grow your verified monthly output','momentum',missionItems.slice(2,4))+missionGroup('CREATOR MASTERY','High-output creator goals','mastery',missionItems.slice(4,6));
@@ -325,7 +325,7 @@
       if(currentState.access.submissionsOpen)status.innerHTML='<strong>MISSION IN PROGRESS</strong><span>'+currentState.submittedWorkCount+' unique submitted link'+(currentState.submittedWorkCount===1?'':'s')+' so far. Final valid works are set after review and duplicate removal.</span>';
       else if(currentState.access.rewardsOpen&&!currentState.reviewFinal)status.innerHTML='<strong>FINAL REVIEW IN PROGRESS</strong><span>Work mission rewards stay locked until every submission is reviewed and duplicate links are removed.</span>';
       else if(currentState.access.rewardsOpen)status.innerHTML='<strong>REWARDS OPEN</strong><span>Your final valid-work tier is locked. Claim your mission tickets and separate rewards below.</span>';
-      else status.innerHTML='<strong>DRAW LOCKED</strong><span>Missions remain visible. Claiming and draws open '+formatOpenDate(currentState.access.rewardsCloseAt)+'.</span>';
+      else status.innerHTML='<strong>DRAW LOCKED</strong><span>Mission tickets can still be claimed. The Lucky Draw opens during reward redemption.</span>';
     }
     root.classList.toggle('draw-locked',!currentState.access.rewardsOpen);
     if(drawButton)drawButton.disabled=!currentState.access.rewardsOpen||claimedTicketCount()<1;
@@ -335,8 +335,8 @@
       {key:'gold',icon:'⭐',title:'Gold Creator',tickets:1},
       {key:'platinum',icon:'💎',title:'Platinum Creator',tickets:3}
     ].map(function(item){
-      var isCurrent=tier===item.key;var canClaim=currentState.access.rewardsOpen&&isCurrent&&!currentState.claimed.tier;
-      var label=isCurrent&&currentState.claimed.tier?'CLAIMED':canClaim?'CLAIM +'+item.tickets:isCurrent?'REWARDS CLOSED':tier==='certified'?item.title.toUpperCase()+' ONLY':tier==='gold'&&item.key==='platinum'?'UPGRADE TO UNLOCK':'PLATINUM BENEFIT ACTIVE';
+      var isCurrent=tier===item.key;var canClaim=isCurrent&&!currentState.claimed.tier;
+      var label=isCurrent&&currentState.claimed.tier?'CLAIMED':canClaim?'CLAIM +'+item.tickets:tier==='certified'?item.title.toUpperCase()+' ONLY':tier==='gold'&&item.key==='platinum'?'UPGRADE TO UNLOCK':'PLATINUM BENEFIT ACTIVE';
       return '<div class="lucky-tier-benefit tier-'+item.key+(isCurrent?' current':' locked')+'"><span>'+item.icon+'</span><div><strong>'+item.title+'</strong><small>Monthly tier benefit · 🎟 ×'+item.tickets+(isCurrent?' · Verified from Discord':'')+'</small></div><button class="lucky-claim-button'+(isCurrent&&currentState.claimed.tier?' claimed':'')+'" type="button"'+(canClaim?' onclick="claimCreatorTierTicket()"':' disabled')+'>'+label+'</button></div>';
     }).join('');
     updateMissionNotificationDot();
@@ -369,7 +369,7 @@
   }
   window.claimCreatorMission=function(target){
     target=Number(target);
-    if(!currentState.access.rewardsOpen||!currentState.reviewFinal||target!==highestMissionTier(currentState.workCount)||currentState.claimed.missionTier)return;
+    if(!currentState.reviewFinal||target!==highestMissionTier(currentState.workCount)||currentState.claimed.missionTier)return;
     if(currentState.serverManaged){claimServerReward('mission').then(function(){playClaimFeedback(tierTicketCounts[thresholds.indexOf(target)]);}).catch(showLuckyError);return;}
     currentState.claimed.missionTier=target;
     writeClaims();
@@ -386,7 +386,7 @@
     var result=document.getElementById('lucky-result');if(result)result.textContent='Reward ordering is not available in this preview yet.';
   };
   window.claimCreatorTierTicket=function(){
-    if(!currentState.access.rewardsOpen||(currentState.tier!=='gold'&&currentState.tier!=='platinum')||currentState.claimed.tier)return;
+    if((currentState.tier!=='gold'&&currentState.tier!=='platinum')||currentState.claimed.tier)return;
     if(currentState.serverManaged){var serverAmount=currentState.tier==='platinum'?3:1;claimServerReward('tier').then(function(){playClaimFeedback(serverAmount);}).catch(showLuckyError);return;}
     currentState.claimed.tier=true;
     var amount=currentState.tier==='platinum'?3:1;

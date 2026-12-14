@@ -677,6 +677,7 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
 </style>
 <link rel="stylesheet" href="developer-credit.css">
 <link rel="stylesheet" href="annual-engagement.css">
+<link rel="stylesheet" href="assets/creator-lucky-draw.css?v=20261214-lucky-draw">
 <style id="annual-awards-voting-styles">
 .annual-vote-tab{position:relative}.annual-vote-tab #annual-vote-tab-status{display:inline-block;width:10px;height:10px;margin-left:4px;border:0;border-radius:50%;background:#f04455;box-shadow:0 0 8px rgba(240,68,85,.72);font-size:0;line-height:0;vertical-align:1px}.annual-vote-tab #annual-vote-tab-status.complete{display:inline-grid;place-items:center;width:18px;height:18px;border:0;background:#28755e;color:#c2f5df;box-shadow:none;font-size:11px;line-height:1}
 .annual-vote-dashboard-banner{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:13px;margin:0 0 18px;padding:15px 17px;border:1px solid #59647f;border-radius:10px;background:linear-gradient(100deg,#22283e,#1a1f30 58%,#28213a);color:#fff;text-align:left;box-shadow:0 14px 34px rgba(0,0,0,.2);cursor:pointer}.annual-vote-dashboard-banner:hover{border-color:#8178e5;transform:translateY(-1px)}.annual-vote-banner-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid #656f8c;border-radius:8px;background:#171b29;font-size:21px}.annual-vote-banner-copy{display:grid;gap:2px}.annual-vote-banner-copy strong{color:#fff;font-size:14px}.annual-vote-banner-copy span{color:#aeb8ca;font-size:12px}.annual-vote-banner-progress{padding:6px 9px;border:1px solid #514b7a;border-radius:5px;background:#24213a;color:#cfc9ff;font-size:11px;font-weight:800}.annual-vote-banner-progress.complete{border-color:#367a64;background:#132b24;color:#adf0d5}.annual-vote-banner-arrow{color:#d8dcf0;font-size:27px;line-height:1}
@@ -865,6 +866,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
       <div id="reg-shipping-fields">
       <div class="shipping-requirements" style="font-size:12px;color:#70475a;line-height:1.55;margin:0 0 10px;padding:11px 12px;background:#fff7f9;border:1px solid #f3c4d4;border-radius:10px;text-align:left;">
         <div style="font-weight:800;color:#ad1457;margin-bottom:5px;">Important delivery requirements</div>
+        <div style="margin-bottom:7px;padding:9px 10px;background:rgba(255,255,255,.72);border:1px solid rgba(211,116,154,.28);border-radius:7px;"><strong>New Creator Welcome Gift delivery:</strong> Welcome gifts are shipped in one official batch each month. Due to international shipping, customs clearance, and local postal processing, delivery may take approximately <strong>1–2 months</strong>. Arrival times vary by country and by creator, so your gift may arrive at a different time from someone else’s.</div>
         <div>Physical rewards may be delivered by <strong>USPS or another local postal service</strong>, not only by UPS, FedEx, or DHL. Enter an address that can receive regular postal mail.</div>
         <ul style="margin:7px 0 0 18px;padding:0;">
           <li>Include every required apartment, suite, unit, building, or box number.</li>
@@ -1129,7 +1131,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
         </div>
         <div id="submission-count" style="font-size:11px;color:var(--text-light);"></div>
         <div id="display-tier" class="mission-tier-path"></div>
-        <section id="creator-lucky-draw" class="creator-lucky-draw" aria-label="Monthly creator missions and lucky draw" hidden>
+        <section id="creator-lucky-draw" class="creator-lucky-draw" aria-label="Monthly creator missions and lucky draw">
           <div id="lucky-claim-effects" class="lucky-claim-effects" aria-hidden="true"></div>
           <div id="lucky-activity-status" class="lucky-activity-status"></div>
           <div class="lucky-draw-topline"><span class="lucky-draw-kicker">MONTHLY CREATOR MISSIONS</span><div class="lucky-draw-actions"><button class="lucky-record-button" type="button" onclick="toggleLuckyDrawRecords()">↺ <span>MY DRAW HISTORY</span></button><span class="lucky-draw-chances">🎟 <strong id="lucky-ticket-count">0</strong></span></div></div>
@@ -3643,7 +3645,7 @@ var PORTAL_GUIDES = {
   submit: {
     label: 'Submit Works', icon: '🎨',
     steps: [
-      { selector: '#creator-tab-submit .card:first-of-type', icon: '🌐', title: 'Post Publicly First', copy: 'Only public posts can be reviewed.' },
+      { selector: '#creator-tab-submit #submit-form-area', icon: '🌐', title: 'Post Publicly First', copy: 'Only public posts can be reviewed.' },
       { selector: '#submit-links', icon: '🔗', title: 'Paste Every Work Link', copy: 'One public link per line.', requiredEvent: 'focus' },
       { selector: '#btn-submit', icon: '📤', title: 'Submit During the Window', copy: 'Check Discord dates before sending.' },
       { selector: '#creator-feedback-card', icon: '💬', title: 'Program Feedback Goes Here', copy: 'Share portal, points, or reward feedback.' }
@@ -4842,19 +4844,22 @@ function openLocalDashboardPreview() {
   var isPublicDesignPreview = location.hostname === 'yoyo-creative-studio.github.io' && previewParams.get('design-preview') === 'seraphina';
   if (!isLocalPreview && !isPublicDesignPreview) return;
   var previewMode = previewParams.get('preview');
+  var tutorialPreview = previewParams.get('tutorial-preview') === '1';
+  if (tutorialPreview && !previewMode) previewMode = 'dashboard';
   if (previewMode !== 'dashboard' && previewMode !== 'profile') return;
   if (!/^\d{4}-\d{2}$/.test(currentPeriod)) currentPeriod = '2026-11';
   if (previewParams.get('reward-preview') === 'december') currentPeriod = '2026-12';
   window._localDashboardPreview = true;
+  var testAccount = previewParams.get('test-account') === 'zhangyuan';
   var previewTier = ['certified','gold','platinum'].indexOf(previewParams.get('preview-tier')) >= 0 ? previewParams.get('preview-tier') : 'gold';
   currentUser = {
     uid: 'PreviewCreator',
     account_id: '6000000000000000000',
     server: '正式服',
-    discord_name: 'Seraphina Preview',
-    discord_username: 'seraphina.preview',
-    discord_display_name: 'Seraphina Preview',
-    name: 'Preview Creator',
+    discord_name: testAccount ? 'zhangyuan' : 'Seraphina Preview',
+    discord_username: testAccount ? 'zhangyuan' : 'seraphina.preview',
+    discord_display_name: testAccount ? 'zhangyuan' : 'Seraphina Preview',
+    name: testAccount ? 'zhangyuan test account' : 'Preview Creator',
     points: 38,
     tier: previewTier,
     notes: '',
@@ -4863,7 +4868,7 @@ function openLocalDashboardPreview() {
   loadAnnualVotingState();
   document.getElementById('step-login').classList.add('hidden');
   document.getElementById('step-dashboard').classList.remove('hidden');
-  document.getElementById('display-user').textContent = 'Welcome, Seraphina Preview';
+  document.getElementById('display-user').textContent = testAccount ? 'Welcome, zhangyuan · TEST MODE' : 'Welcome, Seraphina Preview';
   document.getElementById('display-user-redeem').textContent = 'Preview mode · no real creator data is being used.';
   document.getElementById('display-points').textContent = '38';
   document.getElementById('display-month-points').textContent = '+26';
@@ -5623,6 +5628,7 @@ body #step-dashboard .tab{
 }
 @media(prefers-reduced-motion:reduce){.portal-guide-target,.portal-guide-shake{animation:none!important}.portal-guide-coach{scroll-behavior:auto}}
 </style>
+<script src="assets/creator-lucky-draw.js?v=20261214-lucky-draw"></script>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 
 </body>

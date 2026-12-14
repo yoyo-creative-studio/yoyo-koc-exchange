@@ -30,7 +30,7 @@
   }
 
   function card(key, title, question) {
-    return '<section class="annual-engagement-card" data-award="' + key + '"><h3>' + title + '</h3><p>' + question + '</p><input class="annual-engagement-search" type="search" placeholder="Search the A-Z creator list"><div class="annual-engagement-options"></div><div class="annual-engagement-selected"></div><button class="annual-engagement-submit" type="button" disabled>Submit Final Vote</button></section>';
+    return '<section class="annual-engagement-card" data-award="' + key + '"><h3>' + title + '</h3><p>' + question + '</p><input class="annual-engagement-search" type="search" placeholder="Search the A-Z creator list"><div class="annual-engagement-options"></div><div class="annual-engagement-selected"></div><button class="annual-engagement-submit" type="button" disabled>Submit Final Vote</button><div class="annual-top10" hidden><div class="annual-top10-heading"><strong>Current Top 10</strong><span>Unofficial · names only</span></div><ol class="annual-top10-list"></ol><button class="annual-top10-refresh" type="button">Refresh list</button></div></section>';
   }
 
   function bindUi() {
@@ -116,9 +116,24 @@
       var result = await request('annual-engagement', 'state');
       candidates = result.candidates || [];
       (result.ballots || []).forEach(function (ballot) { saved[ballot.award_key] = ballot.nominee_creator_ids || []; state[ballot.award_key] = saved[ballot.award_key].slice(); });
-      ['community_heart', 'community_choice'].forEach(function (key) { renderOptions(key, ''); renderSelection(key); });
+      ['community_heart', 'community_choice'].forEach(function (key) { renderOptions(key, ''); renderSelection(key); if (saved[key].length) loadTop10(key); });
       updateProgress();
     } catch (error) { document.getElementById('annual-engagement-progress').textContent = error.message; }
+  }
+
+  function renderTop10(key, names) {
+    var cardElement = document.querySelector('[data-award="' + key + '"]');
+    var panel = cardElement && cardElement.querySelector('.annual-top10');
+    var list = panel && panel.querySelector('.annual-top10-list');
+    if (!panel || !list) return;
+    list.innerHTML = (names || []).map(function (creator) { return '<li>' + esc(creator.name) + '</li>'; }).join('') || '<li class="annual-top10-empty">No results yet</li>';
+    panel.hidden = false;
+  }
+
+  async function loadTop10(key) {
+    if (!saved[key].length) return;
+    try { renderTop10(key, (await request('annual-engagement', 'top_creators', { award_key: key })).top_creators || []); }
+    catch (error) { console.error('Annual top 10:', error); }
   }
 
   function renderOptions(key, query) {
@@ -152,12 +167,20 @@
     if (!state[key].length || saved[key].length || !window.confirm('Submit this ballot? You will not be able to change it afterward.')) return;
     var button = document.querySelector('[data-award="' + key + '"] .annual-engagement-submit');
     button.disabled = true; button.textContent = 'Submitting...';
-    try { await request('annual-engagement', 'submit', { award_key: key, nominee_creator_ids: state[key] }); saved[key] = state[key].slice(); renderSelection(key); updateProgress(); showToast('Your final vote has been submitted.', 'success'); }
+    try { await request('annual-engagement', 'submit', { award_key: key, nominee_creator_ids: state[key] }); saved[key] = state[key].slice(); renderSelection(key); updateProgress(); await loadTop10(key); showToast('Your final vote has been submitted.', 'success'); }
     catch (error) { button.disabled = false; button.textContent = 'Submit Final Vote'; showToast(error.message, 'error'); }
+  }
+
+  function bindTop10Refresh() {
+    ['community_heart', 'community_choice'].forEach(function (key) {
+      var button = document.querySelector('[data-award="' + key + '"] .annual-top10-refresh');
+      if (button) button.addEventListener('click', function () { button.disabled = true; loadTop10(key).finally(function () { button.disabled = false; }); });
+    });
   }
 
   function start() {
     injectUi();
+    bindTop10Refresh();
     var original = window.showDashboard;
     window.showDashboard = function () { var result = original.apply(this, arguments); setTimeout(load, 80); return result; };
     if (window.currentUser) setTimeout(load, 80);
