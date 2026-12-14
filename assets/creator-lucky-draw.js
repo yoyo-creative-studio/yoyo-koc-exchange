@@ -434,7 +434,7 @@
       return '<div class="lucky-record-item"><span>'+String(record.icon||'🎁')+'</span><div><strong>'+String(record.reward||'Reward')+'</strong><small>'+String(record.period||'')+' · '+date+'</small></div></div>';
     }).join(''):'<div class="lucky-record-empty"><span>🎟</span><strong>No draws yet</strong><small>Every draw result, including Thank You, will appear here.</small></div>';
   };
-  function showLuckyError(error){var result=document.getElementById('lucky-result');if(result)result.textContent=error&&error.message?error.message:'Unable to update reward.';}
+  function showLuckyError(error){var message=error&&error.message?error.message:'Unable to update reward.';var result=document.getElementById('lucky-result');if(result)result.textContent=message;if(typeof showToast==='function')showToast(message,'error');}
   window.previewLuckyDraw=function(){
     var button=document.getElementById('lucky-grid-roll');
     var cells=Array.prototype.slice.call(document.querySelectorAll('#lucky-nine-grid .lucky-grid-cell')).sort(function(a,b){return Number(a.dataset.pos)-Number(b.dataset.pos);});
