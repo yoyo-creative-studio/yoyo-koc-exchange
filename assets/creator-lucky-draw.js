@@ -12,7 +12,7 @@
     {pos:6,icon:'🐚',reward:'Shelly Coins ×100',weight:30,kind:'shelly'},
     {pos:7,icon:'💗',reward:'Thank You',weight:50,kind:'none'}
   ];
-  var currentState={workCount:0,submittedWorkCount:0,reviewFinal:false,tier:'certified',period:'monthly',access:{submissionsOpen:false,rewardsOpen:false},claimed:{missionTier:0,tier:false,continuous:false,quiz:false},records:[],ticketBalance:null,serverManaged:false,annualEngagement:{report_year:2026,reward_period:'2026-12',reserved:false,ballot_count:0,completed_steps:0,total_steps:3,eligible:false,claimed:false,tickets:1}};
+  var currentState={workCount:0,submittedWorkCount:0,reviewFinal:false,tier:'certified',period:'monthly',access:{submissionsOpen:false,rewardsOpen:false},claimed:{missions:[],tier:false,continuous:false,quiz:false},records:[],ticketBalance:null,serverManaged:false,annualEngagement:{report_year:2026,reward_period:'2026-12',reserved:false,ballot_count:0,completed_steps:0,total_steps:3,eligible:false,claimed:false,tickets:1}};
   var annualEngagementLoading=false;
 
   function playGameCue(kind){
@@ -125,8 +125,10 @@
     try{
       var saved=JSON.parse(localStorage.getItem(claimStorageKey(period))||'{}');
       var legacyMissions=Array.isArray(saved.missions)?saved.missions.map(Number):[];
-      return {missionTier:Number(saved.missionTier||Math.max.apply(Math,[0].concat(legacyMissions)))||0,tier:saved.tier===true,continuous:saved.continuous===true,quiz:saved.quiz===true};
-    }catch(error){return {missionTier:0,tier:false,continuous:false,quiz:false};}
+      var claimedMissions=Array.isArray(saved.missions)?saved.missions.map(Number):legacyMissions;
+      if(saved.missionTier&&!claimedMissions.includes(Number(saved.missionTier)))claimedMissions.push(Number(saved.missionTier));
+      return {missions:claimedMissions,tier:saved.tier===true,continuous:saved.continuous===true,quiz:saved.quiz===true};
+    }catch(error){return {missions:[],tier:false,continuous:false,quiz:false};}
   }
   function writeClaims(){
     try{localStorage.setItem(claimStorageKey(currentState.period),JSON.stringify(currentState.claimed));}catch(error){}
@@ -147,8 +149,7 @@
   }
   function earnedTicketCount(){
     var tierTickets=currentState.claimed.tier?(currentState.tier==='platinum'?3:currentState.tier==='gold'?1:0):0;
-    var missionIndex=thresholds.indexOf(Number(currentState.claimed.missionTier));
-    return (missionIndex>=0?tierTicketCounts[missionIndex]:0)+tierTickets;
+    return currentState.claimed.missions.reduce(function(total,target){var index=thresholds.indexOf(Number(target));return total+(index>=0?tierTicketCounts[index]:0);},tierTickets);
   }
   function highestMissionTier(workCount){
     var eligible=thresholds.filter(function(target){return workCount>=target;});
@@ -224,7 +225,7 @@
     var categoryState={
       tier:(currentState.tier==='gold'||currentState.tier==='platinum')&&!currentState.claimed.tier,
       works:currentState.reviewFinal&&(
-        finalTier>0&&currentState.claimed.missionTier!==finalTier||
+        thresholds.some(function(target){return currentState.workCount>=target&&!currentState.claimed.missions.includes(target);})||
         currentState.access.rewardsOpen&&currentState.workCount>=15&&!currentState.claimed.continuous
       ),
       special:String(annualState.status||'')==='approved'&&annualState.claimed!==true||!currentState.claimed.quiz||currentState.annualEngagement&&currentState.annualEngagement.eligible===true&&currentState.annualEngagement.claimed!==true
@@ -279,7 +280,7 @@
   window.previewMissionTier=function(target){
     target=thresholds.indexOf(Number(target))>=0?Number(target):1;
     currentState.serverManaged=false;
-    currentState.claimed={missionTier:0,tier:false,continuous:false,quiz:false};
+    currentState.claimed={missions:[],tier:false,continuous:false,quiz:false};
     currentState.records=[];
     try{localStorage.removeItem(claimStorageKey(currentState.period));localStorage.removeItem(drawStorageKey(currentState.period));}catch(error){}
     window.renderCreatorLuckyDraw(target,currentState.tier,currentState.period,{submissionsOpen:false,rewardsOpen:true,reviewFinal:true,submittedWorkCount:target});
@@ -296,25 +297,24 @@
     var previousServerState=currentState.serverManaged&&currentState.period===(period||'monthly')?currentState:null;var annualEngagement=currentState.annualEngagement;
     currentState={workCount:workCount,submittedWorkCount:Math.max(workCount,Number(access.submittedWorkCount)||0),reviewFinal:access.reviewFinal===true,tier:tier,period:period||'monthly',access:{submissionsOpen:access.submissionsOpen===true,rewardsOpen:access.rewardsOpen===true,submissionsCloseAt:access.submissionsCloseAt||null,rewardsCloseAt:access.rewardsCloseAt||null,submittedWorkCount:Math.max(workCount,Number(access.submittedWorkCount)||0),reviewFinal:access.reviewFinal===true},claimed:previousServerState?previousServerState.claimed:readClaims(period||'monthly'),records:previousServerState?previousServerState.records:readDraws(period||'monthly'),ticketBalance:previousServerState?previousServerState.ticketBalance:null,serverManaged:Boolean(previousServerState),annualEngagement:annualEngagement};
     var finalTier=highestMissionTier(workCount);var finalIndex=thresholds.indexOf(finalTier);var finalTickets=finalIndex>=0?tierTicketCounts[finalIndex]:0;
-    if(currentState.claimed.missionTier&&currentState.claimed.missionTier!==finalTier)currentState.claimed.missionTier=0;
     if(workCount<15)currentState.claimed.continuous=false;
     if(tier!=='platinum'&&tier!=='gold')currentState.claimed.tier=false;
     var missionList=document.getElementById('lucky-mission-list');
     var missionItems=thresholds.map(function(target,index){
       var done=workCount>=target;
-      var claimed=currentState.claimed.missionTier===target;
+      var claimed=currentState.claimed.missions.includes(target);
       var progress=Math.min(100,Math.round(workCount/target*100));
       var remaining=Math.max(0,target-workCount);
       var isFinal=target===finalTier;
-      var canClaim=currentState.reviewFinal&&isFinal&&!claimed;
+      var canClaim=currentState.reviewFinal&&done&&!claimed;
       var ticketAction=canClaim?' onclick="claimCreatorMission('+target+')"':'';
-      var ticketState=claimed?' claimed':canClaim?' claimable':done&&target<finalTier?' included':' locked';
-      var ticketStatus=claimed?'✓':canClaim?'CLAIM':done&&target<finalTier?'✓':done&&!currentState.reviewFinal?'REVIEW':'DRAW';
+      var ticketState=claimed?' claimed':canClaim?' claimable':' locked';
+      var ticketStatus=claimed?'CLAIMED':canClaim?'CLAIM':done&&!currentState.reviewFinal?'REVIEW':'DRAW';
       var ticketChip='<button class="lucky-ticket-chip'+ticketState+'" type="button"'+ticketAction+(canClaim?'':' disabled')+'><i>🎟</i><b>×'+tierTicketCounts[index]+'</b><small>'+ticketStatus+'</small></button>';
       return {done:done,ticketChip:ticketChip,html:'<div class="lucky-task'+(done?' done':'')+(claimed?' claimed':'')+(isFinal?' final-tier':'')+(canClaim?' claimable':'')+'"><span class="lucky-task-icon">'+icons[index]+'</span><div class="lucky-task-main"><div class="lucky-task-row"><span>'+target+' VALID WORK'+(target===1?'':'S')+'</span>'+ticketChip+'</div><div class="lucky-task-track"><div class="lucky-task-fill" style="width:'+progress+'%"></div></div></div></div>'};
     });
-    var continuousClaimed=currentState.claimed.continuous;var ticketClaimed=currentState.claimed.missionTier===15;var continuousReady=workCount>=15&&currentState.access.rewardsOpen&&currentState.reviewFinal&&!continuousClaimed;var ticketReady=finalTier===15&&currentState.reviewFinal&&!ticketClaimed;
-    var ticketButton=claimButton(ticketClaimed?'TICKETS CLAIMED':ticketReady?'CLAIM ×2':finalTier>15?'HIGHER TIER':workCount>=15?'WAITING FOR REVIEW':Math.max(0,15-workCount)+' TO GO',!ticketReady,ticketClaimed,ticketReady?'claimCreatorMission(15)':'');
+    var continuousClaimed=currentState.claimed.continuous;var ticketClaimed=currentState.claimed.missions.includes(15);var continuousReady=workCount>=15&&currentState.access.rewardsOpen&&currentState.reviewFinal&&!continuousClaimed;var ticketReady=workCount>=15&&currentState.reviewFinal&&!ticketClaimed;
+    var ticketButton=claimButton(ticketClaimed?'TICKETS CLAIMED':ticketReady?'CLAIM ×2':workCount>=15?'WAITING FOR REVIEW':Math.max(0,15-workCount)+' TO GO',!ticketReady,ticketClaimed,ticketReady?'claimCreatorMission(15)':'');
     var continuousButton=claimButton(continuousClaimed?'REWARD CLAIMED':continuousReady?'CLAIM PACK':workCount>=15?'REWARDS CLOSED':Math.max(0,15-workCount)+' TO GO',!continuousReady,continuousClaimed,continuousReady?'claimContinuousCreationReward()':'');
     var continuous='<section class="continuous-reward-card'+(workCount>=15?' unlocked':'')+(ticketReady||continuousReady?' claimable':'')+'"><div class="continuous-reward-title"><span>✦</span><div><strong>15 WORKS</strong><em>DOUBLE WIN</em></div></div><div class="continuous-reward-actions"><article><span>🎟 ×2 TICKETS</span>'+ticketButton+'</article><article><div><span>🎁 CREATION PACK</span><small>Monthly Card · 500 Shelly · 1000 Gold</small></div>'+continuousButton+'</article></div></section>';
     missionList.innerHTML=missionGroup('START CREATING','Final valid-work results','starter',missionItems.slice(0,1))+continuous+missionGroup('BUILD MOMENTUM','Grow your verified monthly output','momentum',missionItems.slice(2,4))+missionGroup('CREATOR MASTERY','High-output creator goals','mastery',missionItems.slice(4,6));
@@ -354,7 +354,7 @@
     currentState.submittedWorkCount=Math.max(currentState.workCount,Number(state.submitted_work_count)||0);
     currentState.reviewFinal=state.review_final===true;
     currentState.tier=String(state.tier||currentState.tier||'certified').toLowerCase();
-    currentState.claimed={missionTier:Number(claims.mission&&claims.mission.threshold)||0,tier:Boolean(claims.tier),continuous:Boolean(claims.continuous),quiz:Boolean(claims.faq_quiz)};
+    currentState.claimed={missions:thresholds.filter(function(target){return Boolean(claims['mission_'+target])||Number(claims.mission&&claims.mission.threshold)===target;}),tier:Boolean(claims.tier),continuous:Boolean(claims.continuous),quiz:Boolean(claims.faq_quiz)};
     currentState.records=Array.isArray(state.records)?state.records:[];
     currentState.ticketBalance=Math.max(0,Number(state.ticket_balance)||0);currentState.serverManaged=true;
     currentState.access.submittedWorkCount=currentState.submittedWorkCount;currentState.access.reviewFinal=currentState.reviewFinal;
@@ -371,9 +371,9 @@
   }
   window.claimCreatorMission=function(target){
     target=Number(target);
-    if(!currentState.reviewFinal||target!==highestMissionTier(currentState.workCount)||currentState.claimed.missionTier)return;
-    if(currentState.serverManaged){claimServerReward('mission').then(function(){playClaimFeedback(tierTicketCounts[thresholds.indexOf(target)]);}).catch(showLuckyError);return;}
-    currentState.claimed.missionTier=target;
+    if(!currentState.reviewFinal||!thresholds.includes(target)||currentState.workCount<target||currentState.claimed.missions.includes(target))return;
+    if(currentState.serverManaged){claimServerReward('mission_'+target).then(function(){playClaimFeedback(tierTicketCounts[thresholds.indexOf(target)]);}).catch(showLuckyError);return;}
+    currentState.claimed.missions.push(target);
     writeClaims();
     window.renderCreatorLuckyDraw(currentState.workCount,currentState.tier,currentState.period,currentState.access);
     playClaimFeedback(tierTicketCounts[thresholds.indexOf(target)]);
