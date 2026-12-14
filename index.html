@@ -2134,13 +2134,17 @@ window.creatorLuckyDrawRequest = async function(mode, payload) {
     method: 'POST',
     body: JSON.stringify({
       action: 'creator_lucky_draw',
-      data: Object.assign({ project_key: PROJECT_KEY, period: currentPeriod, mode: mode }, payload || {})
+      data: Object.assign({ project_key: PROJECT_KEY, period: getCreatorMissionPeriod(), mode: mode }, payload || {})
     })
   }, 20000);
   var result = await response.json().catch(function() { return {}; });
   if (!response.ok || !result.ok) throw new Error(result.error || 'Unable to update creator mission');
   return result;
 };
+
+function getCreatorMissionPeriod() {
+  return currentPeriod < '2026-12' ? '2026-12' : currentPeriod;
+}
 
 window.refreshCreatorLuckyDrawState = async function() {
   if (!creatorAuthSession || !currentPeriod || typeof window.setCreatorLuckyDrawServerState !== 'function') return;
@@ -4754,13 +4758,23 @@ function renderMonthView(ym, months, byMonth, ptLogs, container, countEl, period
   }
 
   container.innerHTML = html;
-  if (typeof window.renderCreatorLuckyDraw === 'function') window.renderCreatorLuckyDraw(totalLinks, currentTier, ym, {
-    submissionsOpen: isCurrent && window._submissionsOpen === true,
-    rewardsOpen: isCurrent && redemptionOpen === true,
+  var missionPeriod = getCreatorMissionPeriod();
+  var missionLinkKeys = {};
+  (byMonth[missionPeriod] || []).filter(function(submission) {
+    return (submission.submission_type || 'work') === 'work' && submission.status !== 'rejected';
+  }).forEach(function(submission) {
+    splitLinks(submission.links_engagement).concat(splitLinks(submission.links_views)).forEach(function(link) {
+      var key = normalizeLinkKey(link);
+      if (key) missionLinkKeys[key] = true;
+    });
+  });
+  if (typeof window.renderCreatorLuckyDraw === 'function') window.renderCreatorLuckyDraw(Object.keys(missionLinkKeys).length, currentTier, missionPeriod, {
+    submissionsOpen: missionPeriod === currentPeriod && window._submissionsOpen === true,
+    rewardsOpen: missionPeriod === currentPeriod && redemptionOpen === true,
     submissionsCloseAt: window._submissionsCloseAt || null,
     rewardsCloseAt: window._redemptionCloseAt || null
   });
-  if (isCurrent && typeof window.refreshCreatorLuckyDrawState === 'function') window.refreshCreatorLuckyDrawState();
+  if (typeof window.refreshCreatorLuckyDrawState === 'function') window.refreshCreatorLuckyDrawState();
   if (countEl) countEl.textContent = '';
   if (periodLabel) periodLabel.textContent = monthLabel;
 }
