@@ -61,7 +61,9 @@
     }else if(type==='shipped'){
       overlay.innerHTML='<div class="portal-effect-card shipped-card"><small>REWARD DELIVERY</small><span>📦</span><strong>SHIPPED</strong><em>'+String(payload.tracking||'TRACKING NUMBER READY')+'</em><div class="shipped-stamp">ON THE WAY</div></div>';playGameCue('mission');
     }else if(type==='community-milestone'){
-      var creatorCount=Math.max(300,Number(payload.active_creator_count)||300);overlay.innerHTML='<div class="milestone-confetti">'+Array.from({length:18},function(_,index){return '<i style="--i:'+index+'"></i>';}).join('')+'</div><div class="portal-spotlight"></div><div class="portal-effect-card community-milestone-card"><small>COMMUNITY MILESTONE</small><span>🎊</span><strong>'+creatorCount+' CREATORS</strong><em>WE REACHED IT TOGETHER</em><div class="milestone-unlock">🔓 TWO REWARD TYPES UNLOCKED</div></div>';playGameCue('jackpot');
+      var target = Number(payload.target) === 600 ? 600 : 300;
+      var unlockText = target === 600 ? 'ALL THREE REWARD TYPES UNLOCKED' : 'TWO REWARD TYPES UNLOCKED';
+      var creatorCount=Math.max(target,Number(payload.active_creator_count)||target);overlay.innerHTML='<div class="milestone-confetti">'+Array.from({length:18},function(_,index){return '<i style="--i:'+index+'"></i>';}).join('')+'</div><div class="portal-spotlight"></div><div class="portal-effect-card community-milestone-card"><small>COMMUNITY MILESTONE</small><span>🎊</span><strong>'+creatorCount+' CREATORS</strong><em>WE REACHED IT TOGETHER</em><div class="milestone-unlock">🔓 '+unlockText+'</div></div>';playGameCue('jackpot');
     }else{return;}
     document.body.appendChild(overlay);requestAnimationFrame(function(){overlay.classList.add('show');});
     if(type==='submission'){

@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-14.1">
+<meta name="portal-build" content="2026-12-14.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -967,7 +967,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
       <button type="button" class="creator-account-button" onclick="switchCreatorTab('profile')"><span class="creator-account-button-icon" aria-hidden="true">⚙️</span><span>Update Personal Information</span></button>
     </div>
     <div id="community-milestone" class="community-milestone" aria-live="polite">
-      <div class="community-milestone-head"><span class="community-milestone-title">UNLOCK TWO REWARD TYPES</span><span id="community-milestone-count" class="community-milestone-count">— / 300</span></div>
+      <div class="community-milestone-head"><span id="community-milestone-title" class="community-milestone-title">COMMUNITY MILESTONE</span><span id="community-milestone-count" class="community-milestone-count">—</span></div>
       <div id="community-milestone-copy" class="community-milestone-copy"><strong>Right now:</strong> choose 1 reward type per redemption.<br><strong>At 300 active creators:</strong> everyone can choose 2 different reward types per redemption.</div>
       <div class="community-milestone-track"><div id="community-milestone-fill" class="community-milestone-fill" style="width:0%"></div><img id="community-milestone-snail" class="community-milestone-snail" src="assets/yoyo-snail-logo.webp" alt="Community progress" style="left:19px"></div>
       <div class="community-milestone-foot"><span id="community-milestone-status">Loading community progress...</span><span class="community-milestone-refer">Creator activities and deadlines follow the latest official Discord announcement.</span></div>
@@ -2883,7 +2883,11 @@ async function loadCommunityMilestone() {
   var snailEl = document.getElementById('community-milestone-snail');
   if (!countEl || !fillEl || !statusEl) return;
   try {
-    var response = await fetchWithTimeout(SUPABASE_URL + '/functions/v1/creator-auth', {
+    var localMilestonePreview = window._localDashboardPreview && ['127.0.0.1', 'localhost'].includes(location.hostname);
+    var response = localMilestonePreview ? {
+      ok: true,
+      json: async function() { return { ok: true, count: 313 }; }
+    } : await fetchWithTimeout(SUPABASE_URL + '/functions/v1/creator-auth', {
       method: 'POST',
       headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'active_creator_count', data: { project_key: PROJECT_KEY } })
@@ -2891,24 +2895,29 @@ async function loadCommunityMilestone() {
     var result = await response.json().catch(function() { return {}; });
     if (!response.ok || !result.ok) throw new Error(result.error || ('HTTP ' + response.status));
     var count = Number(result.count || 0);
-    var target = 300;
+    var target = count >= 300 ? 600 : 300;
     var reached = count >= target;
     activeCreatorCount = count;
-    rewardTypeLimit = reached ? 2 : 1;
+    rewardTypeLimit = count >= 600 ? 3 : count >= 300 ? 2 : 1;
+    document.getElementById('community-milestone-title').textContent = reached ? '600 ACTIVE CREATORS REACHED' : 'NEXT MILESTONE · ' + target + ' ACTIVE CREATORS';
     countEl.textContent = count + ' / ' + target;
     var progressPercent = Math.min(100, Math.round(count / target * 100));
     fillEl.style.width = progressPercent + '%';
     if (snailEl) snailEl.style.left = 'clamp(19px,' + progressPercent + '%,calc(100% - 19px))';
-    statusEl.textContent = reached ? '🎉 Unlocked: everyone can now choose 2 reward types.' : (target - count) + ' more active creators until everyone unlocks 2 reward types.';
+    statusEl.textContent = reached ? '🎉 All three reward types unlocked!' : (target - count) + ' more active creators to reach the next milestone.';
+    var copy = document.getElementById('community-milestone-copy');
     if (reached) {
-      var copy = document.getElementById('community-milestone-copy');
-      if (copy) copy.innerHTML = '<strong>Unlocked:</strong> everyone can now choose 2 different reward types during each redemption period.';
+      copy.textContent = 'You can now redeem points for merch, gift cards, and diamonds in the same redemption period.';
+    } else if (target === 600) {
+      copy.innerHTML = '<strong>Two reward types already unlocked.</strong><br>At 600 active creators, you’ll be able to redeem points for merch, gift cards, and diamonds in the same redemption period.';
+    } else {
+      copy.textContent = 'At 300 active creators, you can choose two different reward types per redemption period.';
     }
     updateUI();
   } catch (error) {
     activeCreatorCount = null;
     rewardTypeLimit = 1;
-    countEl.textContent = '— / 300';
+    countEl.textContent = '—';
     fillEl.style.width = '0%';
     if (snailEl) snailEl.style.left = '19px';
     statusEl.textContent = 'Community progress temporarily unavailable';
@@ -5628,7 +5637,7 @@ body #step-dashboard .tab{
 }
 @media(prefers-reduced-motion:reduce){.portal-guide-target,.portal-guide-shake{animation:none!important}.portal-guide-coach{scroll-behavior:auto}}
 </style>
-<script src="assets/creator-lucky-draw.js?v=20261214-lucky-draw"></script>
+<script src="assets/creator-lucky-draw.js?v=20261214-milestone"></script>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 
 </body>
