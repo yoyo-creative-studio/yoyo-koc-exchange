@@ -1245,7 +1245,6 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
           </div>
           <div id="annual-community-selected" class="annual-vote-selected"></div>
           <button id="annual-community-save" class="annual-vote-save" type="button" onclick="saveAnnualVote('community')" disabled>Save Community Heart Vote</button>
-          <div id="annual-community-top10" class="annual-top10" hidden><div class="annual-top10-heading"><strong>Current Top 10</strong><span>Unofficial · names only</span></div><ol class="annual-top10-list"></ol><button class="annual-top10-refresh" type="button" onclick="loadAnnualVoteTop10('community')">Refresh list</button></div>
         </section>
         <section class="annual-vote-card" data-award="popular">
           <div class="annual-vote-card-head"><span class="annual-vote-symbol">★</span><div><div class="annual-vote-label">COMMUNITY CHOICE AWARD</div><h3>Whose creative work did you enjoy most?</h3><p>Choose the creators whose work stood out to you and made a lasting impression.</p></div></div>
@@ -1259,7 +1258,6 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
           </div>
           <div id="annual-popular-selected" class="annual-vote-selected"></div>
           <button id="annual-popular-save" class="annual-vote-save" type="button" onclick="saveAnnualVote('popular')" disabled>Save Community Choice Vote</button>
-          <div id="annual-popular-top10" class="annual-top10" hidden><div class="annual-top10-heading"><strong>Current Top 10</strong><span>Unofficial · names only</span></div><ol class="annual-top10-list"></ol><button class="annual-top10-refresh" type="button" onclick="loadAnnualVoteTop10('popular')">Refresh list</button></div>
         </section>
       </div>
       <div class="annual-vote-privacy">Your selections are private. Results will be revealed during the annual awards ceremony.</div>
@@ -3464,6 +3462,7 @@ function renderAnnualVoteTop10(award,names) {
 }
 
 async function loadAnnualVoteTop10(award) {
+  if (Date.now() >= Date.parse('2026-12-14T16:00:00Z')) return;
   if (!annualVoteSaved[award].length) return;
   var panel = document.getElementById('annual-' + award + '-top10');
   var refresh = panel && panel.querySelector('.annual-top10-refresh');
@@ -3507,7 +3506,7 @@ async function loadAnnualVotingState() {
   }
   ['community','popular'].forEach(function(award){
     renderAnnualVoteSelection(award);
-    if (annualVoteSaved[award].length) loadAnnualVoteTop10(award);
+    if (annualVoteSaved[award].length && Date.now() < Date.parse('2026-12-14T16:00:00Z')) loadAnnualVoteTop10(award);
   });
   updateAnnualVoteProgress();
 }
