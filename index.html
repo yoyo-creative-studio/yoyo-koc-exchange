@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-15.reward-status">
+<meta name="portal-build" content="2026-12-15.annual-voting-closed">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -2593,6 +2593,11 @@ function renderAnnualReportReservation(reserved) {
   if (!button || !status) return;
   annualReportReserved = reserved === true;
   updateAnnualVoteProgress();
+  if (annualReportShareState.released && !window._localDashboardPreview) {
+    renderAnnualReportExperience(annualReportShareState);
+    return;
+  }
+  button.onclick = reserveAnnualReport;
   button.disabled = false;
   if (reserved) {
     button.textContent = '✓ Report Reserved';
@@ -2693,8 +2698,6 @@ function renderAnnualReportExperience(state) {
     if (action) action.style.display = 'flex';
     if (hub) hub.hidden = true;
     if (meta) meta.textContent = 'LOCKED · OPENS IN JANUARY 2027';
-    if (button) { button.disabled = true; button.classList.remove('reserved'); button.textContent = 'Yearbook Coming Soon'; button.onclick = null; }
-    if (status) status.textContent = 'Your annual report and share rewards will unlock together in January.';
     return;
   }
   if (meta) meta.textContent = state.viewed ? 'YOUR 2026 CREATOR YEARBOOK' : 'A LETTER FROM YOUR CREATOR YEAR';
@@ -3441,6 +3444,11 @@ var annualVoteSaved = { community:[], popular:[] };
 var annualReportReserved = false;
 var annualVoteLoadedForCreator = '';
 var annualVoteAwardKeys = { community:'community_heart', popular:'community_choice' };
+var annualVotingClosedByServer = false;
+
+function isAnnualVotingClosed() {
+  return PROJECT_KEY === 'mlt-global' && (annualVotingClosedByServer || Date.now() >= Date.parse('2026-12-15T07:00:00Z'));
+}
 
 async function annualVoteRequest(action,extra) {
   if (!creatorAuthSession || !creatorAuthSession.access_token) throw new Error('Creator session required');
@@ -3494,6 +3502,7 @@ async function loadAnnualVotingState() {
   } else {
     try {
       var result = await annualVoteRequest('state');
+      annualVotingClosedByServer = result.voting_closed === true;
       annualVoteCandidates = Array.isArray(result.candidates) ? result.candidates : [];
       (result.ballots || []).forEach(function(ballot){
         var award = ballot.award_key === 'community_heart' ? 'community' : ballot.award_key === 'community_choice' ? 'popular' : '';
@@ -3521,6 +3530,21 @@ function updateAnnualVoteProgress() {
   var progress = document.getElementById('annual-vote-banner-progress');
   var status = document.getElementById('annual-vote-tab-status');
   if (progress) { progress.textContent = label; progress.classList.toggle('complete', completed === 2); }
+  if (isAnnualVotingClosed()) {
+    var banner = document.getElementById('annual-vote-dashboard-banner');
+    var hero = document.querySelector('.annual-vote-hero');
+    if (banner) {
+      banner.querySelector('.annual-vote-banner-copy strong').textContent = 'Annual Awards Voting Is Closed';
+      banner.querySelector('.annual-vote-banner-copy span').textContent = 'View your submitted ballots.';
+    }
+    if (hero) {
+      hero.querySelector('h2').textContent = 'Voting has closed';
+      hero.querySelector('p').textContent = 'Thank you for taking part. You can still review your submitted ballots here.';
+      hero.querySelector('.annual-vote-meta span').textContent = 'Voting closed';
+    }
+    if (status) { status.hidden = true; status.style.display = 'none'; }
+    return;
+  }
   if (status) {
     var allAnnualActionsComplete = annualReportReserved && completed === 2;
     status.hidden = allAnnualActionsComplete;
@@ -3536,7 +3560,7 @@ function dismissAnnualVoteWelcome() {
   try { sessionStorage.setItem('annual_vote_welcome_dismissed', '1'); } catch (error) {}
 }
 function showAnnualVoteWelcome() {
-  if (annualVoteCompletedCount() === 2) return;
+  if (isAnnualVotingClosed() || annualVoteCompletedCount() === 2) return;
   var modal = document.getElementById('annual-vote-welcome');
   if (modal) modal.hidden = false;
 }
@@ -3561,7 +3585,7 @@ function toggleAnnualVoteOptions(award) {
 }
 function filterAnnualVoteOptions(award, query) {
   var box = annualVoteOptions(award);
-  if (annualVoteSaved[award].length) { box.classList.remove('open'); return; }
+  if (isAnnualVotingClosed() || annualVoteSaved[award].length) { box.classList.remove('open'); return; }
   var normalized = String(query || '').trim().toLowerCase();
   var selected = annualVoteState[award];
   var matches = annualVoteCandidates.filter(function(candidate) {
@@ -3590,19 +3614,29 @@ function removeAnnualVoteCandidate(award, candidateId) {
 function renderAnnualVoteSelection(award) {
   var selected = annualVoteState[award].map(function(id) { return annualVoteCandidates.find(function(candidate) { return candidate.id === id; }); }).filter(Boolean);
   var locked = annualVoteSaved[award].length > 0;
+  var closed = isAnnualVotingClosed();
+  if (closed && !locked) selected = [];
   var slots = selected.map(function(candidate,index) {
     return '<div class="annual-vote-choice"><span class="annual-vote-choice-index">' + (index + 1) + '</span><span class="annual-vote-choice-name">' + esc(candidate.name) + '</span>' + (locked ? '<span aria-label="Submitted">✓</span>' : '<button type="button" aria-label="Remove ' + escAttr(candidate.name) + '" onclick="removeAnnualVoteCandidate(\'' + award + '\',\'' + candidate.id + '\')">×</button>') + '</div>';
   });
-  while (slots.length < 3) slots.push('<div class="annual-vote-slot">Choice ' + (slots.length + 1) + ' · Optional</div>');
+  if (closed && !slots.length) slots.push('<div class="annual-vote-slot">' + (locked ? 'Your ballot was recorded.' : 'No ballot submitted') + '</div>');
+  while (!closed && slots.length < 3) slots.push('<div class="annual-vote-slot">Choice ' + (slots.length + 1) + ' · Optional</div>');
   document.getElementById('annual-' + award + '-selected').innerHTML = slots.join('');
   var changed = JSON.stringify(annualVoteState[award]) !== JSON.stringify(annualVoteSaved[award]);
   var button = document.getElementById('annual-' + award + '-save');
+  if (closed) {
+    annualVoteInput(award).closest('.annual-vote-picker').style.display = 'none';
+    button.disabled = true;
+    button.textContent = locked ? '✓ Vote Submitted · Final' : 'Voting Closed';
+    return;
+  }
   button.disabled = locked || !annualVoteState[award].length || !changed;
   button.textContent = locked ? '✓ Vote Submitted · Final' : (award === 'community' ? 'Submit Community Heart Vote' : 'Submit Community Choice Vote');
   var input = annualVoteInput(award);
   if (input) { input.disabled = locked; input.placeholder = locked ? 'This ballot has been submitted' : 'Type a name or open the A–Z list'; }
 }
 async function saveAnnualVote(award) {
+  if (isAnnualVotingClosed()) { renderAnnualVoteSelection(award); updateAnnualVoteProgress(); return; }
   if (annualVoteSaved[award].length || !annualVoteState[award].length) return;
   if (!window.confirm('Submit this ballot? You will not be able to change it afterward.')) return;
   var button = document.getElementById('annual-' + award + '-save');
@@ -5651,7 +5685,7 @@ body #step-dashboard .tab{
 }
 @media(prefers-reduced-motion:reduce){.portal-guide-target,.portal-guide-shake{animation:none!important}.portal-guide-coach{scroll-behavior:auto}}
 </style>
-<script src="assets/creator-lucky-draw.js?v=20261214-independent-work-tiers"></script>
+<script src="assets/creator-lucky-draw.js?v=20261215-annual-closed"></script>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 
 </body>

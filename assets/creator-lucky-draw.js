@@ -193,6 +193,9 @@
     var state=currentState.annualEngagement||{};var ballots=Math.max(0,Math.min(2,Number(state.ballot_count)||0));var reserved=state.reserved===true;var complete=state.eligible===true;var claimed=state.claimed===true;
     var label=claimed?'CLAIMED':complete?'CLAIM +1':annualEngagementLoading?'CHECKING...':((reserved?1:0)+ballots)+' / 3';
     var note=claimed?'Added to your December draw tickets':complete?'Both ballots and your report reservation are complete':!reserved?'Reserve your Yearbook and submit both award ballots':'Submit both annual award ballots to finish';
+    if (!claimed && !complete && !annualEngagementLoading && typeof isAnnualVotingClosed === 'function' && isAnnualVotingClosed()) {
+      note=ballots===2?'Reserve your Yearbook to finish this mission':reserved?'Voting is closed. Your Yearbook reservation is saved.':'Voting is closed. You can still reserve your Yearbook.';
+    }
     return '<section class="annual-engagement-mission'+(claimed?' complete':complete?' claimable':'')+'"><span class="annual-engagement-icon">🏆</span><div><small>2026 ANNUAL PARTICIPATION</small><strong>VOTE + RESERVE</strong><p>'+note+'</p><div class="annual-engagement-checks"><b class="'+(ballots===2?'done':'')+'">'+(ballots===2?'✓':'○')+' VOTES '+ballots+'/2</b><b class="'+(reserved?'done':'')+'">'+(reserved?'✓':'○')+' YEARBOOK RESERVED</b></div></div><button class="lucky-ticket-chip '+(claimed?'claimed':complete?'claimable':'locked')+'" type="button"'+(complete&&!claimed?' onclick="claimAnnualEngagementTicket()"':' disabled')+'><i>🎟</i><b>×1</b><small>'+label+'</small></button></section>';
   }
   function renderAnnualEngagementMission(){
