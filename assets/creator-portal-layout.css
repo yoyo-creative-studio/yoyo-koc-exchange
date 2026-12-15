@@ -1,0 +1,395 @@
+html {
+  --studio-surface: #151829;
+  --studio-edge: #343951;
+  --studio-ink: #f7f7ff;
+  --studio-muted: #bcc3dd;
+  --studio-accent: #b9afff;
+  --studio-field: #0f1323;
+  --studio-tint: #242543;
+  --studio-action: #6556cd;
+}
+html[data-portal-theme="light"] {
+  --studio-surface: #fffafd;
+  --studio-edge: #dfc8db;
+  --studio-ink: #312139;
+  --studio-muted: #674960;
+  --studio-accent: #963a74;
+  --studio-field: #fff;
+  --studio-tint: #fbe8f3;
+  --studio-action: #ad3977;
+}
+body:has(#step-dashboard:not(.hidden)) .container {
+  max-width: 1200px !important;
+  padding: 0 24px 54px !important;
+}
+body .portal-signout {display:none}
+body .container > .header .creator-header-copy {display:none !important}
+body .container > .header::before {position:static !important;margin-right:auto !important;border:0 !important;box-shadow:none !important;transform:none !important}
+body .container > div:first-child {display:none}
+body .container > .header {
+  display:flex !important;
+  align-items:center !important;
+  gap:14px;
+  background:none !important;
+  border:none !important;
+  border-radius:0 !important;
+  padding:16px 0 !important;
+  width:100%;
+  margin:0 !important;
+  box-shadow:none !important;
+  min-height:0 !important;
+}
+body .container > .header::after {display:none !important}
+body .container > .header::before {
+  content:"Creator Portal" !important;
+  display:flex !important;
+  align-items:center;
+  background:transparent url("yoyo-snail-logo.webp") no-repeat left center / 39px !important;
+  padding:0 0 0 49px !important;
+  font:800 19px/1.2 var(--ui,system-ui) !important;
+  letter-spacing:-.45px !important;
+  text-transform:none !important;
+  color:var(--studio-ink) !important;
+  height:42px;
+  text-shadow:none !important;
+  white-space:nowrap;
+}
+body .container > .header .portal-theme-switch {
+  display:flex !important;
+  width:auto !important;
+  flex-shrink:0;
+  padding:3px !important;
+  margin:0 !important;
+  gap:2px !important;
+  border:1px solid var(--studio-edge) !important;
+  background:var(--studio-surface) !important;
+  box-shadow:none !important;
+}
+body .container > .header .portal-theme-button {
+  flex:none !important;
+  width:auto !important;
+  height:34px !important;
+  font-size:12px !important;
+  color:var(--studio-muted) !important;
+  padding:0 11px !important;
+  min-width:0 !important;
+}
+body .container > .header .portal-theme-button.active {
+  color:#fff !important;
+  box-shadow:none !important;
+  background:var(--studio-action) !important;
+}
+body:has(#step-dashboard:not(.hidden)) .header .portal-signout,
+body #step-dashboard .creator-account-button {
+  display:inline-flex !important;
+  gap:7px !important;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:none !important;
+  padding:0 12px !important;
+  min-height:40px !important;
+  width:auto !important;
+  margin:0 !important;
+  font:650 13px/1.2 var(--ui,system-ui) !important;
+  letter-spacing:0 !important;
+  border-radius:10px !important;
+  text-transform:none !important;
+  color:var(--studio-muted) !important;
+  background:transparent !important;
+  border:1px solid transparent !important;
+}
+body .header .portal-signout:hover {border-color:var(--studio-edge) !important}
+#step-dashboard .tab svg, .header .portal-signout svg,
+#step-dashboard .creator-account-button svg, .portal-news-toggle svg {
+  width:19px;
+  height:19px;
+  flex:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+  fill:none;
+}
+#step-dashboard :is(button, summary, input, textarea, select):focus-visible,
+.header button:focus-visible {outline:3px solid var(--studio-accent) !important;outline-offset:3px}
+body #step-dashboard:not(.hidden) {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr);
+  gap:18px;
+  align-items:start;
+  width:100%;
+}
+body #step-dashboard .tab-content {min-width:0; margin:0 !important; padding:0 !important}
+body #step-dashboard .tab-content > .nav-bar {display:none !important}
+body #step-dashboard .tabs {
+  display:grid !important;
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  grid-column:1/-1;
+  margin:0 !important;
+  padding:5px !important;
+  gap:4px !important;
+  background:var(--studio-surface) !important;
+  border:1px solid var(--studio-edge) !important;
+  border-radius:15px !important;
+  box-shadow:0 4px 18px #05081a14 !important;
+  min-height:0 !important;
+}
+body #step-dashboard .tabs::before, body #step-dashboard .tab::before, body #step-dashboard .tab::after {display:none !important}
+body #step-dashboard .tabs .tab {
+  position:relative;
+  background:none !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:9px;
+  min-height:46px !important;
+  border:1px solid transparent !important;
+  border-radius:10px !important;
+  font:650 14px/1.15 var(--ui,system-ui) !important;
+  padding:0 8px !important;
+  text-transform:none !important;
+  color:var(--studio-muted) !important;
+  box-shadow:none !important;
+}
+body #step-dashboard .tabs .tab:hover {background:var(--studio-tint) !important}
+body #step-dashboard .tabs .tab.active {
+  background:var(--studio-action) !important;
+  color:#fff !important;
+  border-color:#ffffff36 !important;
+  transform:none !important;
+  animation:none !important;
+  transition:none !important;
+  opacity:1 !important;
+}
+body #step-dashboard .tab .portal-nav-short {display:none}
+body #step-dashboard .tab .creator-missions-dot:not([hidden]) {
+  top:8px !important;
+  right:10px !important;
+  width:9px !important;
+  height:9px !important;
+  box-shadow:0 0 0 2px var(--studio-surface) !important;
+  border:0 !important;
+  background:#ff567a !important;
+}
+body #step-dashboard .creator-account-row {
+  grid-column:1/-1;
+  padding:17px 23px;
+  display:flex !important;
+  align-items:center;
+  background:var(--studio-surface);
+  border:1px solid var(--studio-edge);
+  border-radius:16px;
+  margin:0 !important;
+}
+.creator-greeting {display:flex;align-items:center;gap:18px;width:100%;justify-content:space-between}
+body #step-dashboard #display-user {
+  color:var(--studio-ink) !important;
+  font:750 19px/1.28 var(--ui,system-ui) !important;
+  letter-spacing:-.35px;
+  overflow-wrap:anywhere;
+}
+body #step-dashboard .creator-account-button {
+  flex:none;
+  color:var(--studio-ink) !important;
+  border-color:var(--studio-edge) !important;
+  background:var(--studio-tint) !important;
+}
+body #step-dashboard:has(#creator-tab-submit.active) .creator-account-row {
+  min-height:162px;
+  background:linear-gradient(90deg,#171734 0%,#211f46 22%,#211f4666 57%,transparent 90%), url("game-ui/milestone-star-garden.jpg") no-repeat 100% 48% / 78% auto, #211f46;
+  padding:26px 32px;
+  border-color:#625a86;
+}
+body #step-dashboard:has(#creator-tab-submit.active) .creator-greeting {
+  flex-direction:column;
+  align-items:start;
+  gap:14px;
+  max-width:64%;
+}
+body #step-dashboard:has(#creator-tab-submit.active) #display-user {
+  font-size:clamp(23px,2.5vw,32px) !important;
+  letter-spacing:-.8px;
+  color:white !important;
+  text-shadow:0 2px 9px #161327bc;
+}
+body #step-dashboard:has(#creator-tab-submit.active) .creator-account-button {
+  background:#1b1b3bbd !important;
+  border-color:#c0beef80 !important;
+  color:#fff !important;
+}
+body #step-dashboard .creator-account-button:hover {border-color:var(--studio-accent) !important}
+#step-dashboard .portal-news-toggle {
+  display:flex;
+  justify-content:start;
+  align-items:center;
+  gap:11px;
+  cursor:pointer;
+  padding:8px 16px;
+  width:100%;
+  min-height:48px;
+  background:var(--studio-surface);
+  color:var(--studio-ink);
+  border-radius:13px;
+  border:1px solid var(--studio-edge);
+  font:700 14px/1.3 var(--ui,system-ui);
+}
+.portal-news-toggle img {width:28px;height:28px;object-fit:contain}
+.portal-news-toggle svg {margin-left:auto;color:var(--studio-accent)}
+.portal-news-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+#portal-news {display:none;min-width:0;gap:16px;align-items:start}
+.portal-news-toggle[aria-expanded=true] + #portal-news,
+#portal-news:has(.portal-guide-target) {display:grid}
+body #step-dashboard #portal-news :is(.annual-report-reservation,.annual-vote-dashboard-banner,.community-milestone) {
+  width:100% !important;
+  min-width:0;
+  border-radius:16px !important;
+  margin:0 !important;
+}
+body #step-dashboard #portal-news .annual-report-reservation {
+  order:-1;
+  background-image:linear-gradient(0deg, #101028 3%,#1c1937e0 41%,#17133308 91%),url("annual-report/anniversary-letter.webp") !important;
+  background-position:center !important;
+  min-height:245px !important;
+}
+body #step-dashboard #portal-news .annual-report-reservation-copy {padding:76px 20px 18px !important;min-width:0}
+body #step-dashboard #portal-news .annual-report-reservation-copy h2 {font-size:21px !important;color:white !important;line-height:1.25 !important}
+body #step-dashboard #portal-news .annual-report-reservation-copy p {color:#eeeafa !important;font-size:13px !important}
+body #step-dashboard #portal-news .annual-report-reservation-action {flex-direction:column !important;align-items:start !important;gap:9px !important}
+body #step-dashboard #portal-news .annual-report-reservation-status {color:#e6e5fc !important;line-height:1.45 !important}
+body #step-dashboard #portal-news .annual-report-reservation-button {min-height:42px !important;border-radius:9px !important}
+#portal-news .community-milestone-head {flex-wrap:wrap;gap:8px}
+#portal-news .community-milestone-title {font-size:11px !important}
+#portal-news .annual-vote-dashboard-banner {display:grid !important;grid-template-columns:auto 1fr auto !important;gap:9px}
+#portal-news .annual-vote-banner-progress {grid-column:2;justify-self:start}
+#portal-news .annual-vote-banner-arrow {grid-column:3;grid-row:1/3}
+body #step-dashboard .tab-content > .card {
+  padding:22px !important;
+  margin:0 0 18px !important;
+  border-radius:16px !important;
+  box-shadow:none !important;
+  background:var(--studio-surface) !important;
+  border:1px solid var(--studio-edge) !important;
+  color:var(--studio-ink) !important;
+}
+body #step-dashboard .card .card-title {
+  margin:0 0 17px !important;
+  background:none !important;
+  box-shadow:none !important;
+  text-shadow:none !important;
+  font-size:20px !important;
+  line-height:1.34 !important;
+  border:0 !important;
+  letter-spacing:-.35px !important;
+  color:var(--studio-ink) !important;
+  padding:0 !important;
+}
+body #step-dashboard #submit-form-area label {color:var(--studio-ink) !important;font-size:14px !important;font-weight:650 !important}
+#submit-form-area label span {margin-left:8px;color:var(--studio-muted);font-weight:450;font-size:13px}
+body #step-dashboard .tab-content :is(input:not([type=checkbox],[type=radio]),textarea,select) {
+  border:1px solid var(--studio-edge) !important;
+  border-radius:10px !important;
+  color:var(--studio-ink) !important;
+  background-color:var(--studio-field) !important;
+  font-size:16px !important;
+  line-height:1.5 !important;
+}
+body #step-dashboard .tab-content textarea::placeholder,body #step-dashboard .tab-content input::placeholder {
+  color:var(--studio-muted) !important;opacity:.8 !important;
+}
+body #step-dashboard #submit-links {height:158px;min-height:130px !important;padding:14px !important;margin-bottom:12px !important}
+body #step-dashboard #submit-form-area #submit-links::placeholder {color:var(--studio-muted) !important;opacity:1 !important}
+body #step-dashboard #submit-form-area #btn-submit:disabled {
+  opacity:1 !important;
+  background:var(--studio-tint) !important;
+  border:1px solid var(--studio-edge) !important;
+  color:var(--studio-muted) !important;
+  box-shadow:none !important;
+}
+body #step-dashboard #submit-status:empty {display:none}
+body #step-dashboard #submit-form-area #submit-links {display:block}
+body #step-dashboard .tabs .tab {min-width:0 !important}
+html[data-portal-theme="light"] body #step-dashboard .tabs .tab.active {background:#a3316b !important;color:white !important}
+html[data-portal-theme="light"] body #step-dashboard .tabs .tab .creator-missions-dot:not([hidden]) {position:absolute !important;border-radius:50%}
+@media(min-width:761px) and (max-width:959px) {
+  body #step-dashboard .tabs .tab {gap:6px;font-size:13px !important;padding:0 5px !important}
+  body #step-dashboard .tabs .tab svg {width:16px;height:16px}
+}
+body #step-dashboard #creator-tab-redeem .redeem-selection-title {margin:0 auto 16px !important}
+body #step-dashboard #creator-tab-history .card-title {margin-bottom:0 !important}
+body #step-dashboard :is(.annual-vote-option,.annual-vote-save,.annual-vote-choice) {font-size:14px !important}
+body #step-dashboard .annual-vote-save:disabled {opacity:1 !important;color:var(--studio-muted) !important;background:var(--studio-tint) !important}
+body #step-dashboard .submission-help {margin:0 0 18px;background:var(--studio-tint);border-radius:9px;color:var(--studio-ink);padding:0 14px}
+#submit-form-area .submission-help summary {font-size:14px;cursor:pointer;line-height:1.35;font-weight:620;padding:13px 0}
+#submit-form-area .submission-help p {font-size:14px;color:var(--studio-muted);line-height:1.55;padding:0 0 14px}
+@media(min-width:960px) {
+  body #step-dashboard:has(#creator-tab-submit.active) {grid-template-columns:minmax(0,1fr) minmax(320px,33%);gap:20px}
+  #step-dashboard:has(#creator-tab-submit.active) .portal-news-toggle {display:none}
+  #step-dashboard:has(#creator-tab-submit.active) #portal-news {display:grid;grid-column:2;grid-row:3}
+  #step-dashboard:has(#creator-tab-submit.active) #creator-tab-submit {grid-column:1;grid-row:3}
+  .portal-news-toggle[aria-expanded=true] + #portal-news {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px) {
+  body:has(#step-dashboard:not(.hidden)) .container {padding:0 12px calc(100px + env(safe-area-inset-bottom)) !important}
+  body .container > .header {gap:5px;padding:10px 0 !important}
+  body .container > .header::before {font-size:16px !important;padding-left:35px !important;background-size:30px !important}
+  body:has(#step-dashboard:not(.hidden)) .portal-signout span,body .container > .header .portal-theme-button span:last-child {display:none}
+  body .container > .header .portal-theme-button {height:38px !important;width:38px !important;padding:0 !important}
+  body:has(#step-dashboard:not(.hidden)) .header .portal-signout {padding:0 !important;width:40px !important}
+  body #step-dashboard:not(.hidden) {gap:12px}
+  body #step-dashboard .tabs {
+    position:fixed !important;
+    top:auto !important;
+    z-index:1200 !important;
+    width:auto !important;
+    display:grid !important;
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    gap:2px !important;
+    padding:4px !important;
+    left:6px !important;
+    right:6px !important;
+    bottom:max(6px,env(safe-area-inset-bottom)) !important;
+    box-shadow:0 8px 35px #07091a66 !important;
+  }
+  body #step-dashboard .tabs .tab {
+    width:100% !important;
+    min-width:0 !important;
+    min-height:55px !important;
+    padding:4px 0 !important;
+    font-size:clamp(10px,2.85vw,12px) !important;
+    letter-spacing:-.14px !important;
+    gap:5px;
+    flex-direction:column;
+  }
+  body #step-dashboard .tab .portal-nav-full {display:none}
+  body #step-dashboard .tab .portal-nav-short {display:block}
+  body #step-dashboard .tabs .tab svg {width:20px;height:20px}
+  body #step-dashboard .tab .creator-missions-dot:not([hidden]) {right:17% !important; top:5px !important}
+  body #step-dashboard .creator-account-row {padding:12px 14px}
+  body #step-dashboard #display-user {font-size:16px !important}
+  body #step-dashboard .creator-account-button {padding:0 9px !important;font-size:12px !important}
+  body #step-dashboard:has(#creator-tab-submit.active) .creator-account-row {
+    padding:17px 18px;min-height:115px;
+    background-size:cover,cover;
+    background-position:center,center 47%;
+  }
+  body #step-dashboard:has(#creator-tab-submit.active) #display-user {font-size:21px !important}
+  body #step-dashboard:has(#creator-tab-submit.active) .creator-greeting {max-width:79%;gap:9px}
+  body #step-dashboard .tab-content > .card {padding:16px !important;border-radius:14px !important}
+  body #step-dashboard .card .card-title {font-size:18px !important}
+  body #step-dashboard #submit-links {height:130px !important}
+  body #step-dashboard #creator-tab-redeem .redeem-balance-grid {grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  body #step-dashboard #creator-tab-redeem .redeem-balance-item {min-height:76px !important;padding:8px !important}
+  body #step-dashboard #creator-tab-redeem .redeem-balance-item span {font-size:12px !important}
+  body #step-dashboard .tab-content :is(input,textarea,button,summary,select) {scroll-margin-bottom:96px}
+  body #step-dashboard #creator-tab-history .mission-tier-path {padding:10px !important}
+  body #step-dashboard #creator-tab-history .mission-tier-path :is(p,small) {font-size:11px !important;line-height:1.42 !important}
+  body #step-dashboard #creator-tab-redeem .reward-product-media {min-height:0 !important}
+  body #step-dashboard #creator-tab-redeem .reward-product-media>img {height:clamp(170px,59vw,246px) !important}
+}
+@media(prefers-reduced-motion:reduce) {
+  #step-dashboard *, #step-dashboard *::after, #step-dashboard *::before {transition:none !important;animation:none !important}
+}

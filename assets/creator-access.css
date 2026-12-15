@@ -1,0 +1,328 @@
+body:has(.creator-access:not(.hidden)) {
+  background:
+    radial-gradient(ellipse at 22% 22%, #282448 0, transparent 54%),
+    radial-gradient(ellipse at 88% 80%, #221b36 0, transparent 58%),
+    #0d0f1e !important;
+}
+html[data-portal-theme="light"] body:has(.creator-access:not(.hidden)) {
+  background:linear-gradient(120deg,#f9e7ed,#fff8f6 50%,#f3e4f0) !important;
+}
+body:has(.creator-access:not(.hidden)) .container {
+  width:100%;
+  max-width:1152px !important;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100svh;
+  margin:0 auto;
+  padding:0 28px calc(16px + env(safe-area-inset-bottom)) !important;
+}
+body:has(.creator-access:not(.hidden)) .container > .header {
+  margin-top:auto !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+.creator-access {
+  --access-gold:#f8cf92;
+  --access-art:url("game-ui/portal-night.webp");
+  --access-shadow:0 25px 75px #05051475;
+  --access-alert:#ffb4bd;
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(405px,1fr);
+  position:relative;
+  isolation:isolate;
+  border-radius:25px;
+  overflow:clip;
+  border:1px solid var(--studio-edge);
+  background:var(--studio-surface);
+  color:var(--studio-ink);
+  box-shadow:var(--access-shadow);
+  text-align:left;
+  line-height:1.5;
+}
+html[data-portal-theme="light"] .creator-access {
+  --access-gold:#a25d31;
+  --access-art:url("game-ui/portal-day.webp");
+  --access-shadow:0 22px 64px #60274120;
+  --access-alert:#af2445;
+}
+.access-art {
+  grid-column:1;
+  grid-row:1;
+  min-height:560px;
+  position:relative;
+  background:#292653 var(--access-art) 41% top / cover no-repeat;
+}
+.access-art::after {
+  position:absolute;
+  content:"";
+  inset:0;
+  background:linear-gradient(transparent 57%,#16162f24 67%,#17112aab);
+}
+.access-stars::before, .access-stars::after {
+  position:absolute;
+  z-index:1;
+  top:29%;
+  left:13%;
+  content:"";
+  width:14px;
+  height:22px;
+  background:#fff6d4;
+  clip-path:polygon(50% 0,62% 36%,100% 50%,62% 60%,50% 100%,38% 60%,0 50%,38% 36%);
+  animation:studio-starlight 3.6s ease-in-out infinite alternate;
+}
+.access-stars::after {left:auto;right:18%;top:48%;animation-delay:-2.2s}
+@keyframes studio-starlight {
+  from {transform:scale(.55);opacity:.33}
+  to {transform:scale(1.12);opacity:.95}
+}
+.access-panel {
+  grid-column:2;
+  grid-row:1;
+  width:100%;
+  padding:clamp(30px,3.7vw,54px) clamp(30px,4vw,60px);
+  min-width:0;
+  align-self:center;
+  overflow-wrap:anywhere;
+  font-size:15px;
+}
+.creator-access .access-eyebrow {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--studio-accent);
+  font-size:11px;
+  font-weight:750;
+  line-height:1.6;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+}
+.access-eyebrow::before {content:"";width:23px;height:1px;flex:none;background:currentColor}
+.creator-access .access-title {
+  color:var(--studio-ink);
+  margin:10px 0;
+  font:600 clamp(31px,3.1vw,41px)/1.13 Georgia, "Times New Roman", serif;
+  letter-spacing:-.04em;
+  text-wrap:balance;
+}
+.access-spark {width:.76em;height:.76em;margin-left:.15em;vertical-align:.16em;fill:var(--access-gold)}
+#portal-login-tagline {font-size:16px;margin-bottom:30px}
+.creator-access p, .access-guide ol {color:var(--studio-muted);line-height:1.55}
+#step-login button, #step-login summary {cursor:pointer;font-family:inherit}
+#step-login :is(button,summary,input,select):focus-visible {
+  outline:3px solid var(--studio-accent) !important;
+  outline-offset:3px;
+}
+#step-login .access-choice, #step-login :is(#btn-login,#btn-verify-code,#btn-register) {
+  width:100%;
+  min-height:53px !important;
+  padding:13px 16px !important;
+  margin:0 !important;
+  border:1px solid transparent !important;
+  border-radius:13px !important;
+  background:var(--studio-action) !important;
+  color:white !important;
+  font:700 16px/1.4 var(--ui,system-ui) !important;
+  text-transform:none !important;
+  letter-spacing:0 !important;
+  text-shadow:none !important;
+  box-shadow:none !important;
+  transition:background .16s,transform .16s,filter .16s !important;
+}
+#step-login .access-choice {display:flex;align-items:center;justify-content:center;gap:11px}
+#step-login #entry-buttons .access-new {
+  color:var(--studio-ink) !important;
+  border-color:var(--studio-edge) !important;
+  background:var(--studio-tint) !important;
+  margin-top:12px !important;
+}
+#step-login :is(.access-choice,#btn-login,#btn-verify-code,#btn-register):hover:not(:disabled) {
+  filter:brightness(1.1);
+  transform:translateY(-1px) !important;
+  box-shadow:none !important;
+  border-color:var(--studio-accent) !important;
+}
+#step-login button:disabled {opacity:.65;cursor:default}
+.access-choice svg, .access-safety svg {
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex:none;
+}
+.creator-access summary {list-style:none}
+.creator-access summary::-webkit-details-marker {display:none}
+.creator-access summary::after {
+  display:inline-block;
+  width:6px;
+  height:6px;
+  content:"";
+  margin:0 3px 3px 10px;
+  transform:rotate(45deg);
+  border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;
+}
+.creator-access details[open] summary::after {transform:rotate(225deg);margin-bottom:0}
+.access-guide {font-size:14px}
+.access-guide summary {display:flex;align-items:center;color:var(--studio-accent);font-weight:650;min-height:44px}
+#entry-buttons .access-guide {margin:10px 0 0}
+#entry-buttons .access-guide summary {justify-content:center}
+.access-guide p {margin-bottom:8px}
+.access-guide ol {padding:0 0 6px 22px}
+.access-guide li {padding:0 0 6px 4px}
+.access-guide li::marker {color:var(--studio-accent);font-weight:700}
+.access-safety {
+  display:flex;
+  gap:10px;
+  padding-top:20px;
+  margin-top:18px;
+  border-top:1px solid var(--studio-edge);
+  font-size:13px;
+}
+.access-safety strong {font-size:14px;color:var(--studio-ink)}
+.access-safety p {margin-top:5px}
+.access-safety svg {width:19px;color:var(--access-gold)}
+.access-link {margin-top:4px;color:var(--studio-accent)}
+.access-link summary {font-weight:650;line-height:2.3}
+#portal-official-link {overflow-wrap:anywhere;color:var(--studio-ink);user-select:all}
+#step-login .access-back, .access-reset {
+  display:flex;
+  align-items:center;
+  min-height:40px;
+  background:none;
+  border:0;
+  padding:0;
+  gap:9px;
+  font-size:14px;
+  font-weight:650;
+  color:var(--studio-accent);
+}
+.access-back::before {
+  content:"";
+  width:8px;
+  height:8px;
+  transform:rotate(45deg);
+  border:solid currentColor;
+  border-width:0 0 1.7px 1.7px;
+}
+.access-reset {margin:6px auto 0}
+.creator-access[data-view] .access-title {margin:6px 0 10px;font-size:clamp(30px,3vw,40px)}
+.creator-access[data-view] .access-panel {padding-block:28px}
+.creator-access[data-view] .access-safety {margin-top:24px}
+.creator-access .access-login > p, #creator-code-hint, #new-creator-form > p {margin-bottom:20px;font-size:14px}
+#step-login label {
+  display:block;
+  margin:12px 0 7px;
+  color:var(--studio-ink) !important;
+  font-size:14px !important;
+  font-weight:650 !important;
+}
+#step-login :is(input[type="text"],select) {
+  width:100%;
+  min-width:0;
+  min-height:49px !important;
+  padding:12px 14px !important;
+  color:var(--studio-ink) !important;
+  background:var(--studio-field) !important;
+  border:1px solid var(--studio-edge) !important;
+  border-radius:11px !important;
+  font-size:16px !important;
+  margin-block:0;
+}
+#step-login input::placeholder {color:var(--studio-muted) !important;opacity:.82}
+#step-login :is(input,select):focus {border-color:var(--studio-accent) !important;box-shadow:none !important}
+#existing-login-form.verifying .access-login {display:none}
+.access-login .access-guide {margin:4px 0 10px}
+#input-creator-code {text-align:center;letter-spacing:.25em;margin-bottom:20px !important}
+#login-status:not(:empty), #pending-registration-notice {
+  margin-top:15px;
+  padding:12px 15px;
+  color:var(--studio-ink);
+  background:var(--studio-tint);
+  font-size:14px;
+  border-radius:11px;
+}
+#step-login #login-status span, #step-login .registration-field-error {color:var(--access-alert) !important}
+#step-login #pending-registration-notice {margin:16px 0}
+#step-login #pending-registration-notice strong, #step-login #existing-login-form strong {color:var(--studio-ink) !important}
+#pending-registration-notice button {
+  margin-top:8px;
+  border:none;
+  color:var(--studio-accent);
+  font-size:14px;
+  font-weight:700;
+  background:none;
+  min-height:44px;
+}
+.creator-access[data-view="register"] {grid-template-columns:40% 1fr}
+.creator-access[data-view="register"] .access-art {
+  position:sticky;
+  top:0;
+  align-self:start;
+  height:100vh;
+  height:100svh;
+  background-position:36% top;
+}
+#step-login #new-creator-form > span, #step-login #referral-registration-field span {color:var(--studio-muted) !important;font-size:13px !important;line-height:1.5}
+#step-login #new-creator-form > span strong, #step-login .physical-reward-opt-out strong {color:var(--studio-ink) !important}
+#step-login [data-registration-invalid] {border-color:var(--access-alert) !important}
+#step-login .physical-reward-opt-out {border-color:var(--studio-edge) !important;background:var(--studio-tint) !important}
+#step-login .physical-reward-opt-out span {color:var(--studio-muted) !important}
+#step-login .physical-reward-opt-out small {font-size:13px}
+#new-creator-form input[type="checkbox"] {accent-color:var(--studio-action) !important}
+.access-error {grid-column:1/-1;text-align:center;padding:60px 24px}
+.creator-signature {
+  margin-top:auto;
+  padding-top:16px;
+  color:var(--studio-muted);
+  font:500 12px/1.5 var(--ui,system-ui);
+  text-align:center;
+}
+.creator-signature strong {
+  color:var(--studio-ink);
+  font-weight:650;
+}
+.creator-signature span {margin-right:2px}
+.creator-support-note {
+  grid-column:1/-1;
+  justify-self:center;
+  color:var(--studio-muted);
+  font-size:13px;
+  line-height:1.6;
+  text-align:center;
+}
+@media (max-width:960px) {
+  .creator-access {grid-template-columns:minmax(0,1fr) minmax(380px,1.12fr)}
+  .access-panel {padding:28px}
+  .access-art {background-position:37% top}
+}
+@media (max-width:800px) {
+  body:has(.creator-access:not(.hidden)) .container {max-width:570px !important;padding:0 14px 20px !important;margin:0 auto}
+  #step-login.creator-access {display:flex;flex-direction:column;border-radius:19px}
+  .access-art {min-height:0;aspect-ratio:1.9;background-size:cover;background-position:center 15%}
+  .access-art::after {background:linear-gradient(transparent 82%,var(--studio-surface))}
+  .access-panel {padding:19px 22px 14px}
+  .creator-access .access-title {font-size:clamp(28px,8.4vw,37px);margin:5px 0}
+  .creator-access .access-eyebrow {font-size:10px;letter-spacing:.12em;gap:7px}
+  .access-eyebrow::before {width:14px}
+  #portal-login-tagline {font-size:14px;margin-bottom:18px}
+  #step-login .access-choice {min-height:48px !important;padding:12px 9px !important;font-size:15px !important}
+  #step-login #entry-buttons .access-new {margin-top:9px !important}
+  #entry-buttons .access-guide {margin-top:4px}
+  .access-safety {margin-top:6px;padding-top:14px}
+  .creator-access[data-view] .access-panel {padding:13px 22px 20px}
+  .creator-access[data-view] .access-art {display:none}
+  .creator-access[data-view] .access-title {font-size:30px}
+  #step-login:not(.hidden) .access-error {padding-inline:18px}
+}
+@media (max-width:360px) {
+  body:has(.creator-access:not(.hidden)) .container {padding-inline:10px !important}
+  #step-login .access-panel {padding-inline:15px}
+  .access-safety {gap:7px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #step-login *, .access-stars::before,.access-stars::after {animation:none !important;transition:none !important}
+}
