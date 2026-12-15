@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-15.annual-voting-closed">
+<meta name="portal-build" content="2026-12-15.merch-sets">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -1708,9 +1708,10 @@ function showProjectLoadError(error) {
 let REWARDS = [
   { id: 'diamonds', name: '450 Diamonds', cost: 1, desc: '1 Point = 450 Diamonds', amount: '450 Diamonds' },
   { id: 'gplay', name: '$10 Digital Gift Card', cost: 2, desc: 'Choose Google Play, Apple, or Razer Gold', amount: '$10 Digital Gift Card' },
-  { id: 'merch', fulfillmentType: 'merch', name: 'Random Merch ×3', cost: 5, desc: 'Receive three randomly selected merchandise items', amount: 'Random Merchandise ×3', stock: 10 },
-  { id: 'standee', fulfillmentType: 'merch', name: 'Character Standee', cost: 10, desc: 'Choose one available design · 2 of each design', amount: 'Character Standee ×1', variants: ['standee-01','standee-02','standee-03','standee-04','standee-05'] },
-  { id: 'house_set', fulfillmentType: 'merch', name: 'Complete House Set', cost: 15, desc: 'Full collectible house set', amount: 'Complete House Set ×1', stock: 10 },
+  { id: 'merch', fulfillmentType: 'merch', name: 'Random Merch ×3', cost: 5, desc: 'Receive three randomly selected merchandise items', amount: 'Random Merchandise ×3' },
+  { id: 'standee', fulfillmentType: 'merch', name: 'Character Standee', cost: 10, desc: 'Choose one available design', amount: 'Character Standee ×1', variants: ['standee-01','standee-02','standee-03','standee-04','standee-05'] },
+  { id: 'house_set', fulfillmentType: 'merch', name: 'Complete House Set', cost: 10, desc: 'Full collectible house set', amount: 'Complete House Set ×1', stock: 10 },
+  { id: 'palace_diorama', fulfillmentType: 'merch', name: 'Palace Diorama Set', cost: 15, desc: 'Palace scene with character standees', amount: 'Palace Diorama Set ×1', stock: 10 },
   { id: 'mug', fulfillmentType: 'merch', name: 'Yoyo Mug', cost: 5, desc: 'Official Yoyo merchandise', amount: 'Yoyo Mug ×1', stock: 10 },
   { id: 'umbrella', fulfillmentType: 'merch', name: 'Yoyo Umbrella', cost: 5, desc: 'Official Yoyo merchandise', amount: 'Yoyo Umbrella ×1', stock: 10 }
 ];
@@ -1733,7 +1734,7 @@ async function loadRewardOptions() {
         desc: row.description,
         amount: row.amount_text,
         settings: row.settings || {},
-        stock: Number(row.settings && row.settings.stock_limit) || null,
+        stock: row.settings && row.settings.stock_remaining != null ? Number(row.settings.stock_remaining) : Number(row.settings && row.settings.stock_limit) || null,
         variants: row.settings && Array.isArray(row.settings.variants) ? row.settings.variants.map(function(item) { return item.key; }) : []
       };
     }).filter(function(reward) { return reward.id !== 'plush' && reward.id !== 'plush_toy'; });
@@ -1970,7 +1971,7 @@ function selectStandeeVariant(variant) {
 function rewardProductMedia(opt) {
   if (opt.id === 'merch') return '<div class="reward-product-media random-merch-media" aria-label="Random merchandise reward"><span>🎁</span><strong>3 RANDOM ITEMS</strong></div>';
   if (opt.id === 'standee') return '<div class="reward-product-media standee-product-media" aria-label="Five available standee designs"><img src="assets/rewards/standee-01.png" alt="Standee design 1"><img src="assets/rewards/standee-02.png" alt="Standee design 2"><img src="assets/rewards/standee-03.png" alt="Standee design 3"><img src="assets/rewards/standee-04.png" alt="Standee design 4"><img src="assets/rewards/standee-05.png" alt="Standee design 5"></div>';
-  var merchandiseImages = { house_set:'house-set.png', mug:'mug.png', umbrella:'umbrella.png' };
+  var merchandiseImages = { house_set:'house-set.png', palace_diorama:'palace-diorama.webp', mug:'mug.png', umbrella:'umbrella.png' };
   return merchandiseImages[opt.id] ? '<div class="reward-product-media"><img src="assets/rewards/' + merchandiseImages[opt.id] + '" alt="' + escAttr(opt.name) + '"></div>' : '';
 }
 
@@ -2015,7 +2016,14 @@ async function tryAutoLogin() {
 }
 
 function initSelections() { selections = {}; REWARDS.forEach(r => selections[r.id] = 0); }
-function getSelCount() { return Object.values(selections).filter(q => q > 0).length; }
+function rewardCategory(reward) { return reward.fulfillmentType === 'merch' ? 'merch' : reward.id; }
+function selectedRewardTypes() { return new Set(REWARDS.filter(reward => selections[reward.id] > 0).map(rewardCategory)); }
+function getSelCount() { return selectedRewardTypes().size; }
+function availableSetStock(reward) {
+  if (reward.id !== 'house_set' && reward.id !== 'palace_diorama') return null;
+  var reserved = editingRedemption && editingRedemption.quantities && editingRedemption.quantities[reward.id] || 0;
+  return Math.max(0, Number(reward.stock) || 0) + reserved;
+}
 function getTotalCost() { return REWARDS.reduce((s, r) => s + (selections[r.id] || 0) * r.cost, 0); }
 function getRedemptionBudget() { return (currentUser ? Number(currentUser.points) || 0 : 0) + (editingRedemption ? editingRedemption.oldTotal : 0); }
 function esc(s) { return s == null ? "" : String(s).replace(/[&<>]/g, function(c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]; }); }
@@ -2993,7 +3001,9 @@ function renderOptions(initialSelections) {
     row.dataset.category = opt.category || (opt.fulfillmentType === 'merch' ? 'merch' : 'digital');
     var isDigitalGiftCard = opt.id === 'gplay' && digitalGiftCardChoicesEnabled();
     var variants = isDigitalGiftCard ? '<div class="gift-card-variants" aria-label="Choose a digital gift card"><button type="button" class="gift-card-variant active" data-brand="google_play" aria-pressed="true" onclick="selectGiftCardBrand(&quot;google_play&quot;)">▶ Google Play</button><button type="button" class="gift-card-variant" data-brand="apple" aria-pressed="false" onclick="selectGiftCardBrand(&quot;apple&quot;)"> Apple</button><button type="button" class="gift-card-variant" data-brand="razer_gold" aria-pressed="false" onclick="selectGiftCardBrand(&quot;razer_gold&quot;)">◆ Razer Gold</button></div>' : '';
+    var stock = availableSetStock(opt);
     var inventoryBadge = opt.id === 'standee' ? '<span class="reward-stock-badge">2 OF EACH DESIGN</span>' : Number(opt.stock) > 0 ? '<span class="reward-stock-badge">STOCK ' + Number(opt.stock) + '</span>' : '';
+    if (stock !== null) inventoryBadge = '<span class="reward-stock-badge">' + (stock ? stock + ' LEFT' : 'SOLD OUT') + '</span>';
     var standeeVariants = opt.id === 'standee' ? '<div class="standee-variant-picker" aria-label="Choose a standee design">' + (opt.variants && opt.variants.length ? opt.variants : ['standee-01','standee-02','standee-03','standee-04','standee-05']).map(function(variant, variantIndex) { return '<button type="button" class="standee-variant' + (variant === standeeVariant ? ' selected' : '') + '" data-variant="' + variant + '" aria-pressed="' + String(variant === standeeVariant) + '" onclick="selectStandeeVariant(&quot;' + variant + '&quot;)">DESIGN ' + (variantIndex + 1) + '</button>'; }).join('') + '</div>' : '';
     var newBadge = opt.is_new ? '<span class="reward-new-badge">NEW</span>' : '';
     var pointPrice = opt.fulfillmentType === 'merch' ? '<div class="reward-point-price"><strong>' + opt.cost + '</strong><span>POINT' + (opt.cost === 1 ? '' : 'S') + '</span></div>' : '';
@@ -3080,10 +3090,11 @@ function updateUI() {
     const p = document.getElementById('p-' + r.id); const m = document.getElementById('m-' + r.id);
     if (!p) return;
     const already = (selections[r.id] || 0) > 0;
-    const typeLimitReached = !already && selCount >= rewardTypeLimit;
+    const typeLimitReached = !selectedRewardTypes().has(rewardCategory(r)) && selCount >= rewardTypeLimit;
+    const stock = availableSetStock(r);
     const rewardRow = p.closest('.reward-row');
     if (rewardRow) rewardRow.classList.toggle('selected', already);
-    p.disabled = typeLimitReached || !(already || totalCost + r.cost <= bal);
+    p.disabled = typeLimitReached || totalCost + r.cost > bal || (stock !== null && (selections[r.id] || 0) >= stock);
     if (m) m.disabled = !(selections[r.id] || 0);
   });
 
@@ -3096,7 +3107,7 @@ function updateUI() {
   }
   const rem = bal - totalCost;
   footer.innerHTML = '<div class="reward-cashier-meter"><span>BET</span><strong>' + totalCost + '</strong><small>PTS</small><i></i><span>LEFT</span><strong>' + rem + '</strong><small>PTS</small></div>' +
-    '<div class="reward-cashier-selection">' + chosen.map(s => rewardSelectionName(s) + ' ×' + selections[s.id]).join(' · ') + '</div><div class="reward-type-limit"><strong>' + chosen.length + ' / ' + rewardTypeLimit + ' TYPES SELECTED</strong><span>' + (rewardTypeLimit === 1 ? 'Two reward types unlock when the community reaches 300 active creators.' : 'Community milestone unlocked.') + '</span></div>';
+    '<div class="reward-cashier-selection">' + chosen.map(s => rewardSelectionName(s) + ' ×' + selections[s.id]).join(' · ') + '</div><div class="reward-type-limit"><strong>' + selCount + ' / ' + rewardTypeLimit + ' TYPES SELECTED</strong><span>' + (rewardTypeLimit === 1 ? 'Two reward types unlock when the community reaches 300 active creators.' : 'Community milestone unlocked.') + '</span></div>';
 
   var redeemButton = document.getElementById('btn-redeem');
   redeemButton.disabled = !redemptionOpen || totalCost === 0;
@@ -3107,7 +3118,9 @@ function changeQty(id, d) {
   const opt = REWARDS.find(r => r.id === id); if (!opt) return;
   const cur = selections[id] || 0; const nxt = cur + d;
   if (nxt < 0) return;
-  if (d > 0 && cur === 0 && getSelCount() >= rewardTypeLimit) {
+  const stock = availableSetStock(opt);
+  if (d > 0 && stock !== null && nxt > stock) { showToast('Not enough sets in stock.', 'error'); return; }
+  if (d > 0 && !selectedRewardTypes().has(rewardCategory(opt)) && getSelCount() >= rewardTypeLimit) {
     showToast('You can currently choose ' + rewardTypeLimit + ' reward type' + (rewardTypeLimit === 1 ? '' : 's') + ' per redemption.', 'error');
     return;
   }
@@ -3143,22 +3156,23 @@ async function editPendingRedemption(requestId) {
     return;
   }
   try {
-    var response = await supabaseFetch(SUPABASE_URL + '/rest/v1/redemption_orders?uid=eq.' + encodeURIComponent(currentUser.uid) + '&period=eq.' + encodeURIComponent(currentPeriod) + '&request_id=eq.' + encodeURIComponent(requestId) + '&points_spent=gt.0&status=eq.pending&select=id,request_id,option_type,option_name,reward_amount,points_spent');
+    var response = await supabaseFetch(SUPABASE_URL + '/rest/v1/redemption_orders?uid=eq.' + encodeURIComponent(currentUser.uid) + '&period=eq.' + encodeURIComponent(currentPeriod) + '&request_id=eq.' + encodeURIComponent(requestId) + '&points_spent=gt.0&status=eq.pending&select=id,request_id,option_type,merch_product_key,merch_quantity,option_name,reward_amount,points_spent');
     if (!response.ok) throw new Error('Unable to load your pending reward selection.');
     var rows = await response.json() || [];
     if (!rows.length) throw new Error('This reward selection is no longer pending and cannot be edited.');
     var oldTotal = rows.reduce(function(sum, row) { return sum + (Number(row.points_spent) || 0); }, 0);
     var loadedSelections = {};
     rows.forEach(function(row) {
-      var reward = REWARDS.find(function(item) { return item.id === row.option_type; });
-      if (reward && reward.cost > 0) loadedSelections[reward.id] = Math.max(0, Math.round((Number(row.points_spent) || 0) / reward.cost));
+      var reward = REWARDS.find(function(item) { return item.id === (row.merch_product_key || row.option_type); });
+      if (!reward) throw new Error('A reward in this request is unavailable. Please contact Seraphina before making changes.');
+      if (reward.cost > 0) loadedSelections[reward.id] = Number(row.merch_quantity) || Math.max(0, Math.round((Number(row.points_spent) || 0) / reward.cost));
       if (row.option_type === 'gplay') giftCardBrand = giftCardBrandFromOrder(row);
       if (row.option_type === 'standee') {
         var standeeMatch = String(row.reward_amount || '').match(/\[(standee-\d{2})\]/);
         if (standeeMatch) standeeVariant = standeeMatch[1];
       }
     });
-    editingRedemption = { requestId: requestId, oldTotal: oldTotal };
+    editingRedemption = { requestId: requestId, oldTotal: oldTotal, quantities: loadedSelections };
     renderOptions(loadedSelections);
     var cancelButton = document.getElementById('btn-cancel-edit');
     if (cancelButton) cancelButton.style.display = 'block';
@@ -4945,11 +4959,7 @@ function openLocalDashboardPreview() {
   REWARDS = [
     { id: 'diamonds', category:'digital', name: '💎 450 Diamonds', cost: 1, desc: '1 Point', amount: '450 Diamonds' },
     { id: 'gplay', category:'digital', name: '🎁 $10 Digital Gift Card', cost: 2, desc: 'Google Play · Apple · Razer Gold', amount: '$10 Digital Gift Card' },
-    { id: 'merch', fulfillmentType:'merch', name: 'Random Merch ×3', cost: 5, desc: 'Receive three randomly selected merchandise items', amount: 'Random Merchandise ×3' },
-    { id: 'standee', fulfillmentType:'merch', name: 'Character Standee', cost: 10, desc: 'Choose one available design', amount: 'Character Standee ×1' },
-    { id: 'house_set', fulfillmentType:'merch', name: 'Complete House Set', cost: 15, desc: 'Full collectible house set', amount: 'Complete House Set ×1' },
-    { id: 'mug', fulfillmentType:'merch', name: 'Yoyo Mug', cost: 5, desc: 'Official Yoyo merchandise', amount: 'Yoyo Mug ×1' },
-    { id: 'umbrella', fulfillmentType:'merch', name: 'Yoyo Umbrella', cost: 5, desc: 'Official Yoyo merchandise', amount: 'Yoyo Umbrella ×1' }
+    ...MERCH_REWARD_OPTIONS
   ];
   renderOptions({ diamonds: 1 });
   var previewLinksA = [
