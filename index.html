@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-14.2">
+<meta name="portal-build" content="2026-12-15.reward-status">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -3317,13 +3317,14 @@ async function loadOrders() {
     var allOrders = await res.json();
     if (!isCurrentOrderRequest()) return;
     var fulfillmentMap = {};
+    var fulfillmentUnavailable = false;
     try {
       var fulfillmentResponse = await supabaseFetch(SUPABASE_URL + '/rest/v1/reward_fulfillments?is_published=eq.true&order=published_at.desc&select=order_id,period,reward_type,fulfillment_status,gift_codes,carrier,tracking_number,reward_note,published_at', { cache: 'no-store' });
       if (!isCurrentOrderRequest()) return;
       if (fulfillmentResponse.ok) {
         (await fulfillmentResponse.json()).forEach(function(row) { fulfillmentMap[String(row.order_id)] = row; });
-      }
-    } catch(error) { console.error('reward status fetch:', error); }
+      } else fulfillmentUnavailable = true;
+    } catch(error) { fulfillmentUnavailable = true; console.error('reward status fetch:', error); }
     if (!isCurrentOrderRequest()) return;
     if (!container) return;
     // Keep reward history across months so tracking numbers and gift codes do not disappear when the campaign period changes.
@@ -3346,9 +3347,9 @@ async function loadOrders() {
     '</div>' +
     orders.map(function(o) {
       var fulfillment = fulfillmentMap[String(o.id)];
-      var rewardSent = Boolean(fulfillment);
+      var rewardSent = Boolean(fulfillment && ['delivered','shipped','ready'].includes(fulfillment.fulfillment_status));
       var statusClass = rewardSent ? 'badge-shipped' : o.status === 'cancelled' ? 'badge-cancelled' : 'badge-pending';
-      var statusLabel = rewardSent ? 'Completed · Reward sent' : o.status === 'pending' ? 'Pending · Awaiting admin review' : o.status === 'cancelled' ? 'Cancelled · Not processed' : 'Processing · Admin preparing reward';
+      var statusLabel = fulfillmentUnavailable ? 'Status temporarily unavailable' : rewardSent ? 'Completed · Reward sent' : o.status === 'pending' ? 'Pending · Awaiting admin review' : o.status === 'cancelled' ? 'Cancelled · Not processed' : 'Processing · Admin preparing reward';
       var displayName = o.option_name || o.option_type;
       if (displayName === '🎁 新人入职周边' || displayName === '🎁 New Creator Welcome Gift') displayName = '🎁 New Creator Welcome Gift';
       if (/^CC:\d{4}-\d{2}$/i.test(displayName)) displayName = '🏆 Continuous Creation Reward';
@@ -3369,7 +3370,7 @@ async function loadOrders() {
         '<div class="order-meta">' +
         '<span class="badge ' + statusClass + '">' + statusLabel + '</span>' +
         ' · ' + esc(orderMonth || '') + ' · ' + new Date(o.created_at).toLocaleDateString() +
-        '</div>' + renderCreatorFulfillment(fulfillment, o) + editButton + '</div>';
+        '</div>' + (fulfillmentUnavailable ? '<div class="reward-status-card"><div class="reward-status-note">Reward status could not be verified. Please try again later.</div></div>' : renderCreatorFulfillment(rewardSent ? fulfillment : null, o)) + editButton + '</div>';
     }).join('');
   } catch(e) {
     console.error('loadOrders error:', e);
