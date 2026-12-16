@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-15.creator-workspace">
+<meta name="portal-build" content="2026-12-16.registration-clarity">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -432,13 +432,6 @@ body:before{
 .account-services-label{display:block;margin-bottom:9px;color:var(--portal-muted);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .account-services-button{width:100%;min-height:44px;padding:11px 13px;color:#cbd3e2;background:rgba(255,255,255,.035);border:1px solid var(--portal-line);border-radius:9px;font-size:13px;font-weight:650;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 .account-services-button:hover{color:#fff;background:rgba(139,124,255,.10);border-color:rgba(139,124,255,.42);transform:translateY(-1px)}
-.shipping-requirements{padding:15px 16px!important;color:#d8dfef!important;background:#121725!important;border:1px solid #46516d!important;font-size:14px!important;line-height:1.7!important}
-.shipping-requirements>div:first-child{color:#fff!important;font-size:15px!important;font-weight:850!important}
-.shipping-requirements strong{color:#fff!important;font-weight:850!important}
-.shipping-requirements li{margin:5px 0;color:#d8dfef!important;font-size:14px!important;line-height:1.65!important}
-.shipping-requirements>div:last-child{color:#ffe0ec!important;font-size:14px!important;font-weight:750!important;line-height:1.7!important}
-.shipping-confirmation{color:#d8dfef!important;background:#121725!important;border-color:#46516d!important;font-size:14px!important;line-height:1.6!important}
-.shipping-confirmation span{color:#d8dfef!important;font-size:14px!important;line-height:1.6!important}
 .card,.banner,.submission-item,.reward-row,#step-login>div[style*="background:#fff8e1"],#step-login>div[style*="background:#f3e5f5"],#existing-login-form>div[style*="background:#fff7fb"],#creator-tab-submit div[style*="background:#fff3e0"],#creator-tab-history div[style*="background:#faf5f7"]{
   color:var(--portal-text)!important;background:var(--portal-panel)!important;border:1px solid var(--portal-line)!important;border-radius:var(--portal-radius)!important;box-shadow:0 14px 38px rgba(0,0,0,.18)!important;
 }
@@ -550,13 +543,6 @@ html[data-portal-theme="light"] .account-services{border-top-color:rgba(54,64,88
 html[data-portal-theme="light"] .account-services-label{color:#7a8498}
 html[data-portal-theme="light"] .account-services-button{color:#4f596d;background:#f7f8fc;border-color:#d8dde8}
 html[data-portal-theme="light"] .account-services-button:hover{color:#31394a;background:#eef0fb;border-color:#a8aee0}
-html[data-portal-theme="light"] .shipping-requirements{color:#5f4653!important;background:#fff7f9!important;border-color:#f3c4d4!important}
-html[data-portal-theme="light"] .shipping-requirements>div:first-child{color:#ad1457!important}
-html[data-portal-theme="light"] .shipping-requirements strong{color:#6e2848!important}
-html[data-portal-theme="light"] .shipping-requirements li{color:#5f4653!important}
-html[data-portal-theme="light"] .shipping-requirements>div:last-child{color:#8f3153!important}
-html[data-portal-theme="light"] .shipping-confirmation{color:#5f4653!important;background:#fff!important;border-color:#f3c4d4!important}
-html[data-portal-theme="light"] .shipping-confirmation span{color:#5f4653!important}
 html[data-portal-theme="light"] .tabs,
 html[data-portal-theme="light"] .nav-bar{background:rgba(255,255,255,.88)!important;border-color:rgba(54,64,88,.13)!important}
 html[data-portal-theme="light"] .tab{color:#667085!important}
@@ -798,78 +784,131 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
     </div>
     <div id="new-creator-form" style="display:none">
       <button type="button" class="access-back" onclick="showEntryScreen()">Back</button>
-      <h1 class="access-title">New Creator Application</h1>
-      <p>Use the details from your game and Discord accounts. Once approved, you can sign in with a Discord code.</p>
-      
-      <label for="reg-discord">Discord Username *</label>
-      <input type="text" id="reg-discord" placeholder="Your Discord username" style="margin-bottom:8px;">
+      <h1 class="access-title">Creator application</h1>
+      <p>Once approved, sign in with a code sent to your Discord DMs.</p>
 
-      <label for="reg-account-id">System ID *</label>
-      <input type="text" id="reg-account-id" placeholder="19 digits starting with 6" inputmode="numeric" style="margin-bottom:8px;">
-      <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:8px;">Find it: login page → Customer Service Center → Tickets Center.</span>
-
-      <label for="reg-game-uid">Game UID *</label>
-      <input type="text" id="reg-game-uid" placeholder="Letters only" pattern="[A-Za-z]+" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-bottom:8px;">
-      <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:8px;line-height:1.5;"><strong>Do not enter your character name, Discord name, or System ID.</strong> Copy the unique letter code shown after you launch the game → tap your avatar → profile page. Game UID length may vary.</span>
-      
-      <label for="reg-fullname">Full Legal Name *</label>
-      <input type="text" id="reg-fullname" placeholder="Full legal name" style="margin-bottom:8px;">
-      
-      <label for="reg-server">Server *</label>
-      <select id="reg-server" style="width:100%;margin-bottom:8px;">
-        <option value="">Select one server...</option>
-        <option value="灯塔服">🔹 Beacon Server (Test Server)</option>
-        <option value="正式服">🔹 Official Server</option>
-      </select>
-      
-      <label style="margin-top:8px;">📦 Shipping Address</label>
-      <label class="physical-reward-opt-out" style="display:flex;align-items:flex-start;gap:9px;margin:0 0 12px;padding:12px;background:#171b29;border:1px solid #56617a;border-radius:9px;cursor:pointer;text-align:left;line-height:1.5;">
-        <input type="checkbox" id="reg-physical-opt-out" onchange="toggleRegistrationShippingFields()" style="width:18px;height:18px;flex:0 0 18px;margin-top:1px;">
-        <span><strong>I do not want physical merchandise.</strong><br><small>I will not receive the new creator welcome gift and cannot choose merchandise rewards. I can still receive in-game rewards and gift cards.</small></span>
-      </label>
-      <div id="reg-shipping-fields">
-      <div class="shipping-requirements" style="font-size:12px;color:#70475a;line-height:1.55;margin:0 0 10px;padding:11px 12px;background:#fff7f9;border:1px solid #f3c4d4;border-radius:10px;text-align:left;">
-        <div style="font-weight:800;color:#ad1457;margin-bottom:5px;">Important delivery requirements</div>
-        <div style="margin-bottom:7px;padding:9px 10px;background:rgba(255,255,255,.72);border:1px solid rgba(211,116,154,.28);border-radius:7px;"><strong>New Creator Welcome Gift delivery:</strong> Welcome gifts are shipped in one official batch each month. Due to international shipping, customs clearance, and local postal processing, delivery may take approximately <strong>1–2 months</strong>. Arrival times vary by country and by creator, so your gift may arrive at a different time from someone else’s.</div>
-        <div>Physical rewards may be delivered by <strong>USPS or another local postal service</strong>, not only by UPS, FedEx, or DHL. Enter an address that can receive regular postal mail.</div>
-        <ul style="margin:7px 0 0 18px;padding:0;">
-          <li>Include every required apartment, suite, unit, building, or box number.</li>
-          <li>If you are in the United States or a U.S. territory and your residential address cannot receive USPS mail, provide a valid <strong>P.O. Box</strong>.</li>
-          <li>Use your full legal name and a working phone number for shipping and customs clearance.</li>
-        </ul>
-        <div style="margin-top:7px;font-weight:700;color:#9b3d5d;">Please provide a complete, detailed, and deliverable address. Because rewards are shipped internationally, a package returned due to an incomplete, incorrect, or undeliverable address cannot be handled or resent by the Creator Program team.</div>
+      <div class="registration-grid">
+        <div class="registration-wide">
+          <label for="reg-discord">Discord username *</label>
+          <input type="text" id="reg-discord" placeholder="Your exact username" autocapitalize="none" spellcheck="false">
+        </div>
+        <div>
+          <label for="reg-account-id">System ID *</label>
+          <input type="text" id="reg-account-id" placeholder="19 digits starting with 6" inputmode="numeric">
+        </div>
+        <div>
+          <label for="reg-game-uid">Game UID *</label>
+          <input type="text" id="reg-game-uid" placeholder="Letters only" pattern="[A-Za-z]+" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
       </div>
-      
-      <input type="text" id="reg-street" placeholder="Street Address / P.O. Box / Apt / Suite / Unit *" style="margin-bottom:6px;">
-      <div id="reg-ph-address-fields" style="display:none;">
-        <input type="text" id="reg-unit" placeholder="House / Unit / Lot number" style="margin-bottom:6px;">
-        <input type="text" id="reg-subdivision" placeholder="Subdivision / Village / Compound" style="margin-bottom:6px;">
-        <input type="text" id="reg-barangay" placeholder="Barangay" style="margin-bottom:6px;">
-        <input type="text" id="reg-landmark" placeholder="Nearby landmark (optional)" style="margin-bottom:6px;">
-      </div>
-      <div style="display:flex;gap:6px;margin-bottom:6px;">
-        <input type="text" id="reg-city" placeholder="City *" style="flex:1;">
-        <input type="text" id="reg-state" placeholder="State / Province *" style="flex:1;">
-      </div>
-      <div style="display:flex;gap:6px;margin-bottom:6px;">
-        <input type="text" id="reg-zip" placeholder="Postal code *" style="flex:1;">
-        <input type="text" id="reg-country" placeholder="Country *" style="flex:1;">
-      </div>
-      <input type="text" id="reg-phone" placeholder="Phone Number *" style="margin-bottom:12px;">
-      <label class="shipping-confirmation" style="display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:10px 11px;background:#fff;border:1px solid #f3c4d4;border-radius:10px;cursor:pointer;font-size:12px;line-height:1.45;color:#70475a;text-align:left;">
-        <input type="checkbox" id="reg-mail-confirm" style="width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#d4749a;">
-        <span>I confirm that this address is complete, accurate, and able to receive regular postal mail. I understand that an international package returned because of my address information cannot be handled or resent by the Creator Program team.</span>
-      </label>
+      <details class="access-guide">
+        <summary>Where can I find my IDs?</summary>
+        <p><strong>System ID</strong> · Game login → Customer Service Center → Tickets Center.</p>
+        <p><strong>Game UID</strong> · Tap your in-game avatar and copy the letter code on your profile. Your character name won’t work.</p>
+      </details>
+      <div class="registration-grid">
+        <div>
+          <label for="reg-fullname">Full legal name *</label>
+          <input type="text" id="reg-fullname" placeholder="First and last name" autocomplete="name">
+        </div>
+        <div>
+          <label for="reg-server">Server *</label>
+          <select id="reg-server">
+            <option value="">Select a server</option>
+            <option value="灯塔服">Beacon Server (Test Server)</option>
+            <option value="正式服">Official Server</option>
+          </select>
+        </div>
+        <div id="referral-registration-field" class="registration-wide">
+          <label for="reg-referral-code">Referral from a creator <span>(optional)</span></label>
+          <input type="text" id="reg-referral-code" placeholder="Code or Discord username" aria-label="Referral code or inviter’s Discord username (optional)" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
       </div>
 
-      <div id="referral-registration-field">
-        <label for="reg-referral-code">Referral Code or Inviter's Discord Username <span style="font-weight:500;">(optional)</span></label>
-        <input type="text" id="reg-referral-code" placeholder="Example: MLT-AB12CD34" autocomplete="off" style="margin-bottom:6px;">
-        <span style="font-size:11px;color:var(--text-light);display:block;margin-bottom:14px;text-align:left;line-height:1.5;">Enter the personal invite code or the exact Discord username of the creator who invited you.</span>
-      </div>
-      
-      <button class="btn btn-primary" id="btn-register" onclick="registerCreator()">📝 Submit Application</button>
-      <div id="reg-status" style="margin-top:8px;font-size:12px;color:var(--text-light);text-align:center;min-height:18px;"></div>
+      <fieldset class="registration-rewards">
+        <legend>Rewards &amp; delivery</legend>
+        <div class="delivery-choices">
+          <label>
+            <input type="radio" name="reg-delivery" id="reg-physical-opt-in" checked onchange="toggleRegistrationShippingFields()" aria-controls="reg-shipping-fields">
+            Include merch
+          </label>
+          <label>
+            <input type="radio" name="reg-delivery" id="reg-physical-opt-out" onchange="toggleRegistrationShippingFields()" aria-controls="reg-digital-note" aria-describedby="reg-digital-note">
+            Digital only
+          </label>
+        </div>
+        <p id="reg-digital-note" hidden>You can still get in-game rewards and gift cards. You’ll skip the welcome gift and all merch rewards.</p>
+        <div id="reg-shipping-fields">
+          <div class="shipping-requirements">
+            <div class="delivery-window">
+              <div><strong>Welcome gifts</strong>One batch a month</div>
+              <div><strong>1–2 months</strong>Estimated delivery</div>
+            </div>
+            <details class="access-guide">
+              <summary>Delivery tips &amp; P.O. boxes</summary>
+              <ul>
+                <li>Delivery times vary with international shipping, customs and local mail.</li>
+                <li>Use an address that receives regular mail. Include your apartment, suite, unit, building or box number.</li>
+                <li>In the U.S. and its territories, use a valid <strong>P.O. Box</strong> if USPS can’t deliver to your home.</li>
+                <li>Customs may need your full legal name and a working phone number.</li>
+              </ul>
+            </details>
+          </div>
+          <div class="registration-grid address-grid">
+            <div class="registration-wide">
+              <label for="reg-country">Country *</label>
+              <input type="text" id="reg-country" autocomplete="shipping country-name">
+            </div>
+            <div class="registration-wide">
+              <label for="reg-street">Street address or P.O. Box *</label>
+              <input type="text" id="reg-street" autocomplete="shipping street-address" placeholder="Include apartment, suite or unit">
+            </div>
+            <div id="reg-ph-address-fields" class="registration-wide" style="display:none">
+              <div class="registration-grid">
+                <div>
+                  <label for="reg-unit">House / unit / lot</label>
+                  <input type="text" id="reg-unit">
+                </div>
+                <div>
+                  <label for="reg-subdivision">Subdivision / village</label>
+                  <input type="text" id="reg-subdivision">
+                </div>
+                <div>
+                  <label for="reg-barangay">Barangay *</label>
+                  <input type="text" id="reg-barangay">
+                </div>
+                <div>
+                  <label for="reg-landmark">Landmark (optional)</label>
+                  <input type="text" id="reg-landmark">
+                </div>
+              </div>
+            </div>
+            <div>
+              <label for="reg-city">City *</label>
+              <input type="text" id="reg-city" autocomplete="shipping address-level2">
+            </div>
+            <div>
+              <label for="reg-state">State / province *</label>
+              <input type="text" id="reg-state" autocomplete="shipping address-level1">
+            </div>
+            <div>
+              <label for="reg-zip">Postal code *</label>
+              <input type="text" id="reg-zip" autocomplete="shipping postal-code">
+            </div>
+            <div>
+              <label for="reg-phone">Phone number *</label>
+              <input type="text" id="reg-phone" inputmode="tel" autocomplete="shipping tel">
+            </div>
+          </div>
+          <label class="shipping-confirmation">
+            <input type="checkbox" id="reg-mail-confirm">
+            <span>My address is complete, correct and can receive postal mail.<small>We can’t resend packages returned because of an incorrect or undeliverable address.</small></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <button class="btn btn-primary" id="btn-register" onclick="registerCreator()">Submit Application</button>
+      <div id="reg-status" role="status" aria-live="polite"></div>
     </div>
 
     <div id="existing-login-form" style="display:none">
@@ -4008,6 +4047,11 @@ function toggleRegistrationShippingFields() {
   var optedOut = Boolean((document.getElementById('reg-physical-opt-out') || {}).checked);
   var fields = document.getElementById('reg-shipping-fields');
   if (fields) fields.style.display = optedOut ? 'none' : 'block';
+  document.getElementById('reg-digital-note').hidden = !optedOut;
+  if (optedOut && fields.querySelector('[data-registration-invalid]')) {
+    clearRegistrationFieldErrors();
+    document.getElementById('reg-status').textContent = '';
+  }
 }
 
 async function saveCreatorProfile() {
@@ -4109,9 +4153,11 @@ function showNewCreatorForm() {
     form.querySelectorAll('input, select, textarea').forEach(function(el) {
       el.disabled = false;
       el.style.opacity = '';
-      if (el.type === 'checkbox') el.checked = false;
-      else if (el.tagName !== 'SELECT') el.value = '';
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = el.defaultChecked;
+      else el.value = '';
     });
+    form.querySelectorAll('details').forEach(function(guide) { guide.open = false; });
+    document.getElementById('reg-ph-address-fields').style.display = 'none';
     toggleRegistrationShippingFields();
   }
   var regBtn = document.getElementById('btn-register');
@@ -4131,11 +4177,10 @@ function lockRegistrationForm() {
   if (form) {
     form.querySelectorAll('input, select, textarea').forEach(function(el) {
       el.disabled = true;
-      el.style.opacity = '0.5';
     });
   }
   var regBtn = document.getElementById('btn-register');
-  if (regBtn) { regBtn.disabled = true; regBtn.style.opacity = '0.5'; regBtn.style.cursor = 'not-allowed'; }
+  if (regBtn) { regBtn.disabled = true; regBtn.style.cursor = 'not-allowed'; }
 }
 function showExistingLogin() {
   postLoginDestination = 'submit';
@@ -4182,8 +4227,8 @@ function clearRegistrationFieldErrors() {
   document.querySelectorAll('#new-creator-form .registration-field-error').forEach(function(error) { error.remove(); });
   document.querySelectorAll('#new-creator-form [data-registration-invalid="true"]').forEach(function(field) {
     field.removeAttribute('data-registration-invalid');
-    field.style.borderColor = '';
-    field.style.boxShadow = '';
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
   });
 }
 
@@ -4191,22 +4236,21 @@ function showRegistrationFieldError(fieldName, message) {
   clearRegistrationFieldErrors();
   var fieldId = registrationFieldIds[fieldName];
   var field = fieldId ? document.getElementById(fieldId) : null;
-  if (field) {
+  if (field && field.getClientRects().length) {
     field.setAttribute('data-registration-invalid', 'true');
-    field.style.borderColor = '#d32f2f';
-    field.style.boxShadow = '0 0 0 3px rgba(211,47,47,.16)';
+    field.setAttribute('aria-invalid', 'true');
     var error = document.createElement('div');
+    error.id = fieldId + '-error';
     error.className = 'registration-field-error';
-    error.style.cssText = 'margin:-2px 0 9px;color:#b42318;font-size:12px;font-weight:800;line-height:1.4;text-align:left;';
     error.textContent = '⚠ ' + message;
+    field.setAttribute('aria-describedby', error.id);
     var anchor = fieldName === 'postal_mail_confirmed' ? field.closest('label') : field;
     anchor.insertAdjacentElement('afterend', error);
     field.focus();
     field.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   var status = document.getElementById('reg-status');
-  status.textContent = '❌ ' + message;
-  status.style.color = '#b42318';
+  status.textContent = field && field.hasAttribute('aria-invalid') ? '' : message;
 }
 
 async function registerCreator() {
@@ -4215,14 +4259,22 @@ async function registerCreator() {
   var gameUid = document.getElementById('reg-game-uid').value.trim();
   var fullname = document.getElementById('reg-fullname').value.trim();
   var server = document.getElementById('reg-server').value;
-  var street = document.getElementById('reg-street').value.trim();
-  var city = document.getElementById('reg-city').value.trim();
-  var state = document.getElementById('reg-state').value.trim();
-  var zip = document.getElementById('reg-zip').value.trim();
-  var country = document.getElementById('reg-country').value.trim();
-  var phone = document.getElementById('reg-phone').value.trim();
-  var postalMailConfirmed = document.getElementById('reg-mail-confirm').checked;
   var physicalRewardsOptOut = document.getElementById('reg-physical-opt-out').checked;
+  function shippingValue(fieldId) {
+    return physicalRewardsOptOut ? '' : document.getElementById(fieldId).value.trim();
+  }
+  var country = shippingValue('reg-country');
+  var street = shippingValue('reg-street');
+  var city = shippingValue('reg-city');
+  var state = shippingValue('reg-state');
+  var zip = shippingValue('reg-zip');
+  var phone = shippingValue('reg-phone');
+  var philippines = /philippines/i.test(country);
+  var unit = philippines ? shippingValue('reg-unit') : '';
+  var subdivision = philippines ? shippingValue('reg-subdivision') : '';
+  var barangay = philippines ? shippingValue('reg-barangay') : '';
+  var landmark = philippines ? shippingValue('reg-landmark') : '';
+  var postalMailConfirmed = document.getElementById('reg-mail-confirm').checked;
   var referralInput = document.getElementById('reg-referral-code').value.trim();
   var status = document.getElementById('reg-status');
 
@@ -4232,15 +4284,15 @@ async function registerCreator() {
   if (!accountId) { showRegistrationFieldError('account_id', 'Please enter your System ID.'); return; }
   if (!/^6\d{18}$/.test(accountId)) { showRegistrationFieldError('account_id', 'System ID must start with 6 and contain exactly 19 digits.'); return; }
   if (!gameUid) { showRegistrationFieldError('uid', 'Please enter your Game UID.'); return; }
-  if (!/^[A-Za-z]+$/.test(gameUid)) { showRegistrationFieldError('uid', 'Game UID can contain letters only. Copy the UID from your game profile; do not enter your character name, Discord name, or System ID.'); return; }
+  if (!/^[A-Za-z]+$/.test(gameUid)) { showRegistrationFieldError('uid', 'Copy the letters-only Game UID from your in-game profile.'); return; }
   if (!fullname) { showRegistrationFieldError('name', 'Please enter your full legal name.'); return; }
   if (!server) { showRegistrationFieldError('server', 'Please select your server.'); return; }
-  if (!physicalRewardsOptOut && !street) { showRegistrationFieldError('street_address', 'Please enter your street address.'); return; }
+  if (!physicalRewardsOptOut && !country) { showRegistrationFieldError('country', 'Please enter your country.'); return; }
+  if (!physicalRewardsOptOut && !street) { showRegistrationFieldError('street_address', 'Please enter your street address or P.O. Box.'); return; }
+  if (philippines && !barangay) { showRegistrationFieldError('barangay', 'Please enter your Barangay for Philippines delivery.'); return; }
   if (!physicalRewardsOptOut && !city) { showRegistrationFieldError('city', 'Please enter your city.'); return; }
   if (!physicalRewardsOptOut && !state) { showRegistrationFieldError('state', 'Please enter your state or province.'); return; }
   if (!physicalRewardsOptOut && !zip) { showRegistrationFieldError('postal_code', 'Please enter your postal code.'); return; }
-  if (!physicalRewardsOptOut && !country) { showRegistrationFieldError('country', 'Please enter your country.'); return; }
-  if (!physicalRewardsOptOut && /philippines/i.test(country) && !document.getElementById('reg-barangay').value.trim()) { showRegistrationFieldError('barangay', 'Please enter your Barangay for Philippines delivery.'); return; }
   if (!physicalRewardsOptOut && !phone) { showRegistrationFieldError('phone', 'Please enter your contact phone number.'); return; }
   if (!physicalRewardsOptOut && !postalMailConfirmed) { showRegistrationFieldError('postal_mail_confirmed', 'Please confirm that your address can receive regular postal mail.'); return; }
 
@@ -4255,13 +4307,13 @@ async function registerCreator() {
       state: state,
       zip: zip,
       country: country,
-      unit_or_house: document.getElementById('reg-unit').value.trim(),
+      unit_or_house: unit,
       street_address: street,
-      subdivision_village_compound: document.getElementById('reg-subdivision').value.trim(),
-      barangay: document.getElementById('reg-barangay').value.trim(),
+      subdivision_village_compound: subdivision,
+      barangay: barangay,
       city_municipality: city,
       province: state,
-      landmark: document.getElementById('reg-landmark').value.trim(),
+      landmark: landmark,
       phone: phone,
       postal_mail_confirmed: !physicalRewardsOptOut,
       physical_rewards_opt_out: physicalRewardsOptOut
@@ -4275,17 +4327,17 @@ async function registerCreator() {
       account_id: accountId,
       server: server,
       address: street,
-      unit_or_house: document.getElementById('reg-unit').value.trim(),
+      unit_or_house: unit,
       street_address: street,
-      subdivision_village_compound: document.getElementById('reg-subdivision').value.trim(),
-      barangay: document.getElementById('reg-barangay').value.trim(),
+      subdivision_village_compound: subdivision,
+      barangay: barangay,
       city: city,
       city_municipality: city,
       state: state,
       province: state,
       postal_code: zip,
       country: country,
-      landmark: document.getElementById('reg-landmark').value.trim(),
+      landmark: landmark,
       phone: phone,
       postal_mail_confirmed: !physicalRewardsOptOut,
       physical_rewards_opt_out: physicalRewardsOptOut,
@@ -4309,24 +4361,13 @@ async function registerCreator() {
 
     if (applicationResult.auto_approved) {
       localStorage.removeItem(pendingRegistrationStorageKey());
-      status.innerHTML = '<div style="background:#e8f5e9;border:3px solid #43a047;padding:16px;text-align:left;color:#174d22;line-height:1.7;box-shadow:4px 4px 0 #a5d6a7;">' +
-        '<div style="font-weight:1000;font-size:20px;margin-bottom:8px;color:#1b5e20;line-height:1.35;">✅ WELCOME TO THE CREATOR PROGRAM!</div>' +
-        '<div>Your registration details and Discord identity were verified, so your Creator account has been activated directly.</div>' +
-        '<div style="font-size:13px;margin-top:8px;font-weight:800;">You do not need to wait for administrator review. Keep direct messages enabled, then return to Creator Login and request your verification code from Seraphina\'s Bot.</div>' +
-        '</div>';
-      status.style.color = '#1b5e20';
+      status.innerHTML = '<div class="registration-result"><strong>Your account is ready</strong>Go to Creator Login to get your code by Discord DM.</div>';
       if (typeof window.playCreatorRewardEffect === 'function') window.playCreatorRewardEffect('access-granted');
     } else {
       localStorage.setItem(pendingRegistrationStorageKey(), '1');
-      status.innerHTML = '<div style="background:#fff8e1;border:3px solid #ffb74d;padding:16px;text-align:left;color:#6d4300;line-height:1.7;box-shadow:4px 4px 0 #ffd180;">' +
-        '<div style="font-weight:1000;font-size:20px;margin-bottom:8px;color:#c62828;line-height:1.35;">⏳ APPLICATION SUBMITTED<br>WAIT FOR ADMIN APPROVAL</div>' +
-        '<div><strong>Your Game UID:</strong> <span style="font-family:monospace;">' + esc(gameUid) + '</span></div>' +
-        '<div><strong>Your System ID:</strong> <span style="font-family:monospace;">' + esc(accountId) + '</span></div>' +
-        '<div style="font-size:15px;margin-top:12px;font-weight:1000;color:#b42318;">DO NOT TRY TO LOG IN OR WAIT FOR A VERIFICATION CODE YET.</div>' +
-        '<div style="font-size:13px;margin-top:6px;font-weight:800;">An administrator must approve your application first. The Creator Program team will notify you after approval. Only then should you return to the portal and request a Seraphina\'s Bot verification code.</div>' +
-        (applicationResult.duplicate ? '<div style="font-size:11px;margin-top:4px;">Your application is already in the review queue.</div>' : '') +
-        '</div>';
-      status.style.color = '#8a5a00';
+      status.innerHTML = '<div class="registration-result"><strong>' +
+        (applicationResult.duplicate ? 'Already in the review queue' : 'Application under review') +
+        '</strong>Wait for approval before signing in. We’ll let you know when you can request a Discord code.</div>';
     }
     lockRegistrationForm();
     var registerButton = document.getElementById('btn-register');
@@ -4334,8 +4375,7 @@ async function registerCreator() {
     showToast(applicationResult.auto_approved ? '✅ Welcome to the Creator Program!' : '⏳ Application submitted for review', 'success');
     status.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch(e) {
-    status.textContent = '❌ Error: ' + e.message;
-    status.style.color = '#e74c3c';
+    status.textContent = e.message;
   }
 }
 
@@ -5586,7 +5626,7 @@ body #step-dashboard .tab{
 @media(prefers-reduced-motion:reduce){.portal-guide-target,.portal-guide-shake{animation:none!important}.portal-guide-coach{scroll-behavior:auto}}
 </style>
 <link rel="stylesheet" href="assets/creator-portal-layout.css?v=20261215-workspace">
-<link rel="stylesheet" href="assets/creator-access.css?v=20261215-workspace">
+<link rel="stylesheet" href="assets/creator-access.css?v=20261216-registration">
 <script src="assets/creator-lucky-draw.js?v=20261215-annual-closed"></script>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 
