@@ -104,15 +104,15 @@ h2 { font-size: clamp(28px, 3.4vw, 47px); }
 .scene::before { content: ""; position: absolute; inset: 0; background: var(--wash, transparent); }
 .letter-scene { --art: url('anniversary-letter.webp'); --wash: linear-gradient(#30163319,transparent 60%,#49314d42); }
 .memories-scene { --art: url('anniversary-memories.webp'); }
-.butterfly-scene { --art: url('room-butterfly.webp'); --phone: url('mobile-rooms/butterfly.jpg'); --focus: 55% center; }
-.starlight-scene { --art: url('room-starlight.webp'); --phone: url('mobile-rooms/starlight.jpg'); --focus: 28% center; }
-.western-scene { --art: url('room-western.webp'); --phone: url('mobile-rooms/western.jpg'); --focus: 60% center; }
-.magic-scene { --art: url('room-magic.webp'); --phone: url('mobile-rooms/midnight-workshop.jpg'); --wash: linear-gradient(120deg,#261531ab, #260e2f30 76%); }
-.blackgold-scene { --art: url('room-blackgold.webp'); --phone: url('mobile-rooms/blackgold.jpg'); --wash: linear-gradient(90deg,#21162be8,#26152b1a 76%); }
-.wonderland-scene { --art: url('room-wonderland.webp'); --phone: url('mobile-rooms/wonderland.jpg'); --wash: #5c281d30; }
-.museum-scene { --art: url('room-museum.webp'); --phone: url('mobile-rooms/museum.jpg'); --wash: #1a103296; }
-.dreamsea-scene { --art: url('room-dreamsea.webp'); --phone: url('mobile-rooms/dreamsea.jpg'); }
-.winter-scene { --art: url('room-winter.webp'); --phone: url('mobile-rooms/winter.jpg'); --focus: 70% center; --wash: linear-gradient(#2a102690,transparent 60%,#26102e33); }
+.butterfly-scene { --art: url('room-butterfly.webp'); --phone: url('mobile-rooms/butterfly.webp'); --focus: 55% center; }
+.starlight-scene { --art: url('room-starlight.webp'); --phone: url('mobile-rooms/starlight.webp'); --focus: 28% center; }
+.western-scene { --art: url('room-western.webp'); --phone: url('mobile-rooms/western.webp'); --focus: 60% center; }
+.magic-scene { --art: url('room-magic.webp'); --phone: url('mobile-rooms/midnight-workshop.webp'); --wash: linear-gradient(120deg,#261531ab, #260e2f30 76%); }
+.blackgold-scene { --art: url('room-blackgold.webp'); --phone: url('mobile-rooms/blackgold.webp'); --wash: linear-gradient(90deg,#21162be8,#26152b1a 76%); }
+.wonderland-scene { --art: url('room-wonderland.webp'); --phone: url('mobile-rooms/wonderland.webp'); --wash: #5c281d30; }
+.museum-scene { --art: url('room-museum.webp'); --phone: url('mobile-rooms/museum.webp'); --wash: #1a103296; }
+.dreamsea-scene { --art: url('room-dreamsea.webp'); --phone: url('mobile-rooms/dreamsea.webp'); }
+.winter-scene { --art: url('room-winter.webp'); --phone: url('mobile-rooms/winter.webp'); --focus: 70% center; --wash: linear-gradient(#2a102690,transparent 60%,#26102e33); }
 .carnival-scene { --art: url('anniversary-carnival.webp'); --focus: 49% center; --wash: linear-gradient(transparent 72%,#2a112d6b); }
 .paper { min-width: 0; position: relative; }
 .eyebrow, legend, .field { font: 800 12px/1.4 var(--pixel); text-transform: uppercase; letter-spacing: .045em; }

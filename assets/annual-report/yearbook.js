@@ -40,19 +40,19 @@ const poster = initPoster();
 
 const creatorRooms = {
   builder: [
-    { name: 'Butterfly Conservatory', image: 'assets/annual-report/room-butterfly.webp', mobileImage: 'assets/annual-report/mobile-rooms/butterfly.jpg', copy: 'For creators who turn small details into places people want to save.' },
-    { name: 'Wonder Museum', image: 'assets/annual-report/room-museum.webp', mobileImage: 'assets/annual-report/mobile-rooms/museum.jpg', copy: 'For collectors of details, references, and beautifully organized ideas.' },
-    { name: 'Midnight Workshop', image: 'assets/annual-report/room-magic.webp', mobileImage: 'assets/annual-report/mobile-rooms/midnight-workshop.jpg', copy: 'For world builders who keep experimenting until an idea feels complete.' }
+    { name: 'Butterfly Conservatory', image: 'assets/annual-report/room-butterfly.webp', mobileImage: 'assets/annual-report/mobile-rooms/butterfly.webp', copy: 'For creators who turn small details into places people want to save.' },
+    { name: 'Wonder Museum', image: 'assets/annual-report/room-museum.webp', mobileImage: 'assets/annual-report/mobile-rooms/museum.webp', copy: 'For collectors of details, references, and beautifully organized ideas.' },
+    { name: 'Midnight Workshop', image: 'assets/annual-report/room-magic.webp', mobileImage: 'assets/annual-report/mobile-rooms/midnight-workshop.webp', copy: 'For world builders who keep experimenting until an idea feels complete.' }
   ],
   story: [
-    { name: 'Starlight Garden', image: 'assets/annual-report/room-starlight.webp', mobileImage: 'assets/annual-report/mobile-rooms/starlight.jpg', copy: 'For creators who make a quiet scene feel like a remembered story.' },
-    { name: 'Dreamsea Chamber', image: 'assets/annual-report/room-dreamsea.webp', mobileImage: 'assets/annual-report/mobile-rooms/dreamsea.jpg', copy: 'For creators who remix formats, moods, and trends into something personal.' },
-    { name: 'Black Gold Stage', image: 'assets/annual-report/room-blackgold.webp', mobileImage: 'assets/annual-report/mobile-rooms/blackgold.jpg', copy: 'For cinematic creators who think in pacing, reveals, and dramatic moments.' }
+    { name: 'Starlight Garden', image: 'assets/annual-report/room-starlight.webp', mobileImage: 'assets/annual-report/mobile-rooms/starlight.webp', copy: 'For creators who make a quiet scene feel like a remembered story.' },
+    { name: 'Dreamsea Chamber', image: 'assets/annual-report/room-dreamsea.webp', mobileImage: 'assets/annual-report/mobile-rooms/dreamsea.webp', copy: 'For creators who remix formats, moods, and trends into something personal.' },
+    { name: 'Black Gold Stage', image: 'assets/annual-report/room-blackgold.webp', mobileImage: 'assets/annual-report/mobile-rooms/blackgold.webp', copy: 'For cinematic creators who think in pacing, reveals, and dramatic moments.' }
   ],
   community: [
-    { name: 'Wonderland Tea Room', image: 'assets/annual-report/room-wonderland.webp', mobileImage: 'assets/annual-report/mobile-rooms/wonderland.jpg', copy: 'For creators whose work naturally invites people to gather and respond.' },
-    { name: 'Warm Winter Lounge', image: 'assets/annual-report/room-winter.webp', mobileImage: 'assets/annual-report/mobile-rooms/winter.jpg', copy: 'For steady creators who make the community feel familiar and welcoming.' },
-    { name: 'Western Pathfinder Inn', image: 'assets/annual-report/room-western.webp', mobileImage: 'assets/annual-report/mobile-rooms/western.jpg', copy: 'For explorers who learn the language of every platform they visit.' }
+    { name: 'Wonderland Tea Room', image: 'assets/annual-report/room-wonderland.webp', mobileImage: 'assets/annual-report/mobile-rooms/wonderland.webp', copy: 'For creators whose work naturally invites people to gather and respond.' },
+    { name: 'Warm Winter Lounge', image: 'assets/annual-report/room-winter.webp', mobileImage: 'assets/annual-report/mobile-rooms/winter.webp', copy: 'For steady creators who make the community feel familiar and welcoming.' },
+    { name: 'Western Pathfinder Inn', image: 'assets/annual-report/room-western.webp', mobileImage: 'assets/annual-report/mobile-rooms/western.webp', copy: 'For explorers who learn the language of every platform they visit.' }
   ]
 };
 const allCreatorRooms = Object.values(creatorRooms).flat();
