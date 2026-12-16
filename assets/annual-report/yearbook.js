@@ -31,6 +31,7 @@ let favorite = '';
 let report;
 let personality;
 let musicEnabled = true;
+let musicPlaying = false;
 let toastTimer;
 let completion;
 let saved = false;
@@ -103,14 +104,36 @@ function playSound(id, volume = .45) {
   source.play().catch(() => {});
 }
 
+function updateMusicLabel() {
+  byId('sound-label').textContent = musicEnabled ? (musicPlaying ? 'On' : 'Tap for music') : 'Off';
+}
+
+function startMusic() {
+  if (!musicEnabled) return Promise.resolve(false);
+  music.volume = .18;
+  return music.play().then(() => {
+    musicPlaying = true;
+    updateMusicLabel();
+    return true;
+  }).catch(() => {
+    musicPlaying = false;
+    updateMusicLabel();
+    window.addEventListener('pointerdown', startMusic, { once: true, passive: true });
+    window.addEventListener('keydown', startMusic, { once: true, passive: true });
+    return false;
+  });
+}
+
 function toggleMusic(enabled) {
   musicEnabled = enabled;
   byId('sound-toggle').setAttribute('aria-label', enabled ? 'Turn music off' : 'Turn music on');
   byId('sound-toggle').setAttribute('aria-pressed', String(enabled));
-  byId('sound-label').textContent = enabled ? 'On' : 'Off';
-  music.volume = .18;
-  if (enabled) music.play().catch(() => {});
-  else music.pause();
+  if (enabled) startMusic();
+  else {
+    music.pause();
+    musicPlaying = false;
+    updateMusicLabel();
+  }
 }
 
 function notify(message) {
