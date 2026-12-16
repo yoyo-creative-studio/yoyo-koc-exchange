@@ -57,6 +57,29 @@ const creatorRooms = {
 };
 const allCreatorRooms = Object.values(creatorRooms).flat();
 
+function preloadImage(url) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = url;
+}
+
+function preloadArt() {
+  const mobileArt = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)').matches;
+  const fixed = [
+    'assets/annual-report/game-logo.webp',
+    'assets/annual-report/anniversary-letter.webp',
+    'assets/annual-report/anniversary-memories.webp',
+    'assets/annual-report/anniversary-carnival.webp',
+    'assets/annual-report/ui/flower-sticker.png',
+    'assets/annual-report/ui/ribbon-sticker.png',
+    'assets/annual-report/ui/shooting-star-sticker.png',
+    'assets/annual-report/ui/annual-resident-badge.png',
+    'assets/rewards/annual-creator-badge.jpg'
+  ];
+  fixed.forEach(preloadImage);
+  allCreatorRooms.forEach(room => preloadImage(mobileArt ? room.mobileImage : room.image));
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -729,6 +752,7 @@ function hydrateReport(data) {
   }
   byId('report-gate').hidden = true;
   document.querySelector('.app').hidden = false;
+  setTimeout(preloadArt, 400);
   if (preview && params.has('room')) chooseFavoriteRoom(Number(params.get('room')));
   if (preview) {
     byId('preview-cards').hidden = false;
