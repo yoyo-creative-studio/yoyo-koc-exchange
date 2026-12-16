@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-16.registration-clarity">
+<meta name="portal-build" content="2026-12-16.starry-portal">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -625,7 +625,7 @@ html[data-portal-theme="dark"] .portal-theme-button:hover{color:#fff;background:
 </style>
 <link rel="stylesheet" href="developer-credit.css">
 <link rel="stylesheet" href="annual-engagement.css">
-<link rel="stylesheet" href="assets/creator-lucky-draw.css?v=20261214-mission-alignment">
+<link rel="stylesheet" href="assets/creator-lucky-draw.css?v=20261216-yearbook-share">
 <style id="annual-awards-voting-styles">
 .annual-vote-tab{position:relative}.annual-vote-tab #annual-vote-tab-status{display:inline-block;width:10px;height:10px;margin-left:4px;border:0;border-radius:50%;background:#f04455;box-shadow:0 0 8px rgba(240,68,85,.72);font-size:0;line-height:0;vertical-align:1px}.annual-vote-tab #annual-vote-tab-status.complete{display:inline-grid;place-items:center;width:18px;height:18px;border:0;background:#28755e;color:#c2f5df;box-shadow:none;font-size:11px;line-height:1}
 .annual-vote-dashboard-banner{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:13px;margin:0 0 18px;padding:15px 17px;border:1px solid #59647f;border-radius:10px;background:linear-gradient(100deg,#22283e,#1a1f30 58%,#28213a);color:#fff;text-align:left;box-shadow:0 14px 34px rgba(0,0,0,.2);cursor:pointer}.annual-vote-dashboard-banner:hover{border-color:#8178e5;transform:translateY(-1px)}.annual-vote-banner-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid #656f8c;border-radius:8px;background:#171b29;font-size:21px}.annual-vote-banner-copy{display:grid;gap:2px}.annual-vote-banner-copy strong{color:#fff;font-size:14px}.annual-vote-banner-copy span{color:#aeb8ca;font-size:12px}.annual-vote-banner-progress{padding:6px 9px;border:1px solid #514b7a;border-radius:5px;background:#24213a;color:#cfc9ff;font-size:11px;font-weight:800}.annual-vote-banner-progress.complete{border-color:#367a64;background:#132b24;color:#adf0d5}.annual-vote-banner-arrow{color:#d8dcf0;font-size:27px;line-height:1}
@@ -961,21 +961,12 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
       <button type="button" class="tab" aria-label="FAQ" onclick="switchCreatorTab('faq')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4zM10 9a2.1 2.1 0 1 1 3.4 1.6c-.9.5-1.4 1-1.4 1.9M12 15h.01"/></svg><span class="portal-nav-full">FAQ</span><span class="portal-nav-short" aria-hidden="true">FAQ</span></button>
       <button type="button" class="tab annual-vote-tab" aria-label="Annual Awards" onclick="switchCreatorTab('awards')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 14v4m-4 3h8m-6-3h4l2 3H8z"/></svg><span class="portal-nav-full">Annual Awards</span><span class="portal-nav-short" aria-hidden="true">Awards</span><span id="annual-vote-tab-status">NEW</span></button>
     </nav>
+    <div class="creator-intro">
     <div class="creator-account-row">
       <div class="creator-greeting">
         <span id="display-user"></span>
         <button type="button" class="creator-account-button" aria-label="Update Personal Information" onclick="switchCreatorTab('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 6 0 1 1 16 0"/></svg><span>Edit profile</span></button>
       </div>
-    </div>
-    <button type="button" class="portal-news-toggle" aria-controls="portal-news" aria-expanded="false" onclick="toggleCreatorUpdates(this)">
-      <img src="assets/game-ui/community-mail.png" alt=""><span>Yearbook &amp; updates</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <aside id="portal-news" aria-label="Community updates">
-    <div id="community-milestone" class="community-milestone" aria-live="polite">
-      <div class="community-milestone-head"><span id="community-milestone-title" class="community-milestone-title">COMMUNITY MILESTONE</span><span id="community-milestone-count" class="community-milestone-count">—</span></div>
-      <div id="community-milestone-copy" class="community-milestone-copy"><strong>Right now:</strong> choose 1 reward type per redemption.<br><strong>At 300 active creators:</strong> everyone can choose 2 different reward types per redemption.</div>
-      <div class="community-milestone-track"><div id="community-milestone-fill" class="community-milestone-fill" style="width:0%"></div><img id="community-milestone-snail" class="community-milestone-snail" src="assets/yoyo-snail-logo.webp" alt="Community progress" style="left:19px"></div>
-      <div class="community-milestone-foot"><span id="community-milestone-status">Loading community progress...</span><span class="community-milestone-refer">Creator activities and deadlines follow the latest official Discord announcement.</span></div>
     </div>
     <section id="annual-report-reservation" class="annual-report-reservation" aria-live="polite">
       <div class="annual-report-reservation-copy">
@@ -987,25 +978,37 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
           <span id="annual-report-reservation-status" class="annual-report-reservation-status">Checking your reservation...</span>
         </div>
         <div id="annual-report-returning-hub" class="annual-report-returning-hub" hidden>
-          <button type="button" class="annual-report-hub-action" onclick="openAnnualYearbookPreview()"><span>✉️</span><strong>View My Yearbook</strong><small>Open your 2026 creator memories again</small></button>
-          <button type="button" class="annual-report-hub-action annual-report-hub-reward" onclick="openAnnualShareSubmission()"><span>🏷️</span><strong id="annual-share-action-title">Submit My Share Link</strong><small id="annual-share-action-copy">Share your yearbook and claim 2 draw tickets plus an anniversary badge</small></button>
+          <div class="annual-report-hub-heading">Choose what you’d like to do with your yearbook</div>
+          <button type="button" class="annual-report-hub-action" onclick="openAnnualYearbookPreview()"><span>✉️</span><strong>Review My Yearbook</strong><small>Read your 2026 creator memories again</small></button>
+          <button type="button" class="annual-report-hub-action annual-report-hub-reward" onclick="openAnnualShareSubmission()"><span>🏷️</span><strong id="annual-share-action-title">Submit My Share Link</strong><small id="annual-share-action-copy">Share here for your physical Creator ID card · TikTok adds 2 extra draw tickets</small></button>
         </div>
       </div>
     </section>
+    </div>
     <div id="annual-share-sheet" class="annual-share-sheet" hidden>
       <div class="annual-share-sheet-backdrop" onclick="closeAnnualShareSubmission()"></div>
       <section class="annual-share-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="annual-share-sheet-title">
         <button type="button" class="annual-share-sheet-close" onclick="closeAnnualShareSubmission()" aria-label="Close">×</button>
         <div class="annual-share-sheet-mark">🏷️</div>
         <div class="annual-report-reservation-meta">ANNIVERSARY SHARE REWARD</div>
-        <h2 id="annual-share-sheet-title">Share your yearbook. Claim 2 tickets and a creator badge.</h2>
-        <p>Post your annual report or share card on a public social account, then paste the public post link below. Each creator may receive one anniversary badge.</p>
+        <h2 id="annual-share-sheet-title">Share your yearbook for a free physical Creator ID card.</h2>
+        <p>This is the sharing entry for your yearbook. Submit one public post here. <strong>Only a TikTok link earns 2 extra draw tickets.</strong> After approval, claim in My Missions.</p>
         <label for="annual-share-link">Public post link</label>
-        <input id="annual-share-link" type="url" inputmode="url" placeholder="https://www.instagram.com/p/..." autocomplete="url">
-        <div class="annual-share-sheet-note">Accepted: Instagram, Facebook, TikTok, YouTube, Reddit, Pinterest, or X. Your post must remain public while it is reviewed.</div>
+        <input id="annual-share-link" type="url" inputmode="url" placeholder="https://www.tiktok.com/@…/photo/…" autocomplete="url">
+        <div class="annual-share-sheet-note">TikTok, YouTube, Instagram, X (Twitter), Pinterest, Reddit or Facebook. Keep the post public during review. One claim per year.</div>
         <button id="annual-share-submit" type="button" class="annual-share-sheet-submit" onclick="submitAnnualShareLink()">Submit Link for Review</button>
         <div id="annual-share-status" class="annual-share-sheet-status" aria-live="polite"></div>
       </section>
+    </div>
+    <button type="button" class="portal-news-toggle" aria-controls="portal-news" aria-expanded="false" onclick="toggleCreatorUpdates(this)">
+      <img src="assets/game-ui/community-mail.png" alt=""><span>Community updates</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <aside id="portal-news" aria-label="Community updates">
+    <div id="community-milestone" class="community-milestone" aria-live="polite">
+      <div class="community-milestone-head"><span id="community-milestone-title" class="community-milestone-title">COMMUNITY MILESTONE</span><span id="community-milestone-count" class="community-milestone-count">—</span></div>
+      <div id="community-milestone-copy" class="community-milestone-copy"><strong>Right now:</strong> choose 1 reward type per redemption.<br><strong>At 300 active creators:</strong> everyone can choose 2 different reward types per redemption.</div>
+      <div class="community-milestone-track"><div id="community-milestone-fill" class="community-milestone-fill" style="width:0%"></div><img id="community-milestone-snail" class="community-milestone-snail" src="assets/yoyo-snail-logo.webp" alt="Community progress" style="left:19px"></div>
+      <div class="community-milestone-foot"><span id="community-milestone-status">Loading community progress...</span><span class="community-milestone-refer">Creator activities and deadlines follow the latest official Discord announcement.</span></div>
     </div>
     <button id="annual-vote-dashboard-banner" class="annual-vote-dashboard-banner" type="button" onclick="openAnnualAwardsTab()">
       <span class="annual-vote-banner-icon">🏆</span>
@@ -2399,6 +2402,11 @@ async function loadAuthenticatedCreator() {
   initSubmitTab();
 }
 
+function setSubmissionLocked(locked) {
+  document.getElementById('submit-links').readOnly = locked;
+  document.getElementById('btn-submit').disabled = locked;
+}
+
 function initSubmitTab() {
   if (!currentUser) return;
   var isSubmissionsOpen = window._submissionsOpen === true;
@@ -2455,34 +2463,32 @@ function initSubmitTab() {
       if (!r.ok) throw new Error('fetch failed');
       var d = await r.json();
       var cnt = countWorkSubmissionsThisPeriod(d);
-      var formArea = document.getElementById('submit-form-area');
       var btn = document.getElementById('btn-submit');
       var cd = document.getElementById('submit-countdown');
       var remEl = document.getElementById('submit-remaining');
       if (!window._submissionsOpen) {
-        if (formArea) { formArea.style.opacity = '0.4'; formArea.style.pointerEvents = 'none'; }
-        if (btn) { btn.disabled = true; btn.textContent = '🔒 Not Open Yet'; }
+        setSubmissionLocked(true);
+        btn.textContent = '🔒 Not Open Yet';
         if (cd) { cd.innerHTML = '🔒 Submission is not open for ' + currentPeriod.replace('-','/') + '. Please wait for notification.'; cd.style.background = '#fff3e0'; }
       } else if (cnt >= 2) {
-        if (formArea) { formArea.style.opacity = '0.4'; formArea.style.pointerEvents = 'none'; }
-        if (btn) { btn.disabled = true; btn.textContent = '🔒 Used Up'; }
+        setSubmissionLocked(true);
+        btn.textContent = '🔒 Used Up';
         if (cd) { cd.innerHTML = '⚠️ Used up (max 2 submissions)'; cd.style.background = '#fbe9e7'; }
         if (remEl) remEl.textContent = '0';
       } else {
         var remaining = 2 - cnt;
         if (remEl) remEl.textContent = remaining;
-        if (formArea) { formArea.style.opacity = '1'; formArea.style.pointerEvents = 'auto'; }
-        if (btn) { btn.disabled = false; btn.textContent = '📤 Submit Works'; }
+        setSubmissionLocked(false);
+        btn.textContent = '📤 Submit Works';
         if (cd) { cd.innerHTML = '📌 You have <strong>' + remaining + '</strong> chances left. Check before submitting.'; cd.style.background = '#fce4ec'; }
       }
     } catch(e) {
       // Fail closed: network/config errors must not bypass campaign controls.
-      var formArea = document.getElementById('submit-form-area');
       var btn = document.getElementById('btn-submit');
       var cd = document.getElementById('submit-countdown');
       var remEl = document.getElementById('submit-remaining');
-      if (formArea) { formArea.style.opacity = '0.4'; formArea.style.pointerEvents = 'none'; }
-      if (btn) { btn.disabled = true; btn.textContent = '🔒 Temporarily Unavailable'; }
+      setSubmissionLocked(true);
+      btn.textContent = '🔒 Temporarily Unavailable';
       if (remEl) remEl.textContent = '—';
       if (cd) { cd.innerHTML = '🔒 Unable to verify submission status. Please refresh and try again.'; cd.style.background = '#fbe9e7'; }
     }
@@ -2491,6 +2497,12 @@ function initSubmitTab() {
 
 function showDashboard() {
   loadCommunityMilestone();
+  annualReportReserved = false;
+  annualReportShareState = { released:false, viewed:false, shareStatus:'locked', order:null };
+  document.getElementById('annual-report-returning-hub').hidden = true;
+  document.querySelector('.annual-report-reservation-action').style.display = 'flex';
+  document.getElementById('annual-share-link').value = '';
+  closeAnnualShareSubmission();
   loadAnnualReportReservation();
   loadAnnualReportShareStatus();
   loadAnnualVotingState();
@@ -2597,7 +2609,7 @@ async function annualReportReservationRequest(action) {
   return result;
 }
 
-function renderAnnualReportReservation(reserved) {
+function renderAnnualReportReservation(reserved, reservationsOpen) {
   var button = document.getElementById('annual-report-reservation-button');
   var status = document.getElementById('annual-report-reservation-status');
   if (!button || !status) return;
@@ -2614,14 +2626,20 @@ function renderAnnualReportReservation(reserved) {
     button.classList.add('reserved');
     button.disabled = true;
     status.textContent = 'Your reservation is saved. Your report entrance will appear here when the 2026 Yearbook opens.';
+  } else if (reservationsOpen === false) {
+    button.textContent = 'Reservations Closed';
+    button.disabled = true;
+    button.classList.remove('reserved');
+    status.textContent = 'Reservations for the 2026 Yearbook closed on December 20 (UTC).';
   } else {
     button.textContent = 'Reserve My Report';
     button.classList.remove('reserved');
-    status.textContent = 'Reserve once now. You will not need to enter your information again.';
+    status.textContent = 'Reserve by December 20, 2026 (UTC) to receive your personal yearbook.';
   }
 }
 
 async function loadAnnualReportReservation() {
+  var owner = currentUser;
   var button = document.getElementById('annual-report-reservation-button');
   var status = document.getElementById('annual-report-reservation-status');
   if (!button || !status || !currentUser) return;
@@ -2629,14 +2647,19 @@ async function loadAnnualReportReservation() {
   status.textContent = 'Checking your reservation...';
   try {
     var result = await annualReportReservationRequest('annual_report_reservation');
-    renderAnnualReportReservation(result.reserved === true);
+    if (owner !== currentUser) return;
+    renderAnnualReportReservation(result.reserved === true, result.reservations_open);
   } catch (error) {
+    if (owner !== currentUser || annualReportShareState.released) return;
     button.disabled = false;
+    button.textContent = 'Try Again';
+    button.onclick = loadAnnualReportReservation;
     status.textContent = 'Reservation status is temporarily unavailable. Please try again.';
   }
 }
 
 async function reserveAnnualReport() {
+  var owner = currentUser;
   var button = document.getElementById('annual-report-reservation-button');
   var status = document.getElementById('annual-report-reservation-status');
   if (!button || !status) return;
@@ -2649,11 +2672,14 @@ async function reserveAnnualReport() {
   button.textContent = 'Reserving...';
   try {
     var result = await annualReportReservationRequest('reserve_annual_report');
-    renderAnnualReportReservation(result.reserved === true);
+    if (owner !== currentUser) return;
+    renderAnnualReportReservation(result.reserved === true, result.reservations_open);
     showToast('Your 2026 Creator Yearbook is reserved!', 'success');
   } catch (error) {
+    if (owner !== currentUser) return;
     button.disabled = false;
     button.textContent = 'Try Again';
+    button.onclick = loadAnnualReportReservation;
     status.textContent = error.message || 'Reservation failed. Please try again.';
     showToast(status.textContent, 'error');
   }
@@ -2666,12 +2692,19 @@ function annualReportPreviewState() {
   try { viewed = localStorage.getItem('annual_report_preview_viewed') === '1'; } catch (error) {}
   var claimed = false;
   try { claimed = localStorage.getItem('annual_share_preview_claimed') === '1'; } catch (error) {}
-  return { viewed:viewed, shareStatus:status, order:claimed ? { id:'preview-annual-share-order' } : null };
+  var platform = '';
+  try { platform = previewAnnualSharePlatform(localStorage.getItem('annual_share_preview_link')); } catch (error) {}
+  return { released:true, viewed:viewed, shareStatus:status, claim:{ platform:platform }, order:claimed ? { id:'preview-annual-share-order' } : null };
+}
+
+function annualShareRewardText(state) {
+  return 'your physical Creator ID card' + (state.claim && state.claim.platform === 'TikTok' ? ' and 2 draw tickets' : '');
 }
 
 var annualReportShareState = { released:false, releaseAt:'2027-01-01T08:00:00.000Z', viewed:false, shareStatus:'locked', claim:null, order:null, fulfillment:null };
 window.getAnnualShareMissionState = function() {
-  return { released:Boolean(annualReportShareState && annualReportShareState.released), status:String((annualReportShareState && annualReportShareState.shareStatus) || 'locked'), claimed:Boolean(annualReportShareState && annualReportShareState.order) };
+  var state = annualReportShareState;
+  return { released:state.released, status:state.shareStatus, claimed:Boolean(state.order || state.claim && state.claim.order_id), platform:state.claim && state.claim.platform };
 };
 
 async function annualReportShareRequest(action, extra) {
@@ -2686,16 +2719,16 @@ async function annualReportShareRequest(action, extra) {
 
 function normalizeAnnualReportShareState(result) {
   var claim = result && result.claim || {};
-  return { released:result && result.released !== false, releaseAt:result && result.release_at || '2027-01-01T08:00:00.000Z', viewed:Boolean(result && result.viewed), shareStatus:String(claim.status || 'not_submitted'), claim:claim, order:result && result.order || null, fulfillment:result && result.fulfillment || null };
+  return { released:Boolean(result && result.released === true && result.reserved === true), releaseAt:result && result.release_at || '2027-01-01T08:00:00.000Z', viewed:Boolean(result && result.viewed), shareStatus:String(claim.status || 'not_submitted'), claim:claim, order:result && result.order || null, fulfillment:result && result.fulfillment || null };
 }
 
 function annualShareStatusCopy(state) {
-  if (state.fulfillment && state.fulfillment.fulfillment_status === 'shipped') return ['Badge Shipped · Tickets Confirmed', state.fulfillment.tracking_number ? 'Tracking: ' + state.fulfillment.tracking_number : 'Your badge is on the way'];
-  if (state.order && state.shareStatus === 'approved') return ['Rewards Claimed', 'Your 2 draw tickets and anniversary badge are in the reward queue'];
-  if (state.shareStatus === 'approved') return ['Approved · Claim Rewards', 'Go to My Missions to claim your 2 tickets and anniversary badge'];
-  if (state.shareStatus === 'pending') return ['Under Review', 'Once approved, claim your rewards from My Missions'];
+  if (state.fulfillment && state.fulfillment.fulfillment_status === 'shipped') return ['Creator ID Card Shipped', state.fulfillment.tracking_number ? 'Tracking: ' + state.fulfillment.tracking_number : 'Your physical Creator ID card is on the way'];
+  if (state.shareStatus === 'approved' && (state.order || state.claim && state.claim.order_id)) return ['Rewards Claimed', 'You claimed ' + annualShareRewardText(state) + '.'];
+  if (state.shareStatus === 'approved') return ['Approved · Claim Rewards', 'Go to My Missions to claim ' + annualShareRewardText(state) + '.'];
+  if (state.shareStatus === 'pending') return ['Under Review', 'After approval, claim ' + annualShareRewardText(state) + ' in My Missions.'];
   if (state.shareStatus === 'action_required') return ['Action Required', state.claim && state.claim.review_notes || 'Replace your previous link and submit again'];
-  return ['Submit My Share Link', 'Share your yearbook and claim 2 draw tickets plus an anniversary badge'];
+  return ['Submit My Share Link', 'Free physical Creator ID card · TikTok only +2 draw tickets'];
 }
 
 function renderAnnualReportExperience(state) {
@@ -2707,7 +2740,7 @@ function renderAnnualReportExperience(state) {
   if (!state.released && !window._localDashboardPreview) {
     if (action) action.style.display = 'flex';
     if (hub) hub.hidden = true;
-    if (meta) meta.textContent = 'LOCKED · OPENS IN JANUARY 2027';
+    if (meta) meta.textContent = Date.now() < Date.parse(state.releaseAt) ? 'LOCKED · OPENS IN JANUARY 2027' : '2026 CREATOR YEARBOOK';
     return;
   }
   if (meta) meta.textContent = state.viewed ? 'YOUR 2026 CREATOR YEARBOOK' : 'A LETTER FROM YOUR CREATOR YEAR';
@@ -2731,56 +2764,37 @@ function renderAnnualReportExperience(state) {
 
 async function loadAnnualReportShareStatus() {
   if (!currentUser) return;
+  var owner = currentUser;
   if (window._localDashboardPreview && new URLSearchParams(location.search).get('annual-report-preview') === '1') {
     annualReportShareState = annualReportPreviewState();
     renderAnnualReportExperience(annualReportShareState);
+    if (typeof window.refreshAnnualShareMission === 'function') window.refreshAnnualShareMission();
     return;
   }
   try {
-    annualReportShareState = normalizeAnnualReportShareState(await annualReportShareRequest('annual_report_share_status'));
+    var result = await annualReportShareRequest('annual_report_share_status');
+    if (owner !== currentUser) return;
+    annualReportShareState = normalizeAnnualReportShareState(result);
     renderAnnualReportExperience(annualReportShareState);
+    if (typeof window.refreshAnnualShareMission === 'function') window.refreshAnnualShareMission();
   } catch (error) { console.error('Annual report share status:', error); }
 }
 
 function renderAnnualReportPreviewExperience() {
   if (!window._localDashboardPreview || new URLSearchParams(location.search).get('annual-report-preview') !== '1') return;
-  var state = annualReportPreviewState();
-  var action = document.querySelector('.annual-report-reservation-action');
-  var hub = document.getElementById('annual-report-returning-hub');
-  var button = document.getElementById('annual-report-reservation-button');
-  var status = document.getElementById('annual-report-reservation-status');
-  var meta = document.querySelector('.annual-report-reservation-meta');
-  if (meta) meta.textContent = state.viewed ? 'YOUR 2026 CREATOR YEARBOOK' : 'A LETTER FROM YOUR CREATOR YEAR';
-  if (!state.viewed) {
-    if (action) action.style.display = 'flex';
-    if (hub) hub.hidden = true;
-    if (button) { button.disabled = false; button.classList.remove('reserved'); button.textContent = 'Open My Yearbook'; button.onclick = openAnnualYearbookPreview; }
-    if (status) status.textContent = 'Open the letter to begin your personal 2026 creator journey.';
-    return;
-  }
-  if (action) action.style.display = 'none';
-  if (hub) hub.hidden = false;
-  var title = document.getElementById('annual-share-action-title');
-  var copy = document.getElementById('annual-share-action-copy');
-  if (state.shareStatus === 'pending') {
-    title.textContent = 'Under Review';
-    copy.textContent = 'Your public share link has been submitted';
-  } else if (state.shareStatus === 'approved') {
-    title.textContent = 'Approved · Claim Rewards';
-    copy.textContent = 'Go to My Missions to claim your 2 tickets and anniversary badge';
-  } else if (state.shareStatus === 'action_required') {
-    title.textContent = 'Action Required';
-    copy.textContent = 'Your previous link needs to be replaced';
-  } else {
-    title.textContent = 'Submit My Share Link';
-    copy.textContent = 'Share your yearbook and claim 2 draw tickets plus an anniversary badge';
-  }
+  annualReportShareState = annualReportPreviewState();
+  renderAnnualReportExperience(annualReportShareState);
+  if (typeof window.refreshAnnualShareMission === 'function') window.refreshAnnualShareMission();
 }
 
 function openAnnualYearbookPreview() {
-  if (!window._localDashboardPreview && !annualReportShareState.released) { showToast('Your 2026 Creator Yearbook opens in January 2027.', 'error'); return; }
-  var returnUrl = encodeURIComponent(location.href);
-  location.href = 'annual-report-template.html?preview=1&from=portal&return=' + returnUrl;
+  var local = window._localDashboardPreview && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+  if (!local && !annualReportShareState.released) { showToast('Your reserved 2026 Creator Yearbook opens in January 2027.', 'error'); return; }
+  var target = new URL('annual-report-template.html', location.href);
+  target.searchParams.set('from', 'portal');
+  target.searchParams.set('project', PROJECT_KEY);
+  if (local) target.searchParams.set('preview', '1');
+  location.assign(target.href);
 }
 
 function goToAnnualShareMission() {
@@ -2792,28 +2806,38 @@ function goToAnnualShareMission() {
   }, 180);
 }
 
+var annualShareClaimPending = false;
 window.claimAnnualShareReward = async function() {
+  if (annualShareClaimPending || !annualReportShareState.released || annualReportShareState.shareStatus !== 'approved' || window.getAnnualShareMissionState().claimed) return;
   if (window._localDashboardPreview) {
     try { localStorage.setItem('annual_share_preview_claimed', '1'); } catch (error) {}
-    annualReportShareState = normalizeAnnualReportShareState({ viewed:true, claim:{ status:'approved' }, order:{ id:'preview-annual-share-order' } });
     renderAnnualReportPreviewExperience();
     await loadMySubmissions();
-    showToast('Preview: annual share rewards claimed!', 'success');
-    if (typeof window.previewClaimFeedback === 'function') window.previewClaimFeedback(2);
+    showToast('Preview: you claimed ' + annualShareRewardText(annualReportShareState) + '!', 'success');
+    if (annualReportShareState.claim.platform === 'TikTok' && typeof window.previewClaimFeedback === 'function') window.previewClaimFeedback(2);
     return;
   }
-  if (!currentUser || !annualReportShareState.released || annualReportShareState.shareStatus !== 'approved' || annualReportShareState.order) return;
+  if (!currentUser) return;
+  var owner = currentUser;
+  annualShareClaimPending = true;
   try {
     var response = await supabaseFetch(SUPABASE_URL + '/rest/v1/rpc/claim_annual_report_share_reward', {
       method:'POST',
       body:JSON.stringify({ p_project_key:PROJECT_KEY, p_uid:currentUser.uid, p_account_id:currentUser.account_id, p_report_year:2026 })
     });
     if (!response.ok) throw new Error(await response.text() || 'Unable to claim annual report rewards');
+    var result = await response.json();
+    if (owner !== currentUser) return;
+    if (!result || !result.ok || !result.order_id) throw new Error('Please refresh to check your claim.');
     await loadAnnualReportShareStatus();
+    if (owner !== currentUser) return;
     await loadMySubmissions();
-    showToast('2 draw tickets and your anniversary badge have been claimed!', 'success');
-    if (typeof window.previewClaimFeedback === 'function') window.previewClaimFeedback(2);
-  } catch (error) { showToast(error.message, 'error'); }
+    if (owner !== currentUser) return;
+    var bonus = result.tickets_granted === 2;
+    showToast(result.idempotent ? 'Already claimed.' : 'You claimed your physical Creator ID card' + (bonus ? ' and 2 draw tickets!' : '!'), 'success');
+    if (bonus && !result.idempotent && typeof window.previewClaimFeedback === 'function') window.previewClaimFeedback(2);
+  } catch (error) { if (owner === currentUser) showToast(error.message, 'error'); }
+  finally { annualShareClaimPending = false; }
 };
 
 function openAnnualShareSubmission() {
@@ -2826,10 +2850,11 @@ function openAnnualShareSubmission() {
   var status = document.getElementById('annual-share-status');
   sheet.hidden = false;
   status.textContent = '';
+  status.style.color = '';
+  input.value = state.claim && state.claim.share_url || '';
   input.disabled = state.shareStatus === 'pending' || state.shareStatus === 'approved';
   submit.disabled = input.disabled;
-  if (state.shareStatus === 'pending') status.textContent = 'Your link is under review. Once approved, claim your rewards from My Missions.';
-  if (state.shareStatus === 'approved') status.textContent = state.order ? 'Claimed. Your rewards are in the fulfillment queue.' : 'Approved. Go to My Missions to claim your 2 draw tickets and anniversary badge.';
+  if (input.disabled) status.textContent = annualShareStatusCopy(state).join(' · ');
   if (state.shareStatus === 'action_required') status.textContent = state.claim && state.claim.review_notes ? state.claim.review_notes : 'Please replace your previous link and submit again.';
   setTimeout(function() { if (!input.disabled) input.focus(); }, 120);
 }
@@ -2838,19 +2863,30 @@ function closeAnnualShareSubmission() {
   document.getElementById('annual-share-sheet').hidden = true;
 }
 
+function previewAnnualSharePlatform(value) {
+  var host;
+  try {
+    var link = new URL(value);
+    if (!['https:', 'http:'].includes(link.protocol)) return '';
+    host = link.hostname;
+  } catch (error) { return ''; }
+  var platforms = { 'tiktok.com':'TikTok', 'youtube.com':'YouTube', 'youtu.be':'YouTube', 'instagram.com':'Instagram', 'x.com':'X', 'twitter.com':'X', 'pinterest.com':'Pinterest', 'pin.it':'Pinterest', 'reddit.com':'Reddit', 'facebook.com':'Facebook', 'fb.watch':'Facebook' };
+  var domain = Object.keys(platforms).find(function(name) { return host === name || host.endsWith('.' + name); });
+  return domain ? platforms[domain] : '';
+}
+
 function submitAnnualSharePreview() {
   var input = document.getElementById('annual-share-link');
   var status = document.getElementById('annual-share-status');
   var value = String(input.value || '').trim();
-  var allowed = /^(https?:\/\/)?(www\.)?(instagram\.com|facebook\.com|fb\.watch|tiktok\.com|youtube\.com|youtu\.be|reddit\.com|pinterest\.[a-z.]+|pin\.it|x\.com|twitter\.com)\//i;
-  if (!allowed.test(value)) {
+  if (!previewAnnualSharePlatform(value)) {
     status.textContent = 'Please enter a public post link from a supported social platform.';
     status.style.color = '#ffb9c4';
     return;
   }
   try { localStorage.setItem('annual_share_preview_status', 'pending'); localStorage.setItem('annual_share_preview_link', value); } catch (error) {}
   status.style.color = '#bcefdc';
-  status.textContent = '✓ Link submitted. Once approved, claim your rewards from My Missions.';
+  status.textContent = '✓ Link submitted. ' + annualShareStatusCopy(annualReportPreviewState())[1];
   input.disabled = true;
   document.getElementById('annual-share-submit').disabled = true;
   renderAnnualReportPreviewExperience();
@@ -2858,6 +2894,7 @@ function submitAnnualSharePreview() {
 
 async function submitAnnualShareLink() {
   if (window._localDashboardPreview) { submitAnnualSharePreview(); return; }
+  var owner = currentUser;
   var input = document.getElementById('annual-share-link');
   var status = document.getElementById('annual-share-status');
   var submit = document.getElementById('annual-share-submit');
@@ -2865,13 +2902,17 @@ async function submitAnnualShareLink() {
   status.style.color = '';
   status.textContent = 'Submitting your public link...';
   try {
-    annualReportShareState = normalizeAnnualReportShareState(await annualReportShareRequest('submit_annual_report_share', { share_url:String(input.value || '').trim() }));
+    var result = await annualReportShareRequest('submit_annual_report_share', { share_url:String(input.value || '').trim() });
+    if (owner !== currentUser) return;
+    annualReportShareState = normalizeAnnualReportShareState(result);
     status.style.color = '#bcefdc';
-    status.textContent = '✓ Link submitted. Once approved, claim your rewards from My Missions.';
+    status.textContent = '✓ Link submitted. ' + annualShareStatusCopy(annualReportShareState)[1];
     showToast('Link submitted. Claim your rewards from My Missions after approval.', 'success');
     input.disabled = true;
     renderAnnualReportExperience(annualReportShareState);
+    if (typeof window.refreshAnnualShareMission === 'function') window.refreshAnnualShareMission();
   } catch (error) {
+    if (owner !== currentUser) return;
     submit.disabled = false;
     status.style.color = '#ffb9c4';
     status.textContent = error.message || 'Unable to submit your link.';
@@ -2946,6 +2987,27 @@ function getPortalRewards() {
   });
 }
 
+function renderMerchandisePreviews(grid) {
+  if (!grid || PROJECT_KEY !== 'mlt-global' || !currentUser || currentUser.physical_rewards_opt_out === true) return;
+  var previews = MERCH_REWARD_OPTIONS.filter(function(item) {
+    return ['standee', 'mug', 'umbrella'].includes(item.id) && !REWARDS.some(function(reward) { return reward.id === item.id; });
+  });
+  if (!previews.length) return;
+  var showcase = document.createElement('section');
+  showcase.className = 'merch-preview';
+  showcase.setAttribute('aria-labelledby', 'merch-preview-title');
+  showcase.innerHTML = '<header><h3 id="merch-preview-title">Merch preview</h3><span>Not available to redeem yet</span></header>';
+  previews.forEach(function(item) {
+    var card = document.createElement('figure');
+    card.className = 'merch-preview-item';
+    card.dataset.preview = item.id;
+    card.innerHTML = rewardProductMedia(item) + '<figcaption>' + esc(item.name) + '</figcaption>';
+    card.querySelectorAll('img').forEach(function(image) { image.loading = 'lazy'; });
+    showcase.appendChild(card);
+  });
+  grid.appendChild(showcase);
+}
+
 function renderOptions(initialSelections) {
   const container = document.getElementById('options-container');
   const portalRewards = getPortalRewards();
@@ -3017,6 +3079,7 @@ function renderOptions(initialSelections) {
       '</div>';
     (categoryPanels[row.dataset.category] || categoryPanels.digital).appendChild(row);
   });
+  renderMerchandisePreviews(categoryPanels.merch);
   if (categoryPanels.tier && !categoryPanels.tier.children.length) {
     var highlightTier = String((currentUser && currentUser.tier) || 'certified').toLowerCase();
     var highlightEligible = highlightTier === 'gold' || highlightTier === 'platinum';
@@ -4445,7 +4508,7 @@ async function submitWorks() {
     if (!access.submissionsOpen) {
       status.textContent = '🔒 Submission is closed or its deadline has passed.';
       status.style.color = '#e74c3c';
-      btn.disabled = true;
+      setSubmissionLocked(true);
       btn.textContent = '🔒 Submission Closed';
       return;
     }
@@ -4467,9 +4530,7 @@ async function submitWorks() {
       if (submitError.indexOf('submission limit reached') >= 0) {
         status.innerHTML = '⚠️ Reached <strong>2 submission</strong> limit<br><span style="font-size:11px;">Contact admin for help</span>';
         status.style.color = '#e65100';
-        document.getElementById('submit-form-area').style.opacity = '0.4';
-        document.getElementById('submit-form-area').style.pointerEvents = 'none';
-        btn.disabled = true;
+        setSubmissionLocked(true);
         btn.textContent = '🔒 Locked';
         return;
       }
@@ -4497,9 +4558,7 @@ async function submitWorks() {
     document.getElementById('submit-links').value = '';
     
     if (remaining <= 0) {
-      document.getElementById('submit-form-area').style.opacity = '0.4';
-      document.getElementById('submit-form-area').style.pointerEvents = 'none';
-      btn.disabled = true;
+      setSubmissionLocked(true);
       btn.textContent = '🔒 Used Up';
       var cd = document.getElementById('submit-countdown');
       if (cd) { cd.innerHTML = '⚠️ Used up (max 2 submissions)'; cd.style.background = '#fbe9e7'; }
@@ -5028,7 +5087,7 @@ body #step-dashboard .annual-report-reservation-status{display:block;color:#e0e5
 body #step-dashboard .annual-report-reservation-button{flex:0 0 auto;min-height:40px;padding:9px 16px;border:1px solid rgba(255,255,255,.72);border-radius:7px;background:rgba(255,255,255,.92);color:#2f2630;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;font-weight:780;letter-spacing:0;box-shadow:0 8px 22px rgba(0,0,0,.24);cursor:pointer;backdrop-filter:blur(8px)}
 body #step-dashboard .annual-report-reservation-button:disabled{cursor:default;opacity:.68}
 body #step-dashboard .annual-report-reservation-button.reserved{background:rgba(26,50,42,.92);border-color:#8ce7c4;color:#baf6df;box-shadow:none}
-.annual-report-returning-hub{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.annual-report-returning-hub[hidden]{display:none}.annual-report-hub-action{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:70px;padding:11px 13px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:rgba(13,17,27,.78);color:#fff;text-align:left;cursor:pointer;backdrop-filter:blur(10px)}.annual-report-hub-action:hover{border-color:#fff;background:rgba(23,29,44,.9)}.annual-report-hub-action>span{grid-row:1/3;font-size:25px}.annual-report-hub-action strong{font-size:13px;line-height:1.3}.annual-report-hub-action small{color:#cbd3e2;font-size:11px;line-height:1.35}.annual-report-hub-reward{border-color:#e6c87b;background:rgba(42,33,20,.82)}
+.annual-report-returning-hub{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.annual-report-returning-hub[hidden]{display:none}.annual-report-hub-heading{grid-column:1/-1;color:#f3e8c7;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.annual-report-hub-action{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:70px;padding:11px 13px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:rgba(13,17,27,.78);color:#fff;text-align:left;cursor:pointer;backdrop-filter:blur(10px)}.annual-report-hub-action:hover{border-color:#fff;background:rgba(23,29,44,.9)}.annual-report-hub-action>span{grid-row:1/3;font-size:25px}.annual-report-hub-action strong{font-size:13px;line-height:1.3}.annual-report-hub-action small{color:#cbd3e2;font-size:11px;line-height:1.35}.annual-report-hub-reward{border-color:#e6c87b;background:rgba(42,33,20,.82)}
 .annual-share-sheet[hidden]{display:none}.annual-share-sheet{position:fixed;z-index:10020;inset:0;display:grid;place-items:end center;padding:18px}.annual-share-sheet-backdrop{position:absolute;inset:0;background:rgba(4,6,11,.76);backdrop-filter:blur(7px)}.annual-share-sheet-panel{position:relative;width:min(520px,100%);padding:28px;border:1px solid #59647d;border-radius:12px;background:linear-gradient(145deg,#252b41,#141924 72%);color:#fff;box-shadow:0 30px 90px rgba(0,0,0,.65)}.annual-share-sheet-close{position:absolute;right:10px;top:8px;width:34px;height:34px;border:0;background:transparent;color:#b7c0d2;font-size:26px;cursor:pointer}.annual-share-sheet-mark{display:grid;place-items:center;width:54px;height:54px;margin-bottom:13px;border:1px solid #6c7590;border-radius:9px;background:#121722;font-size:27px}.annual-share-sheet-panel h2{margin:7px 0 8px;color:#fff;font-size:23px;line-height:1.25}.annual-share-sheet-panel p{margin:0 0 17px;color:#cbd3e2!important;font-size:14px!important;line-height:1.65!important}.annual-share-sheet-panel label{display:block;margin-bottom:7px;color:#f1f3f8;font-size:13px;font-weight:800}.annual-share-sheet-panel input{width:100%;height:48px;margin:0!important;padding:0 13px!important;border:1px solid #58647f!important;border-radius:7px!important;background:#0e131d!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:15px!important;box-shadow:none!important}.annual-share-sheet-note{margin:9px 0 15px;color:#9faabd;font-size:11px;line-height:1.5}.annual-share-sheet-submit{width:100%;min-height:47px;border:0;border-radius:7px;background:linear-gradient(90deg,#e5c46d,#e58aa8);color:#17131a;font-weight:850;cursor:pointer}.annual-share-sheet-submit:disabled{background:#2c3241;color:#778196;cursor:default}.annual-share-sheet-status{min-height:20px;margin-top:10px;color:#bcefdc;font-size:12px;text-align:center}
 @media(max-width:700px){body #step-dashboard .annual-report-reservation{min-height:300px;background-position:57% center}body #step-dashboard .annual-report-reservation-copy{padding:72px 16px 18px}body #step-dashboard .annual-report-reservation h2{font-size:21px}body #step-dashboard .annual-report-reservation p{font-size:13px!important}body #step-dashboard .annual-report-reservation-action{display:grid;gap:8px;margin-top:12px}body #step-dashboard .annual-report-reservation-button{width:100%}.annual-report-returning-hub{grid-template-columns:1fr}.annual-report-hub-action{min-height:66px}.annual-share-sheet{padding:0;align-items:end}.annual-share-sheet-panel{max-height:92dvh;overflow-y:auto;padding:24px 17px calc(20px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0}.annual-share-sheet-panel h2{font-size:21px}.annual-share-sheet-panel input{font-size:16px!important}}
 body #step-dashboard{color:var(--portal-text)!important}
@@ -5625,9 +5684,23 @@ body #step-dashboard .tab{
 }
 @media(prefers-reduced-motion:reduce){.portal-guide-target,.portal-guide-shake{animation:none!important}.portal-guide-coach{scroll-behavior:auto}}
 </style>
-<link rel="stylesheet" href="assets/creator-portal-layout.css?v=20261215-workspace">
-<link rel="stylesheet" href="assets/creator-access.css?v=20261216-registration">
-<script src="assets/creator-lucky-draw.js?v=20261215-annual-closed"></script>
+<link rel="stylesheet" href="assets/creator-portal-layout.css?v=20261216-starfield3">
+<link rel="stylesheet" href="assets/creator-access.css?v=20261216-access-starfield">
+<script src="assets/creator-lucky-draw.js?v=20261216-yearbook-share"></script>
+<style id="creator-portal-light-final-overrides">
+html[data-portal-theme="light"] body:has(#step-dashboard) { background:#f6f7f9 !important; color:#1f2430 !important; }
+html[data-portal-theme="light"] body #step-dashboard :is(.card,.banner,.submission-item,.submission-record-card,.submission-stat-card,.reward-row,#creator-feedback-card,#showcase-card,.mission-card,.reward-event-card,.mission-tier-path) { background:#fff !important; color:#1f2430 !important; border-color:#e6e8ee !important; box-shadow:0 12px 30px rgba(31,36,48,.08) !important; }
+html[data-portal-theme="light"] body #step-dashboard :is(.card-title,.level-1-title,.reward-name,.reward-point-price,.redeem-balance-item strong,.community-milestone-title,.community-milestone-count) { color:#1f2430 !important; -webkit-text-fill-color:#1f2430 !important; }
+html[data-portal-theme="light"] body #step-dashboard :is(p,li,label,small,.reward-desc,.points-label,.order-meta,.community-milestone-copy,.community-milestone-foot,.mission-tier-path p,.mission-tier-path small) { color:#5d6470 !important; -webkit-text-fill-color:#5d6470 !important; }
+html[data-portal-theme="light"] body #step-dashboard :is(#submit-form-area>div[style*="background:#fff3e0"],#creator-feedback-card>div[style*="background:#f3e5f5"],#showcase-description) { background:#f3f4f7 !important; color:#3a4356 !important; -webkit-text-fill-color:#3a4356 !important; border-color:#e6e8ee !important; }
+html[data-portal-theme="light"] body #step-dashboard :is(#submit-form-area>div[style*="background:#fff3e0"],#creator-feedback-card>div[style*="background:#f3e5f5"],#showcase-description) * { color:#3a4356 !important; -webkit-text-fill-color:#3a4356 !important; }
+html[data-portal-theme="light"] body #step-dashboard .community-milestone { background:linear-gradient(120deg,#f2f4f8,#faf7fb) !important; border-color:#e6e8ee !important; }
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation { background:#fff url("assets/annual-report/anniversary-letter.webp") no-repeat right 45% / 69% auto !important; color:#1f2430 !important; border-color:#e6e8ee !important; box-shadow:0 10px 26px rgba(31,36,48,.08) !important; }
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation::before { background:linear-gradient(90deg,#fff 12%,rgba(255,255,255,.94) 32%,rgba(255,255,255,.67) 57%,rgba(255,255,255,0) 88%),linear-gradient(0deg,rgba(255,255,255,.78),transparent 50%) !important; }
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation :is(h2,p) { color:#1f2430 !important; -webkit-text-fill-color:#1f2430 !important; text-shadow:none !important; }
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-meta { color:#a3316b !important; }
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-status { color:#5d6470 !important; }
+</style>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 
 </body>

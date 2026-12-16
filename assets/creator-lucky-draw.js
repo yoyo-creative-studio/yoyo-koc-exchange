@@ -182,9 +182,19 @@
     var approved=status==='approved';var claimed=approved&&state.claimed===true;var pending=status==='pending';
     var label=!released?'LOCKED · JANUARY':claimed?'REWARDS CLAIMED':approved?'CLAIM REWARDS':pending?'UNDER REVIEW':'SHARE REPORT';
     var action=!released?'':approved&&!claimed?'claimAnnualShareReward()':!pending&&!claimed?'openAnnualShareSubmission()':'';
-    var note=!released?'Your Yearbook and both rewards open in January 2027':claimed?'Added to the reward fulfillment queue':approved?'Your share is approved · claim both rewards now':pending?'Once approved, return here to claim':'Share first, then claim here after approval';
-    return '<section class="annual-share-mission'+(claimed?' complete':approved?' claimable':pending?' pending':'')+'"><div class="annual-share-mission-head"><span>2026 YEARBOOK</span><div><em>LIMITED MISSION</em><strong>SHARE YOUR ANNUAL REPORT</strong><small>'+note+'</small></div></div><div class="annual-share-rewards"><article><small>REWARD 1</small><b>🎟 ×2</b><span>DRAW TICKETS</span></article><i>+</i><article class="annual-badge-reward"><img src="assets/rewards/annual-creator-badge.jpg" alt="Official Creator anniversary badge"><div><small>REWARD 2</small><b>CREATOR BADGE</b><span>PHYSICAL ANNIVERSARY MERCH</span></div></article></div><button type="button"'+(action?' onclick="'+action+'"':' disabled')+'>'+label+'</button></section>';
+    var showBonus=(!approved&&!pending)||state.platform==='TikTok';
+    var note=!released?'Opens in January 2027':claimed?'Claim recorded':approved?'Your post was approved. Claim below.':pending?'Return here after approval':'Share anywhere for the card. TikTok adds 2 draw tickets.';
+    var bonus=showBonus?'<article class="annual-share-bonus"><span class="annual-share-bonus-chip">TIKTOK ONLY</span><b>🎟 ×2</b><span>EXTRA DRAW TICKETS</span></article>':'';
+    return '<section class="annual-share-mission'+(claimed?' complete':approved?' claimable':pending?' pending':'')+'">'+
+      '<div class="annual-share-mission-head"><span>2026 YEARBOOK</span><div><strong>SHARE YOUR ANNUAL REPORT</strong><small>'+note+'</small></div></div>'+
+      '<div class="annual-share-rewards"><article class="annual-badge-reward"><img src="assets/rewards/annual-creator-badge.jpg" alt="Limited-edition anniversary Creator ID card"><div><small>ANY SUPPORTED PLATFORM</small><b>CREATOR ID CARD</b><span>FREE · LIMITED PHYSICAL EDITION</span></div></article>'+bonus+'</div>'+
+      '<button type="button"'+(action?' onclick="'+action+'"':' disabled')+'>'+label+'</button></section>';
   }
+  window.refreshAnnualShareMission=function(){
+    var current=document.querySelector('.annual-share-mission');
+    if(current)current.outerHTML=annualShareMission();
+    updateMissionNotificationDot();
+  };
   function faqQuizMission(){
     var claimed=currentState.claimed.quiz===true;
     return '<section class="faq-quiz-mission'+(claimed?' complete':'')+'"><span class="faq-quiz-icon">🧠</span><div><small>KNOWLEDGE CHALLENGE</small><strong>FAQ QUICK QUIZ</strong><p>5 / 5 TO WIN</p></div><button class="lucky-ticket-chip faq-quiz-ticket '+(claimed?'claimed':'claimable')+'" type="button"'+(claimed?' disabled':' onclick="openCreatorFaqQuiz()"')+'><i>🎟</i><b>×1</b><small>'+(claimed?'CLAIMED':'PLAY QUIZ')+'</small></button></section>';

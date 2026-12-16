@@ -9,14 +9,45 @@ html {
   --studio-action: #6556cd;
 }
 html[data-portal-theme="light"] {
-  --studio-surface: #fffafd;
-  --studio-edge: #dfc8db;
-  --studio-ink: #312139;
-  --studio-muted: #674960;
-  --studio-accent: #963a74;
-  --studio-field: #fff;
-  --studio-tint: #fbe8f3;
-  --studio-action: #ad3977;
+  --studio-surface: #ffffff;
+  --studio-edge: #e6e8ee;
+  --studio-ink: #1f2430;
+  --studio-muted: #5d6470;
+  --studio-accent: #a3316b;
+  --studio-field: #ffffff;
+  --studio-tint: #f3f4f7;
+  --studio-action: #a3316b;
+}
+html[data-portal-theme="dark"] body:has(#step-dashboard) {
+  --studio-sky:url("game-ui/portal-constellations.svg");
+  isolation:isolate;
+  background:#0b0d21 !important;
+}
+html[data-portal-theme="dark"] body:has(#step-dashboard)::before,
+html[data-portal-theme="dark"] body:has(#step-dashboard)::after {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  width:auto;
+  height:auto;
+  pointer-events:none;
+  mask-image:none;
+  box-shadow:none;
+  image-rendering:auto;
+  transform:none;
+  opacity:1;
+}
+html[data-portal-theme="dark"] body:has(#step-dashboard)::before {
+  background:
+    radial-gradient(ellipse 68% 58% at 12% 1%,#3844838c,transparent),
+    radial-gradient(ellipse 43% 69% at 95% 54%,#4b296d8a,transparent),
+    radial-gradient(ellipse 51% 52% at 0 100%,#203c6585,transparent),
+    linear-gradient(148deg,#121737,#0c1026 43%,#14102b);
+}
+html[data-portal-theme="dark"] body:has(#step-dashboard)::after {
+  background:var(--studio-sky) repeat center top / 540px 420px;
+  opacity:.9;
 }
 body:has(#step-dashboard:not(.hidden)) .container {
   max-width: 1200px !important;
@@ -175,8 +206,14 @@ body #step-dashboard .tab .creator-missions-dot:not([hidden]) {
   border:0 !important;
   background:#ff567a !important;
 }
-body #step-dashboard .creator-account-row {
+body #step-dashboard .creator-intro {
+  display:grid;
   grid-column:1/-1;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);
+  gap:inherit;
+}
+body #step-dashboard .creator-account-row {
+  min-width:0;
   padding:17px 23px;
   display:flex !important;
   align-items:center;
@@ -185,7 +222,7 @@ body #step-dashboard .creator-account-row {
   border-radius:16px;
   margin:0 !important;
 }
-.creator-greeting {display:flex;align-items:center;gap:18px;width:100%;justify-content:space-between}
+.creator-greeting {display:flex;align-items:start;flex-direction:column;gap:14px;width:100%;min-width:0}
 body #step-dashboard #display-user {
   color:var(--studio-ink) !important;
   font:750 19px/1.28 var(--ui,system-ui) !important;
@@ -199,19 +236,12 @@ body #step-dashboard .creator-account-button {
   background:var(--studio-tint) !important;
 }
 body #step-dashboard:has(#creator-tab-submit.active) .creator-account-row {
-  min-height:162px;
-  background:linear-gradient(90deg,#171734 0%,#211f46 22%,#211f4666 57%,transparent 90%), url("game-ui/milestone-star-garden.jpg") no-repeat 100% 48% / 78% auto, #211f46;
-  padding:26px 32px;
+  background:linear-gradient(76deg,#171734f7 4%,#1a193ad9 40%,#211f4636 89%), url("game-ui/milestone-star-garden.jpg") no-repeat center / cover, #211f46;
+  padding:22px 24px;
   border-color:#625a86;
 }
-body #step-dashboard:has(#creator-tab-submit.active) .creator-greeting {
-  flex-direction:column;
-  align-items:start;
-  gap:14px;
-  max-width:64%;
-}
 body #step-dashboard:has(#creator-tab-submit.active) #display-user {
-  font-size:clamp(23px,2.5vw,32px) !important;
+  font-size:clamp(23px,2.2vw,29px) !important;
   letter-spacing:-.8px;
   color:white !important;
   text-shadow:0 2px 9px #161327bc;
@@ -243,24 +273,51 @@ body #step-dashboard .creator-account-button:hover {border-color:var(--studio-ac
 #portal-news {display:none;min-width:0;gap:16px;align-items:start}
 .portal-news-toggle[aria-expanded=true] + #portal-news,
 #portal-news:has(.portal-guide-target) {display:grid}
-body #step-dashboard #portal-news :is(.annual-report-reservation,.annual-vote-dashboard-banner,.community-milestone) {
+body #step-dashboard .creator-intro .annual-report-reservation,
+body #step-dashboard #portal-news :is(.annual-vote-dashboard-banner,.community-milestone) {
   width:100% !important;
   min-width:0;
   border-radius:16px !important;
   margin:0 !important;
 }
-body #step-dashboard #portal-news .annual-report-reservation {
-  order:-1;
-  background-image:linear-gradient(0deg, #101028 3%,#1c1937e0 41%,#17133308 91%),url("annual-report/anniversary-letter.webp") !important;
-  background-position:center !important;
-  min-height:245px !important;
+body #step-dashboard .creator-intro .annual-report-reservation {
+  min-height:184px;
+  align-items:center;
+  background:#1c193a url("annual-report/anniversary-letter.webp") no-repeat right 45% / 69% auto;
+  border-color:#b79670;
 }
-body #step-dashboard #portal-news .annual-report-reservation-copy {padding:76px 20px 18px !important;min-width:0}
-body #step-dashboard #portal-news .annual-report-reservation-copy h2 {font-size:21px !important;color:white !important;line-height:1.25 !important}
-body #step-dashboard #portal-news .annual-report-reservation-copy p {color:#eeeafa !important;font-size:13px !important}
-body #step-dashboard #portal-news .annual-report-reservation-action {flex-direction:column !important;align-items:start !important;gap:9px !important}
-body #step-dashboard #portal-news .annual-report-reservation-status {color:#e6e5fc !important;line-height:1.45 !important}
-body #step-dashboard #portal-news .annual-report-reservation-button {min-height:42px !important;border-radius:9px !important}
+body #step-dashboard .creator-intro .annual-report-reservation::before {
+  background:linear-gradient(90deg,#1b1838 18%,#1b1838f7 34%,#1b1838d6 55%,#1b18381a 85%),
+    linear-gradient(0deg,#17132de0,transparent 46%);
+}
+body #step-dashboard .creator-intro .annual-report-reservation-copy {padding:21px 24px;min-width:0}
+body #step-dashboard .creator-intro .annual-report-reservation-meta {
+  color:#ffe4a2;
+  font-weight:750;
+  letter-spacing:.12em;
+  line-height:1.45;
+}
+body #step-dashboard .creator-intro .annual-report-reservation-copy h2 {
+  font:700 clamp(22px,2.15vw,29px)/1.2 Georgia,serif;
+  letter-spacing:-.025em;
+  text-wrap:balance;
+  color:white !important;
+  text-shadow:0 1px 8px #140f2b;
+}
+body #step-dashboard .creator-intro .annual-report-reservation-copy p {color:#eeeafa !important;font-size:14px !important}
+body #step-dashboard .creator-intro .annual-report-reservation-action {gap:12px;max-width:510px}
+body #step-dashboard .creator-intro .annual-report-reservation-status {color:#f3f1ff !important;line-height:1.45 !important}
+body #step-dashboard .creator-intro .annual-report-reservation-button {
+  min-height:44px;
+  border-radius:10px;
+  opacity:1;
+}
+body #step-dashboard .creator-intro .annual-report-reservation-button:not(.reserved) {
+  background:#ffe4ab;
+  color:#2a193a;
+  border-color:#fff1cc;
+}
+body #step-dashboard .creator-intro .annual-report-reservation-button:enabled:hover {background:#fff2d6}
 #portal-news .community-milestone-head {flex-wrap:wrap;gap:8px}
 #portal-news .community-milestone-title {font-size:11px !important}
 #portal-news .annual-vote-dashboard-banner {display:grid !important;grid-template-columns:auto 1fr auto !important;gap:9px}
@@ -275,6 +332,36 @@ body #step-dashboard .tab-content > .card {
   border:1px solid var(--studio-edge) !important;
   color:var(--studio-ink) !important;
 }
+html[data-portal-theme="dark"] body #step-dashboard .tab-content > .card {
+  background:
+    linear-gradient(106deg,#171a31 24%,#171a31ab 70%,#211d3aaa),
+    var(--studio-sky) right -32px top -4px / 430px auto,
+    #14172b !important;
+  border-color:#44466f !important;
+}
+html[data-portal-theme="dark"] body #step-dashboard :is(.portal-news-toggle,.creator-account-row) {
+  background:linear-gradient(90deg,#191c37 42%,#241e4580),var(--studio-sky) right 12% / 460px auto,#191c37;
+  border-color:#484a73;
+}
+html[data-portal-theme="dark"] body #step-dashboard:has(#creator-tab-submit.active) .creator-account-row {
+  background:
+    linear-gradient(90deg,rgba(12,16,38,.97) 0%,rgba(18,23,55,.91) 38%,rgba(24,20,57,.58) 72%,rgba(24,20,57,.18) 100%),
+    var(--studio-sky) center / 540px 420px,
+    #111633 !important;
+  border-color:#5962a0 !important;
+  box-shadow:0 14px 36px rgba(4,7,24,.34),inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+html[data-portal-theme="dark"] body #step-dashboard .creator-intro .annual-report-reservation {
+  background:
+    linear-gradient(90deg,rgba(19,17,49,.98) 0%,rgba(26,23,61,.9) 42%,rgba(30,23,63,.42) 78%,rgba(30,23,63,.12) 100%),
+    var(--studio-sky) center / 540px 420px,
+    #1a173d !important;
+  border-color:#b79670 !important;
+  box-shadow:0 14px 34px rgba(4,7,24,.3),inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+html[data-portal-theme="dark"] body #step-dashboard .creator-intro .annual-report-reservation::before {display:none !important}
+html[data-portal-theme="dark"] body #step-dashboard .creator-intro .annual-report-reservation-copy,
+html[data-portal-theme="dark"] body #step-dashboard:has(#creator-tab-submit.active) .creator-greeting {position:relative;z-index:1}
 body #step-dashboard .card .card-title {
   margin:0 0 17px !important;
   background:none !important;
@@ -288,6 +375,29 @@ body #step-dashboard .card .card-title {
   padding:0 !important;
 }
 body #step-dashboard #submit-form-area label {color:var(--studio-ink) !important;font-size:14px !important;font-weight:650 !important}
+body #step-dashboard #submit-form-area #submit-discord:disabled {
+  opacity:1 !important;
+  -webkit-text-fill-color:var(--studio-muted);
+  color:var(--studio-muted) !important;
+}
+body #step-dashboard #submit-period-label {
+  display:inline-block !important;
+  color:var(--studio-accent) !important;
+  font:650 12px/1.45 var(--ui,system-ui) !important;
+  padding:5px 9px !important;
+  border-radius:7px !important;
+  box-shadow:none !important;
+  text-shadow:none !important;
+  background:var(--studio-tint) !important;
+  border:1px solid var(--studio-edge) !important;
+}
+body #step-dashboard #creator-tab-submit .card-title:has(#submit-period-label) {
+  display:flex !important;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
 #submit-form-area label span {margin-left:8px;color:var(--studio-muted);font-weight:450;font-size:13px}
 body #step-dashboard .tab-content :is(input:not([type=checkbox],[type=radio]),textarea,select) {
   border:1px solid var(--studio-edge) !important;
@@ -303,6 +413,7 @@ body #step-dashboard .tab-content textarea::placeholder,body #step-dashboard .ta
 body #step-dashboard #submit-links {height:158px;min-height:130px !important;padding:14px !important;margin-bottom:12px !important}
 body #step-dashboard #submit-form-area #submit-links::placeholder {color:var(--studio-muted) !important;opacity:1 !important}
 body #step-dashboard #submit-form-area #btn-submit:disabled {
+  filter:none !important;
   opacity:1 !important;
   background:var(--studio-tint) !important;
   border:1px solid var(--studio-edge) !important;
@@ -325,12 +436,91 @@ body #step-dashboard .annual-vote-save:disabled {opacity:1 !important;color:var(
 body #step-dashboard .submission-help {margin:0 0 18px;background:var(--studio-tint);border-radius:9px;color:var(--studio-ink);padding:0 14px}
 #submit-form-area .submission-help summary {font-size:14px;cursor:pointer;line-height:1.35;font-weight:620;padding:13px 0}
 #submit-form-area .submission-help p {font-size:14px;color:var(--studio-muted);line-height:1.55;padding:0 0 14px}
+body #step-dashboard .merch-preview {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+  border-top:1px solid var(--studio-edge);
+  padding-top:19px;
+}
+.merch-preview header {
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  gap:6px 14px;
+  flex-wrap:wrap;
+  justify-content:space-between;
+}
+body #step-dashboard .merch-preview header h3 {font:750 18px/1.3 var(--ui,system-ui);color:var(--studio-ink);margin:0}
+body #step-dashboard .merch-preview header span {font:550 13px/1.45 var(--ui,system-ui);color:var(--studio-muted)}
+.merch-preview-item {
+  min-width:0;
+  margin:0;
+  padding:10px;
+  background:var(--studio-surface);
+  border:1px solid var(--studio-edge);
+  border-radius:14px;
+}
+.merch-preview-item[data-preview="standee"] {grid-column:1/-1}
+body #step-dashboard .merch-preview-item figcaption {
+  padding:10px 1px 2px;
+  color:var(--studio-ink);
+  font:650 15px/1.35 var(--ui,system-ui);
+}
+body #step-dashboard .merch-preview-item .reward-product-media {
+  padding:0;
+  min-height:0 !important;
+  border:0;
+  border-radius:8px;
+  margin:0;
+  background:transparent;
+}
+body #step-dashboard #creator-tab-redeem .merch-preview-item .reward-product-media>img {
+  width:100%;
+  min-width:0;
+  height:clamp(120px,32vw,238px) !important;
+  object-fit:contain;
+  object-position:center;
+  background:#fff7fc;
+  border-radius:7px;
+}
+body #step-dashboard .merch-preview-item .standee-product-media {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+}
+body #step-dashboard #creator-tab-redeem .merch-preview-item .standee-product-media>img {
+  height:auto !important;
+  aspect-ratio:3/4;
+}
+@media(max-width:959px) {
+  body #step-dashboard .creator-intro .annual-report-reservation-action {display:grid;justify-items:start;gap:7px;max-width:320px}
+}
+@media(max-width:540px) {
+  body #step-dashboard .creator-intro .annual-report-reservation {
+    background-size:100% auto;
+    background-position:center 38%;
+  }
+  body #step-dashboard .creator-intro .annual-report-reservation::before {
+    background:linear-gradient(0deg,#15142e 5%,#1b1839f0 34%,#16153026 96%),
+      linear-gradient(80deg,#201a3bd9,transparent 96%);
+  }
+  body #step-dashboard .creator-intro .annual-report-reservation-copy {padding:56px 16px 16px}
+  body #step-dashboard .creator-intro .annual-report-reservation-copy p {display:none}
+  body #step-dashboard .creator-intro .annual-report-reservation-action {margin-top:10px}
+  body #step-dashboard .merch-preview {gap:9px}
+  .merch-preview-item {padding:7px}
+  body #step-dashboard .merch-preview-item .standee-product-media {gap:3px}
+  body #step-dashboard .merch-preview-item figcaption {font-size:13px}
+}
 @media(min-width:960px) {
   body #step-dashboard:has(#creator-tab-submit.active) {grid-template-columns:minmax(0,1fr) minmax(320px,33%);gap:20px}
   #step-dashboard:has(#creator-tab-submit.active) .portal-news-toggle {display:none}
   #step-dashboard:has(#creator-tab-submit.active) #portal-news {display:grid;grid-column:2;grid-row:3}
   #step-dashboard:has(#creator-tab-submit.active) #creator-tab-submit {grid-column:1;grid-row:3}
-  .portal-news-toggle[aria-expanded=true] + #portal-news {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .portal-news-toggle[aria-expanded=true] + #portal-news {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px) {
   body:has(#step-dashboard:not(.hidden)) .container {padding:0 12px calc(100px + env(safe-area-inset-bottom)) !important}
@@ -368,16 +558,17 @@ body #step-dashboard .submission-help {margin:0 0 18px;background:var(--studio-t
   body #step-dashboard .tab .portal-nav-short {display:block}
   body #step-dashboard .tabs .tab svg {width:20px;height:20px}
   body #step-dashboard .tab .creator-missions-dot:not([hidden]) {right:17% !important; top:5px !important}
+  body #step-dashboard .creator-intro {grid-template-columns:minmax(0,1fr)}
   body #step-dashboard .creator-account-row {padding:12px 14px}
+  .creator-greeting {align-items:center;flex-direction:row;justify-content:space-between;gap:8px}
   body #step-dashboard #display-user {font-size:16px !important}
   body #step-dashboard .creator-account-button {padding:0 9px !important;font-size:12px !important}
   body #step-dashboard:has(#creator-tab-submit.active) .creator-account-row {
-    padding:17px 18px;min-height:115px;
-    background-size:cover,cover;
+    padding:15px 18px;min-height:102px;
     background-position:center,center 47%;
   }
   body #step-dashboard:has(#creator-tab-submit.active) #display-user {font-size:21px !important}
-  body #step-dashboard:has(#creator-tab-submit.active) .creator-greeting {max-width:79%;gap:9px}
+  body #step-dashboard:has(#creator-tab-submit.active) .creator-greeting {align-items:start;flex-direction:column;gap:8px}
   body #step-dashboard .tab-content > .card {padding:16px !important;border-radius:14px !important}
   body #step-dashboard .card .card-title {font-size:18px !important}
   body #step-dashboard #submit-links {height:130px !important}
@@ -392,4 +583,103 @@ body #step-dashboard .submission-help {margin:0 0 18px;background:var(--studio-t
 }
 @media(prefers-reduced-motion:reduce) {
   #step-dashboard *, #step-dashboard *::after, #step-dashboard *::before {transition:none !important;animation:none !important}
+}
+
+html[data-portal-theme="light"] body:has(#step-dashboard) {
+  background:radial-gradient(ellipse 70% 38% at 50% -8%,rgba(163,49,107,.075),transparent 72%),#f7f8fa !important;
+  color:var(--studio-ink) !important;
+}
+html[data-portal-theme="light"] body:has(#step-dashboard)::before,
+html[data-portal-theme="light"] body:has(#step-dashboard)::after {display:none !important}
+html[data-portal-theme="light"] body #step-dashboard .tabs,
+html[data-portal-theme="light"] body #step-dashboard .creator-account-row,
+html[data-portal-theme="light"] body #step-dashboard .portal-news-toggle,
+html[data-portal-theme="light"] body #step-dashboard .tab-content > .card {
+  background:#fff !important;
+  border-color:#e6e8ee !important;
+  box-shadow:0 10px 28px rgba(31,36,48,.065) !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .creator-account-row {background:linear-gradient(135deg,#fff 0%,#fff 62%,#fff8fb 100%) !important}
+html[data-portal-theme="light"] body #step-dashboard .creator-account-button {background:#fff4f8 !important;border-color:#f0d5e1 !important;color:#8c285b !important}
+html[data-portal-theme="light"] body #step-dashboard .creator-account-button:hover {background:#fce8f1 !important;border-color:#dfaec4 !important}
+html[data-portal-theme="light"] body #step-dashboard:has(#creator-tab-submit.active) #display-user {color:#1f2430 !important;text-shadow:none !important}
+html[data-portal-theme="light"] body #step-dashboard:has(#creator-tab-submit.active) .creator-account-button {background:#fff4f8 !important;border-color:#f0d5e1 !important;color:#8c285b !important}
+html[data-portal-theme="light"] body #step-dashboard .tabs {padding:6px !important;gap:5px !important;border-radius:14px !important}
+html[data-portal-theme="light"] body #step-dashboard .tabs .tab {color:#5d6470 !important}
+html[data-portal-theme="light"] body #step-dashboard .tabs .tab:hover {background:#fff4f8 !important;color:#8c285b !important}
+html[data-portal-theme="light"] body #step-dashboard .tabs .tab.active {
+  background:#a3316b !important;
+  color:#fff !important;
+  box-shadow:0 4px 12px rgba(163,49,107,.2) !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation {
+  background:#fff url("annual-report/anniversary-letter.webp") no-repeat right 45% / 69% auto !important;
+  border-color:#e6e8ee !important;
+  box-shadow:0 10px 26px rgba(31,36,48,.08) !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation::before {
+  background:linear-gradient(90deg,#fff 12%,rgba(255,255,255,.94) 32%,rgba(255,255,255,.67) 57%,rgba(255,255,255,0) 88%),linear-gradient(0deg,rgba(255,255,255,.78),transparent 50%) !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-copy h2,
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-copy p {
+  color:#1f2430 !important;
+  text-shadow:none !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-meta {color:#a3316b !important}
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-status {color:#5d6470 !important}
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-button:not(.reserved) {
+  background:#a3316b !important;
+  color:#fff !important;
+  border-color:#a3316b !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-button:enabled:hover {background:#8c285b !important}
+html[data-portal-theme="light"] body #step-dashboard :is(.submission-help,.merch-preview-item) {
+  background:#fff !important;
+  border-color:#e6e8ee !important;
+  color:#1f2430 !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .submission-help p,
+html[data-portal-theme="light"] body #step-dashboard .merch-preview header span {color:#5d6470 !important}
+html[data-portal-theme="light"] body #step-dashboard .merch-preview {border-color:#e6e8ee !important}
+html[data-portal-theme="light"] body #step-dashboard .merch-preview-item .reward-product-media > img {background:linear-gradient(145deg,#fff,#f7f8fa) !important}
+html[data-portal-theme="light"] body #step-dashboard :is(.reward-row,.reward-product-card,.redeem-balance-item,.mission-card,.reward-event-card) {transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+html[data-portal-theme="light"] body #step-dashboard :is(.reward-row,.reward-product-card,.mission-card,.reward-event-card):hover {transform:translateY(-2px);border-color:#e1b4c9 !important;box-shadow:0 9px 20px rgba(163,49,107,.09) !important}
+html[data-portal-theme="light"] body #step-dashboard :is(button,a,[role="button"],input,textarea,select):focus-visible {outline:3px solid rgba(163,49,107,.22) !important;outline-offset:2px}
+html[data-portal-theme="light"] body #step-dashboard .tab-content :is(input:not([type=checkbox],[type=radio]),textarea,select) {
+  background:#fff !important;
+  border-color:#d6d9e0 !important;
+  color:#1f2430 !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .tab-content :is(input,textarea,select)::placeholder {color:#9aa1ad !important;opacity:1 !important}
+html[data-portal-theme="light"] body #step-dashboard #submit-form-area #btn-submit:disabled {
+  background:#f3f4f7 !important;
+  border-color:#d6d9e0 !important;
+  color:#8a919c !important;
+}
+html[data-portal-theme="light"] body #step-dashboard #submit-form-area #submit-discord:disabled {
+  color:#8a919c !important;
+  -webkit-text-fill-color:#8a919c !important;
+}
+html[data-portal-theme="light"] body #step-dashboard .card :is(.reward-row,.reward-product-card,.redeem-balance-item) {
+  color:#1f2430 !important;
+  border-color:#e6e8ee !important;
+  background:#fff !important;
+}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-redeem :is(.reward-name,.reward-desc,.reward-point-price,.redeem-balance-item strong) {color:#1f2430 !important}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-redeem :is(.reward-desc,.redeem-balance-item span) {color:#5d6470 !important}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-history :is(.mission-tier-path,.mission-card,.reward-event-card) {
+  background:#fff !important;
+  border-color:#e6e8ee !important;
+  color:#1f2430 !important;
+}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-history :is(p,small,.mission-tier-path p,.mission-tier-path small) {color:#5d6470 !important}
+@media(max-width:540px) {
+  html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation {
+    background-size:100% auto !important;
+    background-position:center 38% !important;
+  }
+  html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation::before {
+    background:linear-gradient(0deg,#fff 5%,rgba(255,255,255,.95) 35%,rgba(255,255,255,.11) 96%),linear-gradient(80deg,rgba(255,255,255,.85),transparent 96%) !important;
+  }
+  html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-copy {padding:56px 16px 16px}
 }
