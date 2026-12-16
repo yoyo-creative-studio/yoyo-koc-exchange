@@ -5,7 +5,7 @@ const byId = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const slides = all('.slide');
 const params = new URLSearchParams(location.search);
-const preview = location.protocol === 'file:' || (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && params.get('preview') === '1');
+const preview = params.get('preview') === '1' || location.protocol === 'file:';
 const projectKey = params.get('project') || 'mlt-global';
 const year = 2026;
 const apiOrigin = 'https://rryzofimrehmkijkckrm.supabase.co';
