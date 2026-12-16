@@ -711,13 +711,12 @@ dialog p { margin: 12px 0; }
   .reveal-trigger img { width: 42px; }
   .reveal-content { gap: 12px; }
   .sharing .sheet { grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; }
-  .share-preview { grid-column: 1; grid-row: 1; position: relative; height: auto; padding: 12px; border: 0; border-bottom: var(--rule); }
-  .sharing .share-card { width: min(100%,clamp(132px,(100cqh - 345px) * .8,350px)); }
+  .share-preview { grid-column: 1; grid-row: 1; position: sticky; top: 0; z-index: 2; height: auto; padding: 10px 12px; border: 0; border-bottom: var(--rule); }
+  .sharing .share-card, .sharing .sheet:has(.finale-copy:not([inert])) .share-card { width: min(100%,clamp(120px,30dvh,280px)); }
   .card-content { grid-column: 1; grid-row: 2; }
   .finale-copy { gap: 6px; padding: 14px 15px; }
   .share-reward { margin: 12px 14px 0; gap: 6px 9px; padding: 9px; }
   .share-reward div b { font-size: 13px; }
-  .sharing .sheet:has(.finale-copy:not([inert])) .share-card { width: min(100%,clamp(144px,(100cqh - 504px) * .8,310px)); }
   .card-dedication:has(+ [inert]) { gap: 10px; padding: 12px 14px; }
   .card-dedication p { font-size: 23px; }
   .card-dedication .primary-btn { padding-inline: 6px; }
