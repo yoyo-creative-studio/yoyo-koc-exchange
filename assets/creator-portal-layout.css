@@ -1,5 +1,5 @@
 html {
-  --studio-surface: #151829;
+  --studio-surface: rgba(20,23,40,.78);
   --studio-edge: #343951;
   --studio-ink: #f7f7ff;
   --studio-muted: #bcc3dd;
@@ -343,13 +343,14 @@ body #step-dashboard .tab-content > .card {
 }
 html[data-portal-theme="dark"] body #step-dashboard .tab-content > .card {
   background:
-    linear-gradient(106deg,#171a31 24%,#171a31ab 70%,#211d3aaa),
-    var(--studio-sky) right center / cover,
-    #14172b !important;
+    linear-gradient(106deg,rgba(23,26,49,.88) 24%,rgba(23,26,49,.68) 70%,rgba(33,29,58,.64)),
+    rgba(20,23,43,.78) !important;
   border-color:#44466f !important;
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
 }
 html[data-portal-theme="dark"] body #step-dashboard :is(.portal-news-toggle,.creator-account-row) {
-  background:linear-gradient(90deg,#191c37 42%,#241e4580),var(--studio-sky) right center / cover,#191c37;
+  background:linear-gradient(90deg,rgba(25,28,55,.86) 42%,rgba(36,30,69,.62)),rgba(25,28,55,.78);
   border-color:#484a73;
 }
 html[data-portal-theme="dark"] body #step-dashboard:has(#creator-tab-submit.active) .creator-account-row {
