@@ -8,7 +8,7 @@ html[data-portal-theme="dark"] body:has(.creator-access:not(.hidden)) {
   background:
     radial-gradient(ellipse 70% 46% at 14% 4%,rgba(66,83,171,.58),transparent 70%),
     radial-gradient(ellipse 58% 60% at 88% 78%,rgba(90,47,137,.42),transparent 72%),
-    url("game-ui/portal-constellations.svg") repeat center top / 540px 420px,
+    url("game-ui/portal-constellations.svg") no-repeat center / cover,
     #0b0d21 !important;
 }
 html[data-portal-theme="light"] body:has(.creator-access:not(.hidden)) {
@@ -50,7 +50,7 @@ body:has(.creator-access:not(.hidden)) .container > .header {
 html[data-portal-theme="dark"] .creator-access {
   background:
     linear-gradient(112deg,rgba(18,22,54,.97),rgba(18,18,46,.9)),
-    url("game-ui/portal-constellations.svg") repeat center top / 540px 420px,
+    url("game-ui/portal-constellations.svg") no-repeat center / cover,
     #151829;
   border-color:#4d548b;
 }
@@ -78,7 +78,7 @@ html[data-portal-theme="dark"] .access-art::before {
   z-index:1;
   inset:0;
   content:"";
-  background:linear-gradient(180deg,rgba(22,25,70,.08),rgba(10,12,34,.58)),url("game-ui/portal-constellations.svg") repeat center / 540px 420px;
+  background:linear-gradient(180deg,rgba(22,25,70,.08),rgba(10,12,34,.58)),url("game-ui/portal-constellations.svg") no-repeat center / cover;
   opacity:.42;
   pointer-events:none;
 }

@@ -46,7 +46,7 @@ html[data-portal-theme="dark"] body:has(#step-dashboard)::before {
     linear-gradient(148deg,#121737,#0c1026 43%,#14102b);
 }
 html[data-portal-theme="dark"] body:has(#step-dashboard)::after {
-  background:var(--studio-sky) repeat center top / 540px 420px;
+  background:var(--studio-sky) no-repeat center top / cover;
   opacity:.9;
 }
 body:has(#step-dashboard:not(.hidden)) .container {
@@ -335,18 +335,18 @@ body #step-dashboard .tab-content > .card {
 html[data-portal-theme="dark"] body #step-dashboard .tab-content > .card {
   background:
     linear-gradient(106deg,#171a31 24%,#171a31ab 70%,#211d3aaa),
-    var(--studio-sky) right -32px top -4px / 430px auto,
+    var(--studio-sky) right center / cover,
     #14172b !important;
   border-color:#44466f !important;
 }
 html[data-portal-theme="dark"] body #step-dashboard :is(.portal-news-toggle,.creator-account-row) {
-  background:linear-gradient(90deg,#191c37 42%,#241e4580),var(--studio-sky) right 12% / 460px auto,#191c37;
+  background:linear-gradient(90deg,#191c37 42%,#241e4580),var(--studio-sky) right center / cover,#191c37;
   border-color:#484a73;
 }
 html[data-portal-theme="dark"] body #step-dashboard:has(#creator-tab-submit.active) .creator-account-row {
   background:
     linear-gradient(90deg,rgba(12,16,38,.97) 0%,rgba(18,23,55,.91) 38%,rgba(24,20,57,.58) 72%,rgba(24,20,57,.18) 100%),
-    var(--studio-sky) center / 540px 420px,
+    var(--studio-sky) center / cover,
     #111633 !important;
   border-color:#5962a0 !important;
   box-shadow:0 14px 36px rgba(4,7,24,.34),inset 0 1px 0 rgba(255,255,255,.08) !important;
@@ -354,7 +354,7 @@ html[data-portal-theme="dark"] body #step-dashboard:has(#creator-tab-submit.acti
 html[data-portal-theme="dark"] body #step-dashboard .creator-intro .annual-report-reservation {
   background:
     linear-gradient(90deg,rgba(19,17,49,.98) 0%,rgba(26,23,61,.9) 42%,rgba(30,23,63,.42) 78%,rgba(30,23,63,.12) 100%),
-    var(--studio-sky) center / 540px 420px,
+    var(--studio-sky) center / cover,
     #1a173d !important;
   border-color:#b79670 !important;
   box-shadow:0 14px 34px rgba(4,7,24,.3),inset 0 1px 0 rgba(255,255,255,.08) !important;
