@@ -27,16 +27,16 @@
 
   function buildStars() {
     stars = [];
-    var target = Math.min(340, Math.round((width * height) / 3400));
+    var target = Math.min(560, Math.round((width * height) / 1900));
     for (var i = 0; i < target; i += 1) {
       var depth = Math.random();
       var layer = depth < 0.3 ? 0 : depth < 0.72 ? 1 : 2;
       stars.push({
         x: rand(0, width),
         y: rand(0, height),
-        radius: layer === 0 ? rand(0.4, 0.7) : layer === 1 ? rand(0.8, 1.25) : rand(1.3, 2),
+        radius: layer === 0 ? rand(0.45, 0.75) : layer === 1 ? rand(0.9, 1.4) : rand(1.5, 2.4),
         layer: layer,
-        alpha: layer === 0 ? rand(0.28, 0.5) : layer === 1 ? rand(0.5, 0.75) : rand(0.75, 0.96),
+        alpha: layer === 0 ? rand(0.42, 0.68) : layer === 1 ? rand(0.68, 0.9) : rand(0.85, 1),
         phase: rand(0, Math.PI * 2),
         speed: rand(0.5, 1.8),
         color: starPalette[(Math.random() * starPalette.length) | 0],
@@ -70,9 +70,9 @@
   function paintNebula(time) {
     var breathe = reduceMotion ? 1 : 1 + 0.05 * Math.sin(time * 0.00018);
     var clouds = [
-      { x: width * 0.16, y: height * 0.12, r: Math.max(width, height) * 0.52, tone: '70, 100, 190', alpha: 0.16 },
-      { x: width * 0.9, y: height * 0.42, r: Math.max(width, height) * 0.5, tone: '148, 78, 176', alpha: 0.13 },
-      { x: width * 0.5, y: height * 1.02, r: Math.max(width, height) * 0.55, tone: '64, 118, 176', alpha: 0.1 }
+      { x: width * 0.16, y: height * 0.12, r: Math.max(width, height) * 0.55, tone: '72, 108, 205', alpha: 0.24 },
+      { x: width * 0.9, y: height * 0.42, r: Math.max(width, height) * 0.52, tone: '156, 82, 190', alpha: 0.2 },
+      { x: width * 0.5, y: height * 1.02, r: Math.max(width, height) * 0.58, tone: '198, 96, 160', alpha: 0.16 }
     ];
     for (var i = 0; i < clouds.length; i += 1) {
       var cloud = clouds[i];
