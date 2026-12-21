@@ -310,6 +310,15 @@ button,.btn,.tab,.btn-qty,select,input,textarea,a{touch-action:manipulation;-web
 #creator-tab-redeem .btn-qty:disabled{opacity:.35}.qty-value{font-size:18px!important;text-align:center;color:#593547!important}
 #creator-tab-redeem #sel-footer{margin-top:2px!important;padding:11px 12px;border:1px solid #d9c3cf;background:#faf7f9;box-shadow:none}
 #creator-tab-redeem #btn-redeem{min-height:48px;margin-top:12px;font-size:14px!important}
+.redemption-terms{margin-top:16px;padding:15px;border:1px solid rgba(124,92,196,.34);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(247,242,255,.94));color:var(--text);font-size:12px;line-height:1.55}
+.redemption-terms-heading{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:14px;color:var(--pink-dark)}
+.redemption-terms p{margin:6px 0}.redemption-terms ol{margin:7px 0 8px;padding-left:24px}.redemption-terms li{padding:2px 0}.redemption-terms-note{color:var(--text-light)}
+.redemption-terms-consent{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:11px;border:1px solid rgba(126,82,193,.32);border-radius:10px;background:rgba(255,255,255,.76);font-weight:750;cursor:pointer}
+.redemption-terms-consent input{width:18px;height:18px;flex:0 0 auto;margin:1px 0 0;accent-color:#7b55cf}
+html[data-portal-theme="dark"] .redemption-terms{background:linear-gradient(145deg,rgba(52,40,91,.94),rgba(27,25,62,.96));border-color:rgba(202,174,255,.38);color:#f6f1ff}
+html[data-portal-theme="dark"] .redemption-terms-heading{color:#ffe7a0}
+html[data-portal-theme="dark"] .redemption-terms-note{color:#d3c9e8}
+html[data-portal-theme="dark"] .redemption-terms-consent{background:rgba(15,19,47,.72);border-color:rgba(202,174,255,.42);color:#fff}
 @keyframes redeemAurora{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 @keyframes balanceNumberGlow{0%,100%{transform:translateY(0);text-shadow:0 2px 0 #fff,0 5px 0 #e8bfd5,0 0 14px rgba(126,76,164,.24)}50%{transform:translateY(-2px);text-shadow:0 2px 0 #fff,0 5px 0 #e8bfd5,0 0 24px rgba(126,76,164,.48)}}
 @keyframes balanceTileSweep{0%,48%{left:-55%;opacity:0}58%{opacity:.9}78%,100%{left:130%;opacity:0}}
@@ -1053,6 +1062,16 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
         <div id="redeem-locked-msg" style="display:none;background:#fff3e0;border:1px solid #ffe082;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#e65100;margin-bottom:8px;">
           🔒 Redemption is not open yet<br><span style="font-size:11px;">Please wait for scoring to complete. You will be notified when redemption opens.</span>
         </div>
+        <section class="redemption-terms" aria-labelledby="redemption-terms-title">
+          <div class="redemption-terms-heading"><span aria-hidden="true">⏳</span><strong id="redemption-terms-title">Reward Fulfillment Terms</strong></div>
+          <p>Rewards will be issued within <strong>39 days after the redemption period closes</strong>. Processing normally follows this order:</p>
+          <ol><li>In-game rewards</li><li>Digital gift cards</li><li>Physical merchandise</li></ol>
+          <p class="redemption-terms-note">For physical merchandise, the 39-day period covers processing and dispatch. International transit and customs clearance may require additional time after shipment.</p>
+          <label class="redemption-terms-consent" for="redemption-terms-accepted">
+            <input id="redemption-terms-accepted" type="checkbox" onchange="updateUI()">
+            <span>I have read and agree to these Reward Fulfillment Terms.</span>
+          </label>
+        </section>
         <button class="btn btn-primary" id="btn-redeem" onclick="redeem()" disabled>Confirm Redemption</button>
         <button class="btn" id="btn-cancel-edit" onclick="cancelRedemptionEdit()" style="display:none;margin-top:8px;background:#fff;border:1px solid var(--line);color:var(--pink-dark);">Cancel Editing</button>
         <div id="redeem-status" style="margin-top:10px;font-size:12px;color:var(--text-light);min-height:18px;"></div>
@@ -3014,6 +3033,8 @@ function renderOptions(initialSelections) {
   const portalRewards = getPortalRewards();
   container.innerHTML = '';
   document.getElementById('btn-redeem').disabled = true;
+  var termsCheckbox = document.getElementById('redemption-terms-accepted');
+  if (termsCheckbox) termsCheckbox.checked = false;
   initSelections();
   if (initialSelections) {
     portalRewards.forEach(function(reward) {
@@ -3176,7 +3197,8 @@ function updateUI() {
     '<div class="reward-cashier-selection">' + chosen.map(s => rewardSelectionName(s) + ' ×' + selections[s.id]).join(' · ') + '</div><div class="reward-type-limit"><strong>' + selCount + ' / ' + rewardTypeLimit + ' TYPES SELECTED</strong><span>' + (rewardTypeLimit === 1 ? 'Two reward types unlock when the community reaches 300 active creators.' : 'Community milestone unlocked.') + '</span></div>';
 
   var redeemButton = document.getElementById('btn-redeem');
-  redeemButton.disabled = !redemptionOpen || totalCost === 0;
+  var termsAccepted = !!(document.getElementById('redemption-terms-accepted') || {}).checked;
+  redeemButton.disabled = !redemptionOpen || totalCost === 0 || !termsAccepted;
   redeemButton.textContent = editingRedemption ? 'SAVE REWARD CHANGES' : 'REDEEM · ' + totalCost + ' PTS';
 }
 
@@ -3251,6 +3273,12 @@ async function editPendingRedemption(requestId) {
 }
 async function redeem() {
   if (!redemptionOpen) { showToast('🔒 Redemption Not Open，Please wait for notification', 'error'); return; }
+  var termsCheckbox = document.getElementById('redemption-terms-accepted');
+  if (!termsCheckbox || !termsCheckbox.checked) {
+    showToast('Please read and agree to the Reward Fulfillment Terms before redeeming.', 'error');
+    if (termsCheckbox) termsCheckbox.focus();
+    return;
+  }
   const totalCost = getTotalCost();
   if (totalCost === 0 || !currentUser) return;
   if (getSelCount() > rewardTypeLimit) { showToast('Too many reward types selected for the current community milestone.', 'error'); return; }
@@ -3340,6 +3368,19 @@ async function redeem() {
       delete rpcBody.p_request_id;
     }
     var wasEditing = !!editingRedemption;
+    var termsResp = await supabaseFetch(SUPABASE_URL + '/rest/v1/rpc/accept_project_redemption_terms', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_project_key: PROJECT_KEY,
+        p_period: currentPeriod,
+        p_request_id: requestId,
+        p_terms_version: 'reward-fulfillment-39d-v1'
+      })
+    });
+    if (!termsResp.ok) {
+      var termsText = await termsResp.text().catch(function() { return ''; });
+      throw new Error(termsText || 'Unable to record your agreement to the reward terms.');
+    }
     var rpcResp = await supabaseFetch(SUPABASE_URL + '/rest/v1/rpc/' + rpcName, {
       method: 'POST',
       body: JSON.stringify(rpcBody)
@@ -3353,6 +3394,7 @@ async function redeem() {
     // Points reserved until admin ships the order
     editingRedemption = null;
     initSelections();
+    if (termsCheckbox) termsCheckbox.checked = false;
     var cancelButton = document.getElementById('btn-cancel-edit');
     if (cancelButton) cancelButton.style.display = 'none';
     await refreshAvailableBalance();
