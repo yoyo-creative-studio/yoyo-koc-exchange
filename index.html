@@ -310,15 +310,24 @@ button,.btn,.tab,.btn-qty,select,input,textarea,a{touch-action:manipulation;-web
 #creator-tab-redeem .btn-qty:disabled{opacity:.35}.qty-value{font-size:18px!important;text-align:center;color:#593547!important}
 #creator-tab-redeem #sel-footer{margin-top:2px!important;padding:11px 12px;border:1px solid #d9c3cf;background:#faf7f9;box-shadow:none}
 #creator-tab-redeem #btn-redeem{min-height:48px;margin-top:12px;font-size:14px!important}
-.redemption-terms{margin-top:16px;padding:15px;border:1px solid rgba(124,92,196,.34);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(247,242,255,.94));color:var(--text);font-size:12px;line-height:1.55}
-.redemption-terms-heading{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:14px;color:var(--pink-dark)}
-.redemption-terms p{margin:6px 0}.redemption-terms ol{margin:7px 0 8px;padding-left:24px}.redemption-terms li{padding:2px 0}.redemption-terms-note{color:var(--text-light)}
-.redemption-terms-consent{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:11px;border:1px solid rgba(126,82,193,.32);border-radius:10px;background:rgba(255,255,255,.76);font-weight:750;cursor:pointer}
-.redemption-terms-consent input{width:18px;height:18px;flex:0 0 auto;margin:1px 0 0;accent-color:#7b55cf}
-html[data-portal-theme="dark"] .redemption-terms{background:linear-gradient(145deg,rgba(52,40,91,.94),rgba(27,25,62,.96));border-color:rgba(202,174,255,.38);color:#f6f1ff}
-html[data-portal-theme="dark"] .redemption-terms-heading{color:#ffe7a0}
-html[data-portal-theme="dark"] .redemption-terms-note{color:#d3c9e8}
-html[data-portal-theme="dark"] .redemption-terms-consent{background:rgba(15,19,47,.72);border-color:rgba(202,174,255,.42);color:#fff}
+.reward-terms-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px}
+.reward-terms-modal[hidden]{display:none}
+.reward-terms-backdrop{position:absolute;inset:0;background:rgba(8,8,24,.7);backdrop-filter:blur(7px)}
+.reward-terms-panel{position:relative;width:min(420px,100%);padding:24px;border:1px solid rgba(255,226,153,.58);border-radius:22px;background:linear-gradient(155deg,#2f2559 0%,#1b193e 62%,#12152f 100%);box-shadow:0 24px 80px rgba(3,4,18,.54),inset 0 1px 0 rgba(255,255,255,.12);color:#f9f7ff;text-align:left}
+.reward-terms-close{position:absolute;right:14px;top:12px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#ddd8f7;font-size:22px;cursor:pointer}
+.reward-terms-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:14px;border-radius:15px;background:linear-gradient(145deg,#ffe7a0,#c89336);box-shadow:0 8px 20px rgba(202,147,54,.24);font-size:24px}
+.reward-terms-panel h2{margin:0 40px 9px 0;color:#fff;font-size:21px;line-height:1.2}
+.reward-terms-panel>p{margin:0 0 14px;color:#d8d2ed;font-size:13px;line-height:1.65}
+.reward-terms-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
+.reward-terms-flow span{padding:9px 5px;border:1px solid rgba(193,175,255,.24);border-radius:10px;background:rgba(255,255,255,.06);color:#f4efff;font-size:11px;font-weight:800;text-align:center}
+.reward-terms-summary{margin:14px 0;padding:12px;border-radius:12px;background:rgba(7,10,30,.42);color:#f9f6ff;font-size:12px;line-height:1.65;white-space:pre-line}
+.reward-terms-note{color:#aaa1c9!important;font-size:11px!important}
+.reward-terms-understand{width:100%;min-height:48px;margin-top:5px;border:1px solid #ffe39a;border-radius:12px;background:linear-gradient(180deg,#ffe7a0,#d5a544);color:#241609;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #78500f}
+html[data-portal-theme="light"] .reward-terms-panel{border-color:#dec9a0;background:linear-gradient(155deg,#fffdf8,#faf3ff);box-shadow:0 24px 70px rgba(45,28,65,.22);color:#29243a}
+html[data-portal-theme="light"] .reward-terms-panel h2{color:#29243a}
+html[data-portal-theme="light"] .reward-terms-panel>p{color:#655c70}
+html[data-portal-theme="light"] .reward-terms-flow span,html[data-portal-theme="light"] .reward-terms-summary{border-color:#e5d8ef;background:#f7f1fb;color:#392e48}
+@media(max-width:420px){.reward-terms-panel{padding:20px 17px}.reward-terms-flow{grid-template-columns:1fr}.reward-terms-flow span{padding:7px}}
 @keyframes redeemAurora{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 @keyframes balanceNumberGlow{0%,100%{transform:translateY(0);text-shadow:0 2px 0 #fff,0 5px 0 #e8bfd5,0 0 14px rgba(126,76,164,.24)}50%{transform:translateY(-2px);text-shadow:0 2px 0 #fff,0 5px 0 #e8bfd5,0 0 24px rgba(126,76,164,.48)}}
 @keyframes balanceTileSweep{0%,48%{left:-55%;opacity:0}58%{opacity:.9}78%,100%{left:130%;opacity:0}}
@@ -1062,19 +1071,22 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
         <div id="redeem-locked-msg" style="display:none;background:#fff3e0;border:1px solid #ffe082;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#e65100;margin-bottom:8px;">
           🔒 Redemption is not open yet<br><span style="font-size:11px;">Please wait for scoring to complete. You will be notified when redemption opens.</span>
         </div>
-        <section class="redemption-terms" aria-labelledby="redemption-terms-title">
-          <div class="redemption-terms-heading"><span aria-hidden="true">⏳</span><strong id="redemption-terms-title">Reward Fulfillment Terms</strong></div>
-          <p>Rewards will be issued within <strong>30 days after the redemption period closes</strong>. Processing normally follows this order:</p>
-          <ol><li>In-game rewards</li><li>Digital gift cards</li><li>Physical merchandise</li></ol>
-          <p class="redemption-terms-note">For physical merchandise, the 30-day period covers processing and dispatch. International transit and customs clearance may require additional time after shipment.</p>
-          <label class="redemption-terms-consent" for="redemption-terms-accepted">
-            <input id="redemption-terms-accepted" type="checkbox" onchange="updateUI()">
-            <span>I have read and agree to these Reward Fulfillment Terms.</span>
-          </label>
-        </section>
         <button class="btn btn-primary" id="btn-redeem" onclick="redeem()" disabled>Confirm Redemption</button>
         <button class="btn" id="btn-cancel-edit" onclick="cancelRedemptionEdit()" style="display:none;margin-top:8px;background:#fff;border:1px solid var(--line);color:var(--pink-dark);">Cancel Editing</button>
         <div id="redeem-status" style="margin-top:10px;font-size:12px;color:var(--text-light);min-height:18px;"></div>
+      </div>
+      <div class="reward-terms-modal" id="reward-terms-modal" hidden>
+        <div class="reward-terms-backdrop" onclick="closeRewardTermsModal()"></div>
+        <section class="reward-terms-panel" role="dialog" aria-modal="true" aria-labelledby="reward-terms-title">
+          <button type="button" class="reward-terms-close" onclick="closeRewardTermsModal()" aria-label="Close">×</button>
+          <div class="reward-terms-icon" aria-hidden="true">⏳</div>
+          <h2 id="reward-terms-title">A quick note before you redeem</h2>
+          <p>Rewards are processed within <strong>30 days after the redemption period closes</strong>.</p>
+          <div class="reward-terms-flow"><span>🎮 In-game rewards</span><span>🎁 Gift cards</span><span>📦 Merchandise</span></div>
+          <p class="reward-terms-note">Merchandise is dispatched within this window. International delivery and customs may take additional time.</p>
+          <div class="reward-terms-summary" id="reward-terms-summary"></div>
+          <button type="button" class="reward-terms-understand" id="reward-terms-understand" onclick="acceptRewardTermsAndRedeem()">I understand</button>
+        </section>
       </div>
 
       <div class="card" id="orders-card" style="display:none;">
@@ -3033,8 +3045,6 @@ function renderOptions(initialSelections) {
   const portalRewards = getPortalRewards();
   container.innerHTML = '';
   document.getElementById('btn-redeem').disabled = true;
-  var termsCheckbox = document.getElementById('redemption-terms-accepted');
-  if (termsCheckbox) termsCheckbox.checked = false;
   initSelections();
   if (initialSelections) {
     portalRewards.forEach(function(reward) {
@@ -3197,8 +3207,7 @@ function updateUI() {
     '<div class="reward-cashier-selection">' + chosen.map(s => rewardSelectionName(s) + ' ×' + selections[s.id]).join(' · ') + '</div><div class="reward-type-limit"><strong>' + selCount + ' / ' + rewardTypeLimit + ' TYPES SELECTED</strong><span>' + (rewardTypeLimit === 1 ? 'Two reward types unlock when the community reaches 300 active creators.' : 'Community milestone unlocked.') + '</span></div>';
 
   var redeemButton = document.getElementById('btn-redeem');
-  var termsAccepted = !!(document.getElementById('redemption-terms-accepted') || {}).checked;
-  redeemButton.disabled = !redemptionOpen || totalCost === 0 || !termsAccepted;
+  redeemButton.disabled = !redemptionOpen || totalCost === 0;
   redeemButton.textContent = editingRedemption ? 'SAVE REWARD CHANGES' : 'REDEEM · ' + totalCost + ' PTS';
 }
 
@@ -3271,14 +3280,39 @@ async function editPendingRedemption(requestId) {
     showToast(error.message, 'error');
   }
 }
-async function redeem() {
+function closeRewardTermsModal() {
+  var modal = document.getElementById('reward-terms-modal');
+  if (modal) modal.hidden = true;
+}
+
+function redeem() {
   if (!redemptionOpen) { showToast('🔒 Redemption Not Open，Please wait for notification', 'error'); return; }
-  var termsCheckbox = document.getElementById('redemption-terms-accepted');
-  if (!termsCheckbox || !termsCheckbox.checked) {
-    showToast('Please read and agree to the Reward Fulfillment Terms before redeeming.', 'error');
-    if (termsCheckbox) termsCheckbox.focus();
-    return;
+  const totalCost = getTotalCost();
+  if (totalCost === 0 || !currentUser) return;
+  if (getSelCount() > rewardTypeLimit) { showToast('Too many reward types selected for the current community milestone.', 'error'); return; }
+  if (totalCost > getRedemptionBudget()) { showToast('Insufficient points', 'error'); return; }
+  var chosen = REWARDS.filter(function(reward) { return selections[reward.id] > 0; });
+  var oldTotal = editingRedemption ? editingRedemption.oldTotal : 0;
+  var summary = chosen.map(function(reward) { return rewardSelectionName(reward) + ' ×' + selections[reward.id] + ' · ' + (reward.cost * selections[reward.id]) + ' pts'; }).join('\n');
+  if (editingRedemption) summary += '\nPrevious total: ' + oldTotal + ' pts · Difference: ' + (totalCost - oldTotal >= 0 ? '+' : '') + (totalCost - oldTotal) + ' pts';
+  summary += '\nTotal: ' + totalCost + ' pts';
+  var summaryEl = document.getElementById('reward-terms-summary');
+  if (summaryEl) summaryEl.textContent = summary;
+  var modal = document.getElementById('reward-terms-modal');
+  if (modal) {
+    modal.hidden = false;
+    var understandButton = document.getElementById('reward-terms-understand');
+    if (understandButton) understandButton.focus();
   }
+}
+
+async function acceptRewardTermsAndRedeem() {
+  closeRewardTermsModal();
+  await submitRewardRedemption();
+}
+
+async function submitRewardRedemption() {
+  if (!redemptionOpen) { showToast('🔒 Redemption Not Open，Please wait for notification', 'error'); return; }
   const totalCost = getTotalCost();
   if (totalCost === 0 || !currentUser) return;
   if (getSelCount() > rewardTypeLimit) { showToast('Too many reward types selected for the current community milestone.', 'error'); return; }
@@ -3341,16 +3375,7 @@ async function redeem() {
       };
     });
 
-    var summary = chosen.map(function(opt) { return '• ' + rewardSelectionName(opt) + ' ×' + selections[opt.id] + ' = ' + (opt.cost * selections[opt.id]) + ' pts'; }).join('\n');
     var oldTotal = editingRedemption ? editingRedemption.oldTotal : 0;
-    var confirmationTitle = editingRedemption ? 'Replace your pending reward selection?' : 'Confirm redemption?';
-    var differenceText = editingRedemption ? '\nPrevious total: ' + oldTotal + ' pts\nDifference: ' + (totalCost - oldTotal >= 0 ? '+' : '') + (totalCost - oldTotal) + ' pts' : '';
-    if (!confirm(confirmationTitle + '\n\n' + summary + '\n\nNew total: ' + totalCost + ' pts' + differenceText + '\nRemaining balance: ' + (editBudget - totalCost) + ' pts' + (editingRedemption ? '\n\nThis replaces your entire pending selection.' : ''))) {
-      btn.disabled = false;
-      btn.textContent = editingRedemption ? 'Save Reward Changes' : 'Confirm Redemption';
-      return;
-    }
-
     var requestId = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : (currentUser.uid + '-' + Date.now() + '-' + Math.random().toString(16).slice(2));
     var rpcName = editingRedemption ? 'edit_project_pending_redemption' : 'redeem_project_points';
     var rpcBody = {
@@ -3394,7 +3419,6 @@ async function redeem() {
     // Points reserved until admin ships the order
     editingRedemption = null;
     initSelections();
-    if (termsCheckbox) termsCheckbox.checked = false;
     var cancelButton = document.getElementById('btn-cancel-edit');
     if (cancelButton) cancelButton.style.display = 'none';
     await refreshAvailableBalance();
