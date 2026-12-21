@@ -1064,9 +1064,9 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
         </div>
         <section class="redemption-terms" aria-labelledby="redemption-terms-title">
           <div class="redemption-terms-heading"><span aria-hidden="true">⏳</span><strong id="redemption-terms-title">Reward Fulfillment Terms</strong></div>
-          <p>Rewards will be issued within <strong>39 days after the redemption period closes</strong>. Processing normally follows this order:</p>
+          <p>Rewards will be issued within <strong>30 days after the redemption period closes</strong>. Processing normally follows this order:</p>
           <ol><li>In-game rewards</li><li>Digital gift cards</li><li>Physical merchandise</li></ol>
-          <p class="redemption-terms-note">For physical merchandise, the 39-day period covers processing and dispatch. International transit and customs clearance may require additional time after shipment.</p>
+          <p class="redemption-terms-note">For physical merchandise, the 30-day period covers processing and dispatch. International transit and customs clearance may require additional time after shipment.</p>
           <label class="redemption-terms-consent" for="redemption-terms-accepted">
             <input id="redemption-terms-accepted" type="checkbox" onchange="updateUI()">
             <span>I have read and agree to these Reward Fulfillment Terms.</span>
@@ -3374,7 +3374,7 @@ async function redeem() {
         p_project_key: PROJECT_KEY,
         p_period: currentPeriod,
         p_request_id: requestId,
-        p_terms_version: 'reward-fulfillment-39d-v1'
+        p_terms_version: 'reward-fulfillment-30d-v2'
       })
     });
     if (!termsResp.ok) {
