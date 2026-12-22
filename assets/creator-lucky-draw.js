@@ -432,7 +432,7 @@
     {question:'When should you submit monthly work links?',options:['Any day','After submissions officially open','After rewards arrive','Before publishing']},
     {question:'How many valid works unlock the Continuous Creation Reward?',options:['5','10','15','20']},
     {question:'What happens to unused points?',options:['They expire','They carry over','They become diamonds','They are donated']},
-    {question:'Which digital gift cards are available?',options:['Steam only','Google Play, Apple, or Razer Gold','Amazon only','PlayStation only']}
+    {question:'Which digital gift cards are available?',options:['Steam only','Google Play, Amazon, Steam Wallet Code, or Razer Gold','Amazon only','PlayStation only']}
   ]});};
   window.toggleLuckyDrawRecords=function(force){
     var panel=document.getElementById('lucky-records');
