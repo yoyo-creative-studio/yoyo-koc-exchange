@@ -363,7 +363,7 @@
   window.previewDrawResult=function(position){var prize=prizes.find(function(item){return item.pos===Number(position);})||prizes[2];showDrawResult(prize);};
   window.setCreatorLuckyDrawServerState=function(state){
     state=state||{};var claims=state.claims||{};
-    currentState.workCount=Math.max(0,Number(state.work_count)||currentState.workCount);
+    currentState.workCount=Math.max(0,Number(state.work_count)||0);
     currentState.submittedWorkCount=Math.max(currentState.workCount,Number(state.submitted_work_count)||0);
     currentState.reviewFinal=state.review_final===true;
     currentState.tier=String(state.tier||currentState.tier||'certified').toLowerCase();
