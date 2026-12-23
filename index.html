@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-23.mixed-rewards">
+<meta name="portal-build" content="2026-12-23.winter-window">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -1157,15 +1157,18 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
       </div>
 
       <div class="card" id="winter-event-card">
-        <div class="card-title">❄️ Winter Special Event <span style="background:#4f77d9;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;">Up to +10 pts</span></div>
-        <div style="background:#eef5ff;border:1.5px solid #91afea;border-radius:10px;padding:11px;font-size:12px;margin-bottom:12px;color:#25467f;line-height:1.7;">
-          Submit eligible works published from <strong>December 20-31, 2026 (UTC-7)</strong>.<br>
-          These works will be reviewed together with your <strong>January 2027</strong> submissions and settled in February. Event points are calculated separately from the normal 20/40 content-point cap and are capped at <strong>10 points</strong>.
+        <div class="card-title">❄️ Winter Special Event</div>
+        <div id="winter-event-info">
+          <p>Eligible posts must be published from <strong>December 20–31, 2026 (UTC−7)</strong>.</p>
+          <p>Submit links here during the <strong>January 2027</strong> submission window. We’ll review them with January works and award points in February.</p>
+          <p>Earn up to <strong>10 bonus points</strong> outside the regular 20/40-point content cap.</p>
         </div>
-        <label>🔗 Winter Event Post Links</label>
-        <textarea id="winter-event-links" rows="5" placeholder="Paste one public post link per line"></textarea>
-        <button class="btn btn-primary" id="btn-winter-event-submit" onclick="submitWinterEvent()" style="margin-top:8px;">❄️ Submit Winter Event Works</button>
-        <div id="winter-event-status" style="margin-top:8px;font-size:12px;color:var(--text-light);text-align:center;min-height:18px;"></div>
+        <div id="winter-event-status" role="status">🔒 Submissions closed. Save your links for the January 2027 submission window.</div>
+        <div id="winter-event-form" hidden>
+          <label for="winter-event-links">🔗 Winter Event Post Links</label>
+          <textarea id="winter-event-links" disabled rows="5" placeholder="Paste one public post link per line"></textarea>
+          <button class="btn btn-primary" id="btn-winter-event-submit" disabled onclick="submitWinterEvent()">❄️ Submit Winter Event Works</button>
+        </div>
       </div>
     </div>
 
@@ -1949,6 +1952,8 @@ async function fetchCurrentCampaignAccess() {
     var cfg = data[0];
     if (cfg.project_id) window.ACTIVE_PROJECT_ID = cfg.project_id;
   return {
+    period: cfg.period,
+    active: cfg.is_active === true && cfg.is_current_period === true,
     submissionsOpen: isFeatureWindowOpen(cfg.submissions_open, cfg.submissions_close_at),
     redemptionOpen: isFeatureWindowOpen(cfg.redemption_open, cfg.redemption_close_at),
     submissionsCloseAt: cfg.submissions_close_at || null,
@@ -2487,16 +2492,8 @@ function initSubmitTab() {
   var discordEl = document.getElementById('submit-discord');
   if (discordEl) discordEl.value = currentUser.discord_name || '';
   var serverEl = document.getElementById('submit-server');
-  var winterButton = document.getElementById('btn-winter-event-submit');
-  var winterStatus = document.getElementById('winter-event-status');
-  var winterOpen = currentPeriod === '2027-01' && isSubmissionsOpen;
-  if (winterButton) {
-    winterButton.disabled = !winterOpen;
-    winterButton.textContent = winterOpen ? '❄️ Submit Winter Event Works' : '🔒 Opens with January Submissions';
-  }
-  if (winterStatus && !winterOpen) {
-    winterStatus.textContent = currentPeriod === '2027-01' ? 'January submissions are not open yet.' : 'Submit these works when the January 2027 submission period opens.';
-  }
+  setWinterFormOpen(currentPeriod === '2027-01' && isSubmissionsOpen &&
+    window._winterCampaignActive === true && isFeatureWindowOpen(true, window._submissionsCloseAt));
   if (serverEl && currentUser.server && !serverEl.value) {
     serverEl.value = currentUser.server;
   }
@@ -2581,13 +2578,15 @@ function showDashboard() {
   // Fetch campaign config (manual switches + automatic UTC close times)
   (async function() {
     try {
+      window._winterCampaignActive = false;
       await loadRewardOptions();
-      var r = await supabaseFetch(SUPABASE_URL + '/rest/v1/campaign_config?period=eq.' + currentPeriod + '&select=submissions_open,redemption_open,submissions_close_at,redemption_close_at');
+      var r = await supabaseFetch(SUPABASE_URL + '/rest/v1/campaign_config?period=eq.' + currentPeriod + '&select=submissions_open,redemption_open,submissions_close_at,redemption_close_at,is_active,is_current_period');
       if (r.ok) {
         var d = await r.json();
         if (d && d.length > 0) {
           var cfg = d[0];
           redemptionOpen = isFeatureWindowOpen(cfg.redemption_open, cfg.redemption_close_at);
+          window._winterCampaignActive = cfg.is_active === true && cfg.is_current_period === true;
           window._submissionsOpen = isFeatureWindowOpen(cfg.submissions_open, cfg.submissions_close_at);
           window._submissionsCloseAt = cfg.submissions_close_at || null;
           window._redemptionCloseAt = cfg.redemption_close_at || null;
@@ -4776,11 +4775,27 @@ async function submitShowcase() {
   btn.textContent = '✨ Submit Bonus Post';
 }
 
+function setWinterFormOpen(open) {
+  var form = document.getElementById('winter-event-form');
+  var status = document.getElementById('winter-event-status');
+  if (!form || !status) return;
+  form.hidden = !open;
+  document.getElementById('winter-event-links').disabled = !open;
+  document.getElementById('btn-winter-event-submit').disabled = !open;
+  status.textContent = open ? '' : currentPeriod < '2027-01'
+    ? '🔒 Submissions closed. Save your links for the January 2027 submission window.'
+    : '🔒 Winter Event submissions are closed.';
+}
+
 async function submitWinterEvent() {
   var linksEl = document.getElementById('winter-event-links');
   var status = document.getElementById('winter-event-status');
   var btn = document.getElementById('btn-winter-event-submit');
-  if (!linksEl || !status || !btn) return;
+  if (!linksEl || !status || !btn || btn.disabled || linksEl.disabled) return;
+  if (currentPeriod !== '2027-01' || !isFeatureWindowOpen(window._submissionsOpen, window._submissionsCloseAt)) {
+    setWinterFormOpen(false);
+    return;
+  }
   var validation = validateSubmissionLinks(linksEl.value);
   if (!validation.links.length) { status.textContent = '❌ Paste at least one public post link'; status.style.color = '#e74c3c'; return; }
   if (validation.invalid.length) { status.textContent = '❌ Fix invalid links before submitting'; status.style.color = '#e74c3c'; return; }
@@ -4790,7 +4805,10 @@ async function submitWinterEvent() {
   status.textContent = '';
   try {
     var access = await fetchCurrentCampaignAccess();
-    if (!access.submissionsOpen || currentPeriod !== '2027-01') throw new Error('Winter Event submission opens with the January 2027 submission period.');
+    if (!access.active || access.period !== '2027-01' || !access.submissionsOpen || currentPeriod !== '2027-01') {
+      setWinterFormOpen(false);
+      return;
+    }
     var resp = await supabaseFetch(SUPABASE_URL + '/rest/v1/rpc/submit_project_creator_winter_event', {
       method: 'POST',
       body: JSON.stringify({
@@ -4804,6 +4822,10 @@ async function submitWinterEvent() {
     });
     if (!resp.ok) {
       var errorText = (await resp.text()).toLowerCase();
+      if (errorText.includes('winter event submissions closed')) {
+        setWinterFormOpen(false);
+        return;
+      }
       if (errorText.indexOf('winter event already submitted') >= 0) throw new Error('You already submitted your Winter Event works.');
       throw new Error(errorText.substring(0, 160));
     }
@@ -4816,7 +4838,7 @@ async function submitWinterEvent() {
     status.textContent = '❌ ' + error.message;
     status.style.color = '#e74c3c';
   } finally {
-    btn.disabled = false;
+    btn.disabled = linksEl.disabled;
     btn.textContent = '❄️ Submit Winter Event Works';
   }
 }
@@ -5835,6 +5857,28 @@ html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-repo
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 <script src="assets/starfield.js?v=20261217-nebula"></script>
 
+<style id="winter-event-theme">
+#step-dashboard #creator-tab-submit #winter-event-card {
+  --winter-bg:#202b49; --winter-line:#6787bd; --winter-text:#eef4ff; --winter-accent:#ffdc91;
+}
+html[data-portal-theme="light"] #step-dashboard #creator-tab-submit #winter-event-card {
+  --winter-bg:#eef5ff; --winter-line:#9bb9e8; --winter-text:#243f6b; --winter-accent:#103c84;
+}
+#step-dashboard #creator-tab-submit #winter-event-info {
+  background:var(--winter-bg)!important; border:1px solid var(--winter-line); border-radius:12px;
+  padding:14px; font-size:14px; line-height:1.55;
+}
+#step-dashboard #creator-tab-submit #winter-event-info p { color:var(--winter-text)!important; margin:0 }
+#step-dashboard #creator-tab-submit #winter-event-info p + p { margin-top:9px }
+#step-dashboard #creator-tab-submit #winter-event-info strong { color:var(--winter-accent)!important }
+#step-dashboard #creator-tab-submit #winter-event-status:not(:empty) {
+  background:var(--winter-bg)!important; color:var(--winter-text)!important;
+  border-left:4px solid var(--winter-line); border-radius:6px; margin:12px 0 0;
+  padding:10px 12px; font-size:13px; font-weight:650; line-height:1.5;
+}
+#step-dashboard #winter-event-form[hidden] { display:none!important }
+#step-dashboard #winter-event-form { margin-top:12px }
+</style>
 </body>
 </html>
  
