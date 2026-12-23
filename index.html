@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-23.reward-history">
+<meta name="portal-build" content="2026-12-23.snail-progress">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -233,7 +233,16 @@ a{color:var(--pink-dark)}
 .submission-progress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:800}
 .submission-progress-track{height:10px;margin-top:9px;background:#fff;border:2px solid var(--line);overflow:hidden}
 .submission-progress-fill{height:100%;background:linear-gradient(90deg,var(--hot),var(--purple))}
-.submission-progress-track.cc-snail-track{position:relative;margin-top:25px;overflow:visible}
+#cc-work-progress:not(:empty){margin:0 0 12px;padding:13px 14px;border-radius:10px;border:1px solid #76659c;background:linear-gradient(110deg,#292140,#201e36);color:#fff;font-size:12px;line-height:1.5}
+#cc-work-progress .cc-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;flex-wrap:wrap}
+#cc-work-progress .cc-heading strong{color:#ffd88d;font-variant-numeric:tabular-nums}
+#cc-work-progress .cc-note{color:#e4dbf8;font-size:12px;margin-top:16px}
+#cc-work-progress .submission-progress-track.cc-snail-track{position:relative;margin-top:30px!important;overflow:visible!important;height:8px!important;border-radius:8px;background:#100e20!important}
+#cc-work-progress .submission-progress-fill{border-radius:inherit;background:linear-gradient(90deg,#9c7eff,#ed8fc8,#ffcf79)!important}
+#cc-work-progress .cc-snail-marker{display:block!important;max-width:none;max-height:none}
+html[data-portal-theme="light"] #cc-work-progress:not(:empty){background:#f6f2ff;border-color:#c3b2e6;color:#30234b}
+html[data-portal-theme="light"] #cc-work-progress .cc-heading strong{color:#784118}
+html[data-portal-theme="light"] #cc-work-progress .cc-note{color:#594979}
 .cc-snail-marker{position:absolute;z-index:2;top:50%;width:42px;height:40px;object-fit:contain;pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(80,36,63,.28));transform:translate(-50%,-72%);transition:left .35s ease}
 .submission-records{display:grid;gap:10px;margin-top:14px}
 .submission-record-card{padding:13px;background:var(--paper);border:3px solid var(--line);box-shadow:4px 4px 0 rgba(185,47,114,.32)}
@@ -1172,6 +1181,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
         <div id="display-tier" class="mission-tier-path"></div>
         <section id="creator-lucky-draw" class="creator-lucky-draw" aria-label="Monthly creator missions and lucky draw">
           <div id="lucky-claim-effects" class="lucky-claim-effects" aria-hidden="true"></div>
+          <section id="cc-work-progress" aria-live="polite" aria-label="Continuous Creation"></section>
           <div id="lucky-activity-status" class="lucky-activity-status"></div>
           <div class="lucky-draw-topline"><span class="lucky-draw-kicker">MONTHLY CREATOR MISSIONS</span><div class="lucky-draw-actions"><button class="lucky-record-button" type="button" onclick="toggleLuckyDrawRecords()">↺ <span>MY DRAW HISTORY</span></button><span class="lucky-draw-chances">🎟 <strong id="lucky-ticket-count">0</strong></span></div></div>
           <div class="lucky-draw-layout">
@@ -2186,12 +2196,21 @@ function getCreatorMissionPeriod() {
   return currentPeriod < '2026-12' ? '2026-12' : currentPeriod;
 }
 
+var missionRefreshGeneration = 0;
 window.refreshCreatorLuckyDrawState = async function() {
   if (!creatorAuthSession || !currentPeriod || typeof window.setCreatorLuckyDrawServerState !== 'function') return;
   try {
+    var generation = ++missionRefreshGeneration;
+    var session = creatorAuthSession;
+    var period = getCreatorMissionPeriod();
     var result = await window.creatorLuckyDrawRequest('state');
-    window.setCreatorLuckyDrawServerState(result.state || {});
+    if (generation !== missionRefreshGeneration || session !== creatorAuthSession || period !== getCreatorMissionPeriod()) return;
+    if (!result.state) throw new Error('Missing mission progress');
+    window.setCreatorLuckyDrawServerState(result.state);
   } catch (error) {
+    if (generation !== missionRefreshGeneration || session !== creatorAuthSession || period !== getCreatorMissionPeriod()) return;
+    var progress = document.getElementById('cc-work-progress');
+    if (progress) progress.innerHTML = 'Progress unavailable. <button type="button" class="btn" onclick="refreshCreatorLuckyDrawState()">Retry</button>';
     console.error('Creator lucky draw state failed:', error);
   }
 };
@@ -5795,7 +5814,7 @@ body #step-dashboard .tab{
 </style>
 <link rel="stylesheet" href="assets/creator-portal-layout.css?v=20261217-starry-v2">
 <link rel="stylesheet" href="assets/creator-access.css?v=20261217-starry-night">
-<script src="assets/creator-lucky-draw.js?v=20261222-missions"></script>
+<script src="assets/creator-lucky-draw.js?v=20261223-snail"></script>
 <style id="creator-portal-light-final-overrides">
 html[data-portal-theme="light"] body:has(#step-dashboard) { background:#f6f7f9 !important; color:#1f2430 !important; }
 html[data-portal-theme="light"] body #step-dashboard :is(.card,.banner,.submission-item,.submission-record-card,.submission-stat-card,.reward-row,#creator-feedback-card,#showcase-card,.mission-card,.reward-event-card,.mission-tier-path) { background:#fff !important; color:#1f2430 !important; border-color:#e6e8ee !important; box-shadow:0 12px 30px rgba(31,36,48,.08) !important; }

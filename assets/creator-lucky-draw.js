@@ -299,6 +299,24 @@
     window.renderCreatorLuckyDraw(target,currentState.tier,currentState.period,{submissionsOpen:false,rewardsOpen:true,reviewFinal:true,submittedWorkCount:target});
     var task=document.querySelector('.lucky-task.final-tier');if(task)task.scrollIntoView({behavior:'smooth',block:'center'});
   };
+  function renderContinuousProgress(state){
+    var progress=document.getElementById('cc-work-progress');
+    if(!progress)return;
+    var final=state.reviewFinal&&!state.access.submissionsOpen;
+    var count=final?state.workCount:state.submittedWorkCount;
+    var percent=Math.min(100,count*100/15);
+    var note=final
+      ? state.submittedWorkCount+' unique links submitted · '+count+' valid after review. '+
+        (count>=15?'Goal reached.':(15-count)+' more valid works needed.')
+      : count+' unique links submitted. Only reviewed works count toward the reward.';
+    var month=/^\d{4}-\d{2}$/.test(state.period)?state.period+' · ':'';
+    progress.innerHTML='<div class="cc-heading"><span>Continuous Creation</span><strong>'+count+' / 15 '+(final?'valid':'submitted')+'</strong></div>'+
+      '<div class="submission-progress-track cc-snail-track" role="progressbar" aria-label="'+(final?'Valid works':'Submitted links')+'" aria-valuemin="0" aria-valuemax="15" aria-valuenow="'+Math.min(count,15)+'">'+
+      '<div class="submission-progress-fill" style="width:'+percent+'%"></div>'+
+      '<img class="cc-snail-marker" src="assets/yoyo-snail-logo.webp" alt="" style="left:clamp(21px,'+percent+'%,calc(100% - 21px))"></div>'+
+      '<div class="cc-note">'+month+note+'</div>';
+  }
+
   window.renderCreatorLuckyDraw=function(workCount,tier,period,access){
     var root=document.getElementById('creator-lucky-draw');
     if(!root)return;
@@ -309,6 +327,7 @@
     access=access||{};
     var previousServerState=currentState.serverManaged&&currentState.period===(period||'monthly')?currentState:null;var annualEngagement=currentState.annualEngagement;
     currentState={workCount:workCount,submittedWorkCount:Math.max(workCount,Number(access.submittedWorkCount)||0),reviewFinal:access.reviewFinal===true,tier:tier,period:period||'monthly',access:{submissionsOpen:access.submissionsOpen===true,rewardsOpen:access.rewardsOpen===true,submissionsCloseAt:access.submissionsCloseAt||null,rewardsCloseAt:access.rewardsCloseAt||null,submittedWorkCount:Math.max(workCount,Number(access.submittedWorkCount)||0),reviewFinal:access.reviewFinal===true},claimed:previousServerState?previousServerState.claimed:readClaims(period||'monthly'),records:previousServerState?previousServerState.records:readDraws(period||'monthly'),ticketBalance:previousServerState?previousServerState.ticketBalance:null,serverManaged:Boolean(previousServerState),annualEngagement:annualEngagement};
+    renderContinuousProgress(currentState);
     var finalTier=highestMissionTier(workCount);var finalIndex=thresholds.indexOf(finalTier);var finalTickets=finalIndex>=0?tierTicketCounts[finalIndex]:0;
     if(workCount<15)currentState.claimed.continuous=false;
     if(tier!=='platinum'&&tier!=='gold')currentState.claimed.tier=false;
