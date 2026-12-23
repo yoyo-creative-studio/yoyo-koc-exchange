@@ -2,7 +2,7 @@
 <html lang="en" data-portal-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="portal-build" content="2026-12-22.missions">
+<meta name="portal-build" content="2026-12-23.reward-history">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <title>💗 Yoyo Town · Creator Portal</title>
 <style>
@@ -50,6 +50,7 @@
   .tracking-box { margin-top: 7px; padding: 9px; border-radius: 9px; background: #e3f2fd; color: #0d47a1; font-size: 11px; line-height: 1.6; word-break: break-all; }
   .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
   .badge-pending { background: #fff3e0; color: #e65100; }
+  .badge-recorded { background: #e9e7ff; color: #443a87; }
   .badge-shipped { background: #e8f5e9; color: #2e7d32; }
   .banner { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px; text-align: center; }
   .banner a { color: var(--pink-dark); text-decoration: none; font-weight: 600; }
@@ -3507,10 +3508,7 @@ async function loadOrders() {
       if (o.status === 'refunded') {
         return '<div class="order-item"><strong>' + esc(o.option_name) + '</strong> · ' + esc(o.period) + '<div class="order-meta"><span class="badge badge-cancelled">Refunded · ' + Number(o.points_spent) + ' pts returned</span></div><div class="reward-status-note">Gift card out of stock. Choose a new reward during the next open redemption period.</div></div>';
       }
-      var fulfillment = fulfillmentMap[String(o.id)];
-      var rewardSent = Boolean(fulfillment && ['delivered','shipped','ready'].includes(fulfillment.fulfillment_status));
-      var statusClass = rewardSent ? 'badge-shipped' : o.status === 'cancelled' ? 'badge-cancelled' : 'badge-pending';
-      var statusLabel = fulfillmentUnavailable ? 'Status temporarily unavailable' : rewardSent ? 'Completed · Reward sent' : o.status === 'pending' ? 'Pending · Awaiting admin review' : o.status === 'cancelled' ? 'Cancelled · Not processed' : 'Processing · Admin preparing reward';
+      var status = creatorOrderStatus(o, fulfillmentMap[String(o.id)], fulfillmentUnavailable);
       var displayName = o.option_name || o.option_type;
       if (displayName === '🎁 新人入职周边' || displayName === '🎁 New Creator Welcome Gift') displayName = '🎁 New Creator Welcome Gift';
       if (/^CC:\d{4}-\d{2}$/i.test(displayName)) displayName = '🏆 Continuous Creation Reward';
@@ -3529,9 +3527,9 @@ async function loadOrders() {
         (Number(o.points_spent) > 0 ? '<span>' + o.points_spent + ' pts</span>' : '') +
         '</div>' +
         '<div class="order-meta">' +
-        '<span class="badge ' + statusClass + '">' + statusLabel + '</span>' +
+        '<span class="badge ' + status.badge + '">' + status.label + '</span>' +
         ' · ' + esc(orderMonth || '') + ' · ' + new Date(o.created_at).toLocaleDateString() +
-        '</div>' + (fulfillmentUnavailable ? '<div class="reward-status-card"><div class="reward-status-note">Reward status could not be verified. Please try again later.</div></div>' : renderCreatorFulfillment(rewardSent ? fulfillment : null, o)) + editButton + '</div>';
+        '</div>' + status.details + editButton + '</div>';
     }).join('');
   } catch(e) {
     console.error('loadOrders error:', e);
@@ -3563,10 +3561,41 @@ function creatorFacingRewardText(value) {
     .replace(/新人周边礼物/g, 'New Creator Welcome Gift');
 }
 
-function renderCreatorFulfillment(row, order) {
-  if (!row) {
-    return '<div class="reward-status-card"><div class="reward-status-title"><span>⏳ Reward Status</span><span>Processing</span></div><div class="reward-status-note">Your request has been received. Fulfillment details will appear here after the admin publishes them.</div></div>';
+function creatorOrderStatus(order, row, unavailable) {
+  function notice(label, note, badge) {
+    return {
+      label: label,
+      badge: badge || 'badge-recorded',
+      details: note ? '<div class="reward-status-card"><div class="reward-status-note">' + esc(note) + '</div></div>' : ''
+    };
   }
+  if (order.status === 'cancelled') return notice('Cancelled · Not processed', '', 'badge-cancelled');
+  if (unavailable) return notice('Status temporarily unavailable', 'Reward status could not be verified. Please try again later.');
+
+  // Only published fulfillment details can confirm delivery or expose a gift code.
+  var support = 'If you need help, contact the Creator Program team about order #' + order.id + '.';
+  if (row && row.reward_type !== order.option_type) return notice('Details unavailable', support);
+  if (row && row.reward_type === 'merch' && row.fulfillment_status === 'undeliverable') {
+    return { label: 'Shipping unavailable', badge: 'badge-cancelled', details: renderCreatorFulfillment(row, order) };
+  }
+  if (row && ['delivered','shipped','ready'].includes(row.fulfillment_status)) {
+    if (row.reward_type === 'gplay' && (!Array.isArray(row.gift_codes) || !row.gift_codes.some(function(code) { return typeof code === 'string' && code.trim(); }))) {
+      return notice('Code unavailable', 'No code is available in the portal. ' + support);
+    }
+    return { label: 'Completed · Reward sent', badge: 'badge-shipped', details: renderCreatorFulfillment(row, order) };
+  }
+  if (!row && order.status === 'shipped') {
+    if (order.option_type === 'diamonds') {
+      return notice('Marked sent · In-game', 'If you already received this reward, no action is needed. Otherwise, please contact the Creator Program team about order #' + order.id + '.');
+    }
+    if (order.option_type === 'gplay') return notice('Code not published', 'No code has been posted here for this order. ' + support);
+    return notice('Shipping details unavailable', support);
+  }
+  if (order.status === 'pending') return notice('Pending · Awaiting admin review', '', 'badge-pending');
+  return notice('Processing · Admin preparing reward', 'Fulfillment details will appear here after the admin publishes them.', 'badge-pending');
+}
+
+function renderCreatorFulfillment(row, order) {
   if (row.reward_type === 'gplay') {
     var giftCardText = String(row.reward_note || '') + ' ' + String((order && order.option_name) || '') + ' ' + String((order && order.reward_amount) || '');
     var giftCardLabel = /steam/i.test(giftCardText) ? 'Steam Wallet Code' : /amazon/i.test(giftCardText) ? 'Amazon Gift Card' : /razer\s*gold/i.test(giftCardText) ? 'Razer Gold' : /apple/i.test(giftCardText) ? 'Apple Gift Card' : 'Google Play';
