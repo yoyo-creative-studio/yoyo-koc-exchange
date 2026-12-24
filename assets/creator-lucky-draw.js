@@ -180,10 +180,10 @@
     var status=String(state.status||'not_submitted');
     var released=state.released!==false;
     var approved=status==='approved';var claimed=approved&&state.claimed===true;var pending=status==='pending';
-    var label=!released?'LOCKED · JANUARY':claimed?'REWARDS CLAIMED':approved?'CLAIM REWARDS':pending?'UNDER REVIEW':'SHARE REPORT';
+    var label=!released?'LOCKED':claimed?'REWARDS CLAIMED':approved?'CLAIM REWARDS':pending?'UNDER REVIEW':'SHARE REPORT';
     var action=!released?'':approved&&!claimed?'claimAnnualShareReward()':!pending&&!claimed?'openAnnualShareSubmission()':'';
     var showBonus=(!approved&&!pending)||state.platform==='TikTok';
-    var note=!released?'Opens in January 2027':claimed?'Claim recorded':approved?'Your post was approved. Claim below.':pending?'Return here after approval':'Share anywhere for the card. TikTok adds 2 draw tickets.';
+    var note=!released?(state.opening?'Opens '+state.opening:'Yearbook reservation required'):claimed?'Claim recorded':approved?'Your post was approved. Claim below.':pending?'Return here after approval':'Share anywhere for the card. TikTok adds 2 draw tickets.';
     var bonus=showBonus?'<article class="annual-share-bonus"><span class="annual-share-bonus-chip">TIKTOK ONLY</span><b>🎟 ×2</b><span>EXTRA DRAW TICKETS</span></article>':'';
     return '<section class="annual-share-mission'+(claimed?' complete':approved?' claimable':pending?' pending':'')+'">'+
       '<div class="annual-share-mission-head"><span>2026 YEARBOOK</span><div><strong>SHARE YOUR ANNUAL REPORT</strong><small>'+note+'</small></div></div>'+

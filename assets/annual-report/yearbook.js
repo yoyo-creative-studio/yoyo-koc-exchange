@@ -1068,7 +1068,7 @@ async function loadReport() {
       const { sampleReport } = await import('./yearbook-sample.js');
       hydrateReport(sampleReport(params.get('sample')));
     } else {
-      if (Date.now() < Date.parse('2027-01-01T08:00:00.000Z')) throw new Error('The 2026 Creator Yearbook opens in January 2027.');
+      if (Date.now() < Date.parse('2027-01-05T15:00:00.000Z')) throw new Error('The 2026 Creator Yearbook opens Jan 5, 2027 at 8:00 AM (UTC−7).');
       hydrateReport(await creatorRequest('annual_report'));
     }
   } catch (error) {

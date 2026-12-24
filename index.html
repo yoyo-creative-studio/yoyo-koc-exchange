@@ -999,7 +999,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
     </div>
     <section id="annual-report-reservation" class="annual-report-reservation" aria-live="polite">
       <div class="annual-report-reservation-copy">
-        <div class="annual-report-reservation-meta">COMING JANUARY 2027</div>
+        <div class="annual-report-reservation-meta" aria-live="off">2026 CREATOR YEARBOOK</div>
         <h2>Your 2026 Creator Yearbook</h2>
         <p>Your works. Your milestones. Your year with us.</p>
         <div class="annual-report-reservation-action">
@@ -2549,8 +2549,10 @@ function initSubmitTab() {
 
 function showDashboard() {
   loadCommunityMilestone();
+  clearTimeout(yearbookTimer);
   annualReportReserved = false;
-  annualReportShareState = { released:false, viewed:false, shareStatus:'locked', order:null };
+  annualReportShareState = normalizeAnnualReportShareState({ claim:{ status:'locked' } });
+  document.querySelector('.annual-report-reservation-meta').textContent = '2026 CREATOR YEARBOOK';
   document.getElementById('annual-report-returning-hub').hidden = true;
   document.querySelector('.annual-report-reservation-action').style.display = 'flex';
   document.getElementById('annual-share-link').value = '';
@@ -2668,6 +2670,7 @@ function renderAnnualReportReservation(reserved, reservationsOpen) {
   var status = document.getElementById('annual-report-reservation-status');
   if (!button || !status) return;
   annualReportReserved = reserved === true;
+  clearTimeout(yearbookTimer);
   updateAnnualVoteProgress();
   if (annualReportShareState.released && !window._localDashboardPreview) {
     renderAnnualReportExperience(annualReportShareState);
@@ -2679,8 +2682,9 @@ function renderAnnualReportReservation(reserved, reservationsOpen) {
     button.textContent = '✓ Report Reserved';
     button.classList.add('reserved');
     button.disabled = true;
-    status.textContent = 'Your reservation is saved. Your report entrance will appear here when the 2026 Yearbook opens.';
+    renderYearbookSchedule();
   } else if (reservationsOpen === false) {
+    document.querySelector('.annual-report-reservation-meta').textContent = '2026 CREATOR YEARBOOK';
     button.textContent = 'Reservations Closed';
     button.disabled = true;
     button.classList.remove('reserved');
@@ -2690,6 +2694,52 @@ function renderAnnualReportReservation(reserved, reservationsOpen) {
     button.classList.remove('reserved');
     status.textContent = 'Reserve by December 20, 2026 (UTC) to receive your personal yearbook.';
   }
+  if (typeof window.refreshAnnualShareMission === 'function') window.refreshAnnualShareMission();
+}
+
+var yearbookReleaseAt = '2027-01-05T15:00:00.000Z';
+var yearbookTimer;
+
+function yearbookOpeningLabel() {
+  var opening = new Date(annualReportShareState.releaseAt || yearbookReleaseAt);
+  var date = opening.toLocaleDateString('en-US', { timeZone:'Etc/GMT+7', month:'short', day:'numeric', year:'numeric' });
+  var time = opening.toLocaleTimeString('en-US', { timeZone:'Etc/GMT+7', hour:'numeric', minute:'2-digit', hour12:true });
+  return date + ' at ' + time + ' (UTC−7)';
+}
+
+function renderYearbookSchedule() {
+  clearTimeout(yearbookTimer);
+  if (!currentUser || !annualReportReserved || annualReportShareState.released) return;
+  var meta = document.querySelector('.annual-report-reservation-meta');
+  var status = document.getElementById('annual-report-reservation-status');
+  var remaining = Date.parse(annualReportShareState.releaseAt || yearbookReleaseAt) - Date.now();
+  var countdownWindow = 48 * 60 * 60 * 1000;
+  if (remaining <= 0) {
+    var button = document.getElementById('annual-report-reservation-button');
+    button.disabled = true;
+    meta.textContent = '2026 CREATOR YEARBOOK';
+    status.textContent = 'Checking availability…';
+    var owner = currentUser;
+    loadAnnualReportShareStatus().then(function() {
+      if (owner !== currentUser || !annualReportReserved || annualReportShareState.released) return;
+      button.disabled = false;
+      button.textContent = 'Check Again';
+      button.onclick = renderYearbookSchedule;
+      status.textContent = 'Your yearbook is not available yet. Please check again shortly.';
+    });
+    return;
+  }
+  var label = 'Opens ' + yearbookOpeningLabel();
+  if (status.textContent !== label) status.textContent = label;
+  if (remaining > countdownWindow) {
+    meta.textContent = 'SAVE THE DATE';
+    yearbookTimer = setTimeout(renderYearbookSchedule, Math.min(remaining - countdownWindow, 2147483647));
+    return;
+  }
+  var seconds = Math.ceil(remaining / 1000);
+  var clock = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+  meta.textContent = 'OPENS IN ' + clock.map(function(value) { return String(value).padStart(2, '0'); }).join(':');
+  yearbookTimer = setTimeout(renderYearbookSchedule, remaining % 1000 || 1000);
 }
 
 async function loadAnnualReportReservation() {
@@ -2755,10 +2805,10 @@ function annualShareRewardText(state) {
   return 'your physical Creator ID card' + (state.claim && state.claim.platform === 'TikTok' ? ' and 2 draw tickets' : '');
 }
 
-var annualReportShareState = { released:false, releaseAt:'2027-01-01T08:00:00.000Z', viewed:false, shareStatus:'locked', claim:null, order:null, fulfillment:null };
+var annualReportShareState = normalizeAnnualReportShareState({ claim:{ status:'locked' } });
 window.getAnnualShareMissionState = function() {
   var state = annualReportShareState;
-  return { released:state.released, status:state.shareStatus, claimed:Boolean(state.order || state.claim && state.claim.order_id), platform:state.claim && state.claim.platform };
+  return { released:state.released, opening:annualReportReserved && !state.released ? yearbookOpeningLabel() : '', status:state.shareStatus, claimed:Boolean(state.order || state.claim && state.claim.order_id), platform:state.claim && state.claim.platform };
 };
 
 async function annualReportShareRequest(action, extra) {
@@ -2773,7 +2823,7 @@ async function annualReportShareRequest(action, extra) {
 
 function normalizeAnnualReportShareState(result) {
   var claim = result && result.claim || {};
-  return { released:Boolean(result && result.released === true && result.reserved === true), releaseAt:result && result.release_at || '2027-01-01T08:00:00.000Z', viewed:Boolean(result && result.viewed), shareStatus:String(claim.status || 'not_submitted'), claim:claim, order:result && result.order || null, fulfillment:result && result.fulfillment || null };
+  return { released:Boolean(result && result.released === true && result.reserved === true), releaseAt:result && result.release_at || yearbookReleaseAt, viewed:Boolean(result && result.viewed), shareStatus:String(claim.status || 'not_submitted'), claim:claim, order:result && result.order || null, fulfillment:result && result.fulfillment || null };
 }
 
 function annualShareStatusCopy(state) {
@@ -2794,9 +2844,11 @@ function renderAnnualReportExperience(state) {
   if (!state.released && !window._localDashboardPreview) {
     if (action) action.style.display = 'flex';
     if (hub) hub.hidden = true;
-    if (meta) meta.textContent = Date.now() < Date.parse(state.releaseAt) ? 'LOCKED · OPENS IN JANUARY 2027' : '2026 CREATOR YEARBOOK';
+    if (annualReportReserved && Date.now() < Date.parse(state.releaseAt)) renderYearbookSchedule();
+    else if (!annualReportReserved && meta) meta.textContent = '2026 CREATOR YEARBOOK';
     return;
   }
+  clearTimeout(yearbookTimer);
   if (meta) meta.textContent = state.viewed ? 'YOUR 2026 CREATOR YEARBOOK' : 'A LETTER FROM YOUR CREATOR YEAR';
   if (!state.viewed) {
     if (action) action.style.display = 'flex';
@@ -2843,7 +2895,7 @@ function renderAnnualReportPreviewExperience() {
 
 function openAnnualYearbookPreview() {
   var local = window._localDashboardPreview && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
-  if (!local && !annualReportShareState.released) { showToast('Your reserved 2026 Creator Yearbook opens in January 2027.', 'error'); return; }
+  if (!local && !annualReportShareState.released) { showToast('Yearbook opens ' + yearbookOpeningLabel(), 'error'); return; }
   var target = new URL('annual-report-template.html', location.href);
   target.searchParams.set('from', 'portal');
   target.searchParams.set('project', PROJECT_KEY);
@@ -2896,7 +2948,7 @@ window.claimAnnualShareReward = async function() {
 
 function openAnnualShareSubmission() {
   var state = window._localDashboardPreview ? annualReportPreviewState() : annualReportShareState;
-  if (!window._localDashboardPreview && !state.released) { showToast('Annual report sharing opens in January 2027.', 'error'); return; }
+  if (!window._localDashboardPreview && !state.released) { showToast('Sharing opens ' + yearbookOpeningLabel(), 'error'); return; }
   if (!state.viewed) { showToast('Please view your yearbook first.', 'error'); return; }
   var sheet = document.getElementById('annual-share-sheet');
   var input = document.getElementById('annual-share-link');
@@ -5050,6 +5102,7 @@ function switchSubMonth(ym) {
     document.getElementById('sub-period-label'));
 }
 async function logout() {
+  clearTimeout(yearbookTimer);
   ordersLoadGeneration += 1;
   var accessToken = creatorAuthSession && creatorAuthSession.access_token;
   currentUser = null;
@@ -5839,7 +5892,7 @@ body #step-dashboard .tab{
 </style>
 <link rel="stylesheet" href="assets/creator-portal-layout.css?v=20261217-starry-v2">
 <link rel="stylesheet" href="assets/creator-access.css?v=20261217-starry-night">
-<script src="assets/creator-lucky-draw.js?v=20261223-snail"></script>
+<script src="assets/creator-lucky-draw.js?v=20261224-yearbook"></script>
 <style id="creator-portal-light-final-overrides">
 html[data-portal-theme="light"] body:has(#step-dashboard) { background:#f6f7f9 !important; color:#1f2430 !important; }
 html[data-portal-theme="light"] body #step-dashboard :is(.card,.banner,.submission-item,.submission-record-card,.submission-stat-card,.reward-row,#creator-feedback-card,#showcase-card,.mission-card,.reward-event-card,.mission-tier-path) { background:#fff !important; color:#1f2430 !important; border-color:#e6e8ee !important; box-shadow:0 12px 30px rgba(31,36,48,.08) !important; }
@@ -5853,6 +5906,25 @@ html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-repo
 html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation :is(h2,p) { color:#1f2430 !important; -webkit-text-fill-color:#1f2430 !important; text-shadow:none !important; }
 html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-meta { color:#a3316b !important; }
 html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation-status { color:#5d6470 !important; }
+body #step-dashboard #annual-report-reservation:has(.reserved) .annual-report-reservation-meta { font-variant-numeric:tabular-nums; }
+body #step-dashboard #annual-report-reservation .reserved + .annual-report-reservation-status { font-size:14px !important; font-weight:650; text-wrap:balance; }
+html[data-portal-theme="light"] body #step-dashboard #annual-report-reservation:has(.reserved) {
+  background:linear-gradient(90deg,#fff 35%,rgba(255,255,255,.94) 53%,transparent 86%),url("assets/annual-report/anniversary-letter.webp") right 45% / 62% auto no-repeat #fff !important;
+}
+html[data-portal-theme="light"] body #step-dashboard #annual-report-reservation .annual-report-reservation-button.reserved {
+  min-width:150px; padding:9px 14px !important; font-weight:700 !important;
+  background:#e4f6ef !important; color:#13543d !important; -webkit-text-fill-color:#13543d !important; border:1px solid #9ed6c0 !important; opacity:1 !important; text-shadow:none;
+}
+html[data-portal-theme="light"] body #step-dashboard #annual-report-reservation:has(.reserved) .annual-report-reservation-action { gap:14px !important; flex-wrap:wrap; }
+html[data-portal-theme="light"] body #step-dashboard #annual-report-reservation .reserved + .annual-report-reservation-status { color:#343042 !important; text-shadow:none; }
+@media(max-width:760px) {
+  html[data-portal-theme="light"] body #step-dashboard #annual-report-reservation:has(.reserved) {
+    background:linear-gradient(180deg,transparent 25px,#fff 108px),url("assets/annual-report/anniversary-letter.webp") center 44% / cover no-repeat #fff !important;
+  }
+  html[data-portal-theme="light"] body #step-dashboard #annual-report-reservation:has(.reserved) .annual-report-reservation-copy { padding:102px 16px 16px; }
+  html[data-portal-theme="light"] body #step-dashboard #annual-report-reservation:has(.reserved) .annual-report-reservation-action { display:grid; grid-template-columns:1fr; justify-items:stretch; gap:8px; max-width:none; }
+  html[data-portal-theme="light"] body #step-dashboard #annual-report-reservation .annual-report-reservation-button.reserved { width:100% !important; }
+}
 </style>
 <script>setPortalTheme(document.documentElement.getAttribute('data-portal-theme') || 'dark');</script>
 <script src="assets/starfield.js?v=20261217-nebula"></script>
