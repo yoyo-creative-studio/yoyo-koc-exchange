@@ -65,7 +65,7 @@ body:has(#step-dashboard:not(.hidden)) .container {
 body .portal-signout {display:none}
 body .container > .header .creator-header-copy {display:none !important}
 body .container > .header::before {position:static !important;margin-right:auto !important;border:0 !important;box-shadow:none !important;transform:none !important}
-body .container > div:first-child {display:none}
+body > .container > div:first-child {display:none}
 body .container > .header {
   display:flex !important;
   align-items:center !important;
@@ -680,7 +680,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-history :is(.m
   border-color:#e6e8ee !important;
   color:#1f2430 !important;
 }
-html[data-portal-theme="light"] body #step-dashboard #creator-tab-history :is(p,small,.mission-tier-path p,.mission-tier-path small) {color:#5d6470 !important}
+html[data-portal-theme="light"] body #step-dashboard #creator-tab-history :is(p,small,.mission-tier-path p,.mission-tier-path small):not(:where(#creator-lucky-draw *)) {color:#5d6470 !important}
 @media(max-width:540px) {
   html[data-portal-theme="light"] body #step-dashboard .creator-intro .annual-report-reservation {
     background-size:100% auto !important;

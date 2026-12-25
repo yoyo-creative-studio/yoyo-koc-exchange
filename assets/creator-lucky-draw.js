@@ -17,6 +17,7 @@
   var activeDraw=null;
   var drawOwner=null;
   var drawNeedsRefresh=false;
+  var drawCloseTimer=null;
 
   function playGameCue(kind){
     try{
@@ -158,10 +159,52 @@
     var eligible=thresholds.filter(function(target){return workCount>=target;});
     return eligible.length?eligible[eligible.length-1]:0;
   }
-  function formatOpenDate(value){
-    if(!value)return 'when reward redemption opens';
-    var date=new Date(value);if(Number.isNaN(date.getTime()))return 'when reward redemption opens';
-    return date.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  function drawWindowOpen(){
+    var closeAt=currentState.access.rewardsCloseAt;
+    return currentState.access.rewardsOpen&&(!closeAt||Date.now()<Date.parse(closeAt));
+  }
+  function waitingForDrawState(){
+    return !window._localDashboardPreview&&typeof window.creatorLuckyDrawRequest==='function'&&!currentState.serverManaged;
+  }
+  function drawTime(timestamp){
+    var date=new Date(timestamp);
+    if(!timestamp||!Number.isFinite(date.getTime()))return 'Date unavailable';
+    return date.toLocaleString('en-US',{timeZone:'Etc/GMT+7',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' (UTC−7)';
+  }
+  function renderDrawStatus(){
+    if(drawCloseTimer!==null)clearTimeout(drawCloseTimer);
+    drawCloseTimer=null;
+    var open=drawWindowOpen();
+    var status=document.getElementById('lucky-activity-status');
+    var closeAt=Date.parse(currentState.access.rewardsCloseAt);
+    var message='Mission tickets can still be claimed. Draw when reward redemption opens.';
+    if(open){
+      if(Number.isFinite(closeAt)){
+        drawCloseTimer=setTimeout(function(){
+          drawCloseTimer=null;
+          if(typeof currentUser!=='undefined'&&currentUser!==drawOwner)return;
+          window.renderCreatorLuckyDraw(currentState.workCount,currentState.tier,currentState.period,currentState.access);
+        },Math.min(2147483647,Math.max(1,closeAt-Date.now())));
+      }
+      message=Number.isFinite(closeAt)
+        ?'Closes '+drawTime(closeAt)
+        :'Draw during reward redemption. Check Discord for the deadline.';
+    }
+    if(status)status.innerHTML='<strong>'+(open?'Open':'Closed')+'</strong><span>'+message+'</span>';
+    document.getElementById('creator-lucky-draw').classList.toggle('draw-locked',!open);
+    var button=document.getElementById('lucky-grid-roll');
+    if(button)button.disabled=drawDisabled();
+  }
+  function renderDrawSummary(){
+    var records=currentState.records;
+    var latest=document.getElementById('lucky-latest-draw');
+    var count=document.getElementById('lucky-history-count');
+    var waiting=waitingForDrawState();
+    document.getElementById('lucky-ticket-count').textContent=waiting?'–':claimedTicketCount();
+    if(count)count.textContent=waiting?'':'('+records.length+')';
+    if(latest)latest.textContent=waiting?'Loading results…':records.length?'Latest · '+records[0].reward:'No draws yet';
+    var history=document.getElementById('lucky-records');
+    if(history&&!history.hidden)window.toggleLuckyDrawRecords(true);
   }
   function claimedTicketCount(){
     try{
@@ -236,13 +279,12 @@
     }catch(error){showLuckyError(error);}
   };
   function updateMissionNotificationDot(){
-    var finalTier=highestMissionTier(currentState.workCount);
     var annualState=typeof window.getAnnualShareMissionState==='function'?window.getAnnualShareMissionState():{status:'not_submitted',claimed:false};
     var categoryState={
       tier:(currentState.tier==='gold'||currentState.tier==='platinum')&&!currentState.claimed.tier,
       works:currentState.reviewFinal&&(
         thresholds.some(function(target){return currentState.workCount>=target&&!currentState.claimed.missions.includes(target);})||
-        currentState.access.rewardsOpen&&currentState.workCount>=15&&!currentState.claimed.continuous
+        drawWindowOpen()&&currentState.workCount>=15&&!currentState.claimed.continuous
       ),
       special:String(annualState.status||'')==='approved'&&annualState.claimed!==true||!currentState.claimed.quiz||currentState.annualEngagement&&currentState.annualEngagement.eligible===true&&currentState.annualEngagement.claimed!==true
     };
@@ -305,19 +347,29 @@
   function renderContinuousProgress(state){
     var progress=document.getElementById('cc-work-progress');
     if(!progress)return;
-    var final=state.reviewFinal&&!state.access.submissionsOpen;
+    var final=state.reviewFinal&&(!state.access.submissionsOpen||state.submittedWorkCount>0);
     var count=final?state.workCount:state.submittedWorkCount;
     var percent=Math.min(100,count*100/15);
+    var unlocked=0,unclaimed=0;
+    thresholds.forEach(function(target,index){
+      if(!final||count<target)return;
+      unlocked+=tierTicketCounts[index];
+      if(!state.claimed.missions.includes(target))unclaimed+=tierTicketCounts[index];
+    });
+    var next=thresholds.find(function(target){return count<target;});
     var note=final
-      ? state.submittedWorkCount+' unique links submitted · '+count+' valid after review. '+
-        (count>=15?'Goal reached.':(15-count)+' more valid works needed.')
-      : count+' unique links submitted. Only reviewed works count toward the reward.';
-    var month=/^\d{4}-\d{2}$/.test(state.period)?state.period+' · ':'';
-    progress.innerHTML='<div class="cc-heading"><span>Continuous Creation</span><strong>'+count+' / 15 '+(final?'valid':'submitted')+'</strong></div>'+
+      ? (unclaimed?'Claim '+unclaimed+' ticket'+(unclaimed===1?'':'s')+' in Works. ':unlocked?'All work tickets claimed. ':'')+
+        (next?'Next tier at '+next+' valid work'+(next===1?'':'s')+'.':'All tiers reached.')
+      : 'We combine all batches and count each link once. Work tickets unlock after review.';
+    progress.innerHTML='<div class="lucky-work-totals">'+
+      '<span><strong>'+state.submittedWorkCount+'</strong>Unique links</span>'+
+      '<span><strong>'+(final?count:'–')+'</strong>Valid works</span>'+
+      '<span><strong>'+(final?unlocked:'–')+'</strong>Work tickets</span></div>'+
+      '<div class="cc-heading"><span>Continuous Creation</span><strong>'+(final&&count>=15?'15 / 15 reached':Math.min(15,count)+' / 15 '+(final?'valid':'submitted'))+'</strong></div>'+
       '<div class="submission-progress-track cc-snail-track" role="progressbar" aria-label="'+(final?'Valid works':'Submitted links')+'" aria-valuemin="0" aria-valuemax="15" aria-valuenow="'+Math.min(count,15)+'">'+
       '<div class="submission-progress-fill" style="width:'+percent+'%"></div>'+
       '<img class="cc-snail-marker" src="assets/yoyo-snail-logo.webp" alt="" style="left:clamp(21px,'+percent+'%,calc(100% - 21px))"></div>'+
-      '<div class="cc-note">'+month+note+'</div>';
+      '<div class="cc-note">'+note+'</div>';
   }
 
   window.renderCreatorLuckyDraw=function(workCount,tier,period,access){
@@ -335,7 +387,7 @@
       drawNeedsRefresh=false;
       drawOwner=owner;
       var previousResult=document.getElementById('lucky-result');
-      if(previousResult){previousResult.classList.remove('won');previousResult.textContent='Claim a ticket, then tap DRAW.';}
+      if(previousResult){previousResult.classList.remove('won');previousResult.textContent='';}
       var modal=document.getElementById('lucky-draw-result-modal');
       if(modal)modal.remove();
       window.toggleLuckyDrawRecords(false);
@@ -343,7 +395,7 @@
     var previousServerState=currentState.serverManaged&&!changed?currentState:null;var annualEngagement=currentState.annualEngagement;
     currentState={workCount:workCount,submittedWorkCount:Math.max(workCount,Number(access.submittedWorkCount)||0),reviewFinal:access.reviewFinal===true,tier:tier,period:period||'monthly',access:{submissionsOpen:access.submissionsOpen===true,rewardsOpen:access.rewardsOpen===true,submissionsCloseAt:access.submissionsCloseAt||null,rewardsCloseAt:access.rewardsCloseAt||null,submittedWorkCount:Math.max(workCount,Number(access.submittedWorkCount)||0),reviewFinal:access.reviewFinal===true},claimed:previousServerState?previousServerState.claimed:readClaims(period||'monthly'),records:previousServerState?previousServerState.records:readDraws(period||'monthly'),ticketBalance:previousServerState?previousServerState.ticketBalance:null,serverManaged:Boolean(previousServerState),annualEngagement:annualEngagement};
     renderContinuousProgress(currentState);
-    var finalTier=highestMissionTier(workCount);var finalIndex=thresholds.indexOf(finalTier);var finalTickets=finalIndex>=0?tierTicketCounts[finalIndex]:0;
+    var finalTier=highestMissionTier(workCount);
     if(workCount<15)currentState.claimed.continuous=false;
     if(tier!=='platinum'&&tier!=='gold')currentState.claimed.tier=false;
     var missionList=document.getElementById('lucky-mission-list');
@@ -351,34 +403,29 @@
       var done=workCount>=target;
       var claimed=currentState.claimed.missions.includes(target);
       var progress=Math.min(100,Math.round(workCount/target*100));
-      var remaining=Math.max(0,target-workCount);
       var isFinal=target===finalTier;
       var canClaim=currentState.reviewFinal&&done&&!claimed;
       var ticketAction=canClaim?' onclick="claimCreatorMission('+target+')"':'';
       var ticketState=claimed?' claimed':canClaim?' claimable':' locked';
-      var ticketStatus=claimed?'CLAIMED':canClaim?'CLAIM':done&&!currentState.reviewFinal?'REVIEW':'DRAW';
+      var ticketStatus=claimed?'CLAIMED':canClaim?'CLAIM':!currentState.reviewFinal?'REVIEW':'LOCKED';
       var ticketChip='<button class="lucky-ticket-chip'+ticketState+'" type="button"'+ticketAction+(canClaim?'':' disabled')+'><i>🎟</i><b>×'+tierTicketCounts[index]+'</b><small>'+ticketStatus+'</small></button>';
       return {done:done,ticketChip:ticketChip,html:'<div class="lucky-task'+(done?' done':'')+(claimed?' claimed':'')+(isFinal?' final-tier':'')+(canClaim?' claimable':'')+'"><span class="lucky-task-icon">'+icons[index]+'</span><div class="lucky-task-main"><div class="lucky-task-row"><span>'+target+' VALID WORK'+(target===1?'':'S')+'</span>'+ticketChip+'</div><div class="lucky-task-track"><div class="lucky-task-fill" style="width:'+progress+'%"></div></div></div></div>'};
     });
-    var continuousClaimed=currentState.claimed.continuous;var ticketClaimed=currentState.claimed.missions.includes(15);var continuousReady=workCount>=15&&currentState.access.rewardsOpen&&currentState.reviewFinal&&!continuousClaimed;var ticketReady=workCount>=15&&currentState.reviewFinal&&!ticketClaimed;
-    var ticketButton=claimButton(ticketClaimed?'TICKETS CLAIMED':ticketReady?'CLAIM ×2':workCount>=15?'WAITING FOR REVIEW':Math.max(0,15-workCount)+' TO GO',!ticketReady,ticketClaimed,ticketReady?'claimCreatorMission(15)':'');
-    var continuousButton=claimButton(continuousClaimed?'REWARD CLAIMED':continuousReady?'CLAIM PACK':workCount>=15?'REWARDS CLOSED':Math.max(0,15-workCount)+' TO GO',!continuousReady,continuousClaimed,continuousReady?'claimContinuousCreationReward()':'');
+    var continuousClaimed=currentState.claimed.continuous;
+    var ticketClaimed=currentState.claimed.missions.includes(15);
+    var qualified=currentState.reviewFinal&&workCount>=15;
+    var continuousReady=qualified&&drawWindowOpen()&&!continuousClaimed;
+    var ticketReady=qualified&&!ticketClaimed;
+    var lockedLabel=currentState.reviewFinal?Math.max(0,15-workCount)+' TO GO':'WAITING FOR REVIEW';
+    var ticketButton=claimButton(ticketClaimed?'TICKETS CLAIMED':ticketReady?'CLAIM ×2':lockedLabel,!ticketReady,ticketClaimed,ticketReady?'claimCreatorMission(15)':'');
+    var continuousButton=claimButton(continuousClaimed?'REWARD CLAIMED':continuousReady?'CLAIM PACK':qualified?'REWARDS CLOSED':lockedLabel,!continuousReady,continuousClaimed,continuousReady?'claimContinuousCreationReward()':'');
     var continuous='<section class="continuous-reward-card'+(workCount>=15?' unlocked':'')+(ticketReady||continuousReady?' claimable':'')+'"><div class="continuous-reward-title"><span>✦</span><div><strong>15 WORKS</strong><em>DOUBLE WIN</em></div></div><div class="continuous-reward-actions"><article><span>🎟 ×2 TICKETS</span>'+ticketButton+'</article><article><div><span>🎁 CREATION PACK</span><small>Monthly Card · 500 Shelly · 1000 Gold</small></div>'+continuousButton+'</article></div></section>';
     missionList.innerHTML=missionGroup('START CREATING','Final valid-work results','starter',missionItems.slice(0,1))+continuous+missionGroup('BUILD MOMENTUM','Grow your verified monthly output','momentum',missionItems.slice(2,4))+missionGroup('CREATOR MASTERY','High-output creator goals','mastery',missionItems.slice(4,6));
     var specialList=document.getElementById('lucky-special-mission-list');if(specialList)specialList.innerHTML=annualEngagementMission()+faqQuizMission()+annualShareMission();
-    document.getElementById('lucky-ticket-count').textContent=claimedTicketCount();
+    renderDrawSummary();
     document.getElementById('lucky-mission-summary').textContent=completed+' / '+thresholds.length;
     document.getElementById('lucky-period-label').textContent=(period||'Monthly')+' progress';
-    var status=document.getElementById('lucky-activity-status');var drawButton=document.getElementById('lucky-grid-roll');
-    if(status){
-      if(currentState.access.submissionsOpen)status.innerHTML='<strong>MISSION IN PROGRESS</strong><span>'+currentState.submittedWorkCount+' unique submitted link'+(currentState.submittedWorkCount===1?'':'s')+' so far. Final valid works are set after review and duplicate removal.</span>';
-      else if(currentState.access.rewardsOpen&&!currentState.reviewFinal)status.innerHTML='<strong>FINAL REVIEW IN PROGRESS</strong><span>Work mission rewards stay locked until every submission is reviewed and duplicate links are removed.</span>';
-      else if(currentState.access.rewardsOpen)status.innerHTML='<strong>REWARDS OPEN</strong><span>Your final valid-work tier is locked. Claim your mission tickets and separate rewards below.</span>';
-      else status.innerHTML='<strong>DRAW LOCKED</strong><span>Mission tickets can still be claimed. The Lucky Draw opens during reward redemption.</span>';
-    }
-    root.classList.toggle('draw-locked',!currentState.access.rewardsOpen);
-    if(drawButton)drawButton.disabled=drawDisabled();
-    var tierEligible=tier==='platinum'||tier==='gold';
+    renderDrawStatus();
     var tierList=document.getElementById('lucky-tier-benefit-list');
     if(tierList)tierList.innerHTML=[
       {key:'gold',icon:'⭐',title:'Gold Creator',tickets:1},
@@ -408,8 +455,6 @@
     currentState.ticketBalance=Math.max(0,Number(state.ticket_balance)||0);currentState.serverManaged=true;
     currentState.access.submittedWorkCount=currentState.submittedWorkCount;currentState.access.reviewFinal=currentState.reviewFinal;
     window.renderCreatorLuckyDraw(currentState.workCount,currentState.tier,currentState.period,currentState.access);
-    var history=document.getElementById('lucky-records');
-    if(history&&!history.hidden)window.toggleLuckyDrawRecords(true);
   };
   window.selectCreatorMissionCategory=function(category){
     category=['tier','works','special'].indexOf(category)>=0?category:'tier';
@@ -430,7 +475,7 @@
     playClaimFeedback(tierTicketCounts[thresholds.indexOf(target)]);
   };
   window.claimContinuousCreationReward=function(){
-    if(!currentState.access.rewardsOpen||!currentState.reviewFinal||currentState.workCount<15||currentState.claimed.continuous)return;
+    if(!drawWindowOpen()||!currentState.reviewFinal||currentState.workCount<15||currentState.claimed.continuous)return;
     if(currentState.serverManaged){claimServerReward('continuous').then(function(){playPortalRewardEffect('chest');}).catch(showLuckyError);return;}
     if(typeof window.createContinuousCreationRewardOrder==='function'){
       window.createContinuousCreationRewardOrder(currentState.period).then(function(){currentState.claimed.continuous=true;writeClaims();window.renderCreatorLuckyDraw(currentState.workCount,currentState.tier,currentState.period,currentState.access);playPortalRewardEffect('chest');}).catch(function(error){var result=document.getElementById('lucky-result');if(result)result.textContent=error&&error.message?error.message:'Unable to claim reward.';});
@@ -477,18 +522,21 @@
     var list=document.getElementById('lucky-records-list');
     if(!panel||!list)return;
     var shouldOpen=typeof force==='boolean'?force:panel.hidden;
+    var toggle=document.getElementById('lucky-history-toggle');
+    if(toggle)toggle.setAttribute('aria-expanded',String(shouldOpen));
     panel.hidden=!shouldOpen;
-    if(!shouldOpen)return;
+    if(!shouldOpen){list.textContent='';return;}
+    if(waitingForDrawState()){list.textContent='Loading results…';return;}
     var records=currentState.records||[];
     list.innerHTML=records.length?records.map(function(record){
-      var date=record.created_at?new Date(record.created_at).toLocaleString():'Date unavailable';
-      return '<div class="lucky-record-item"><span>'+String(record.icon||'🎁')+'</span><div><strong>'+String(record.reward||'Reward')+'</strong><small>'+String(record.period||'')+' · '+date+'</small></div></div>';
+      var icon=String(record.icon||'🎁').replaceAll('&','&amp;').replaceAll('<','&lt;');
+      var reward=String(record.reward||'Reward').replaceAll('&','&amp;').replaceAll('<','&lt;');
+      return '<div class="lucky-record-item"><span>'+icon+'</span><div><strong>'+reward+'</strong><small>'+drawTime(record.created_at)+'</small></div></div>';
     }).join(''):'<div class="lucky-record-empty"><span>🎟</span><strong>No draws yet</strong><small>Every draw result, including Thank You, will appear here.</small></div>';
   };
   function showLuckyError(error){var message=error&&error.message?error.message:'Unable to update reward.';var result=document.getElementById('lucky-result');if(result)result.textContent=message;if(typeof showToast==='function')showToast(message,'error');}
   function drawDisabled(){
-    var waitingForServer=!window._localDashboardPreview&&typeof window.creatorLuckyDrawRequest==='function'&&!currentState.serverManaged;
-    return Boolean(activeDraw)||drawNeedsRefresh||waitingForServer||!currentState.access.rewardsOpen||claimedTicketCount()<1;
+    return Boolean(activeDraw)||drawNeedsRefresh||waitingForDrawState()||!drawWindowOpen()||claimedTicketCount()<1;
   }
   async function requestDrawData(mode){
     var timer;
@@ -500,6 +548,7 @@
     }finally{clearTimeout(timer);}
   }
   window.previewLuckyDraw=async function(){
+    if(!drawWindowOpen()){renderDrawStatus();return;}
     var button=document.getElementById('lucky-grid-roll');
     var cells=Array.prototype.slice.call(document.querySelectorAll('#lucky-nine-grid .lucky-grid-cell')).sort(function(a,b){return Number(a.dataset.pos)-Number(b.dataset.pos);});
     var result=document.getElementById('lucky-result');
@@ -577,6 +626,7 @@
       clearTimeout(fallback);
       if(!isCurrent())return;
       release();
+      renderDrawSummary();
       result.textContent=prize.icon+' '+prize.reward;
       result.classList.add('won');
       cells.forEach(function(cell){cell.classList.toggle('active',Number(cell.dataset.pos)===target);});
