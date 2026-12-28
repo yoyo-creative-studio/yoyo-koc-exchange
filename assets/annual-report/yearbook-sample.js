@@ -13,6 +13,14 @@ export function sampleReport(sample) {
   const records = starter ? [] : quiet ? [['Instagram', 1]] : tied ? [['YouTube', 5], ['TikTok', 5], ['Pinterest', 1]] :
     [['TikTok', 42], ['YouTube', 30], ['Instagram', 25], ['Pinterest', 15], ['Reddit', 8]];
   const platforms = records.map(([name, works]) => ({ name, works }));
+  const split = starter ? [] : quiet ? [[1]] : tied ? [[2,2,0],[1,1,1],[0,0,0],[2,2,0]] : [
+    [2,2,3,1,0], [4,3,2,2,1], [6,3,2,2,1], [6,5,3,1,1],
+    [6,5,4,2,1], [8,6,5,3,2], [6,4,4,2,1], [4,2,2,2,1]
+  ];
+  months.forEach((month, i) => {
+    month.platforms = split[i].map((works, j) => ({ name: platforms[j].name, works }))
+      .filter(p => p.works).sort((a,b) => b.works - a.works || a.name.localeCompare(b.name));
+  });
   const sum = key => months.reduce((total, month) => total + month[key], 0);
   const signal = (basis, score) => ({ basis, score });
   return {

@@ -8,8 +8,8 @@
 <title>Your 2026 Creator Yearbook · Yoyo Town</title>
 <link rel="icon" href="assets/yoyo-snail-logo.webp">
 <link rel="preload" as="image" href="assets/annual-report/anniversary-letter.webp">
-<link rel="stylesheet" href="assets/annual-report/yearbook.css?v=20261216-sticky">
-<script type="module" src="assets/annual-report/yearbook.js?v=20261224-release"></script>
+  <link rel="stylesheet" href="assets/annual-report/yearbook.css?v=20261228-orbit">
+<script type="module" src="assets/annual-report/yearbook.js?v=20261228-orbit"></script>
 </head>
 <body>
 <div id="report-gate" class="report-gate" role="status">
@@ -143,7 +143,19 @@
       </article>
 
       <article class="slide platforms reverse" aria-label="Platform footprint" hidden>
-        <div class="sheet">
+        <div id="orbit" hidden>
+          <button type="button" id="orbit-art" aria-label="Explore the platform shares for a month">
+            <canvas width="1080" height="1920" id="orbit-canvas"></canvas>
+          </button>
+          <div class="orbit-panel">
+            <div id="orbit-wide"></div>
+            <div class="orbit-actions">
+              <button type="button" id="orbit-more" aria-haspopup="dialog">See breakdown</button>
+              <button type="button" id="orbit-save">Save image ↓</button>
+            </div>
+          </div>
+        </div>
+        <div class="sheet" id="platform-fallback">
           <div class="scene western-scene"></div>
           <div class="paper">
             <div class="map-title">
@@ -318,6 +330,159 @@
             </div>
           </div>
         </div>
+        <section id="twin" hidden>
+          <button type="button" id="twin-intro" aria-label="Reveal my Creative Twin card">
+            <span>✦</span>
+            Somewhere in this town,<br>someone was creating<br>alongside you.
+            <em>You just didn’t know it yet.</em>
+          </button>
+          <div id="twin-content" hidden>
+            <button type="button" id="twin-expand" aria-label="Enlarge my Creative Twin card" aria-haspopup="dialog">
+              <img id="twin-image" alt="">
+            </button>
+            <div class="twin-actions">
+              <div class="twin-invite">
+                <span>10 &nbsp; · &nbsp; CREATIVE TWIN</span>
+                <h2 id="twin-title"></h2>
+                <p id="twin-direction"></p>
+              </div>
+              <p id="twin-short"></p>
+              <a id="twin-download" download>↓ &nbsp;Save my Twin Card</a>
+              <a id="twin-discord" href="https://discord.com/channels/1458340952358785193/1586933510105468989" target="_blank" rel="noopener noreferrer">Find them on Discord ↗</a>
+              <div class="twin-social">
+                <button type="button" id="twin-copy">Copy caption</button>
+                <button type="button" id="twin-share" hidden>Share ↗</button>
+                <span>#MLTCreativeTwin</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <article class="slide chapters" aria-label="Creator year chapters" hidden>
+        <div class="sheet">
+          <div class="scene autumn-scene"></div>
+          <div class="paper chapter-layout">
+            <div class="story-intro chapter-heading" data-beat="1" data-effect="rise">
+              <span class="eyebrow">11 · Three chapters</span>
+              <h2>Your year became three chapters.</h2>
+              <p>Open the beginning, the turning point, and the page that brought you here.</p>
+            </div>
+            <div class="chapter-path" id="chapter-path" aria-label="Your three creator chapters"></div>
+            <div class="chapter-detail" id="chapter-detail" data-beat="5" data-effect="write" aria-live="polite">
+              <span class="eyebrow" id="chapter-detail-label"></span>
+              <h2 id="chapter-detail-title"></h2>
+              <p id="chapter-detail-copy"></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide shelf reverse" aria-label="Creator achievement shelf" hidden>
+        <div class="sheet">
+          <div class="scene silver-scene"></div>
+          <div class="paper shelf-layout">
+            <div class="story-intro shelf-heading" data-beat="1" data-effect="rise">
+              <span class="eyebrow">12 · Little wins</span>
+              <h2>The things you quietly earned.</h2>
+              <p>Each pin remembers something you did—not just a number you reached.</p>
+            </div>
+            <div class="badge-shelf" id="badge-shelf" data-beat="2" data-effect="stamp" aria-label="Creator achievements"></div>
+            <div class="badge-note" id="badge-note" data-beat="8" data-effect="write" aria-live="polite">
+              <b id="badge-note-title"></b><span id="badge-note-copy"></span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide quest" aria-label="Choose a 2027 creator quest" hidden>
+        <div class="sheet">
+          <div class="scene celebrate-scene"></div>
+          <div class="paper quest-layout">
+            <div class="story-intro quest-heading" data-beat="1" data-effect="rise">
+              <span class="eyebrow">13 · Looking ahead</span>
+              <h2>Choose your next adventure.</h2>
+              <p>This is not a promise or a score—just one direction you want to remember.</p>
+            </div>
+            <div class="quest-options choices" id="quest-options" aria-label="2027 creator quests"></div>
+            <div class="quest-result" id="quest-result" data-beat="5" data-effect="stamp" aria-live="polite">
+              <span class="eyebrow">Your next page</span>
+              <h2 id="quest-title"></h2>
+              <p id="quest-copy"></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide postcard" aria-label="Postcard to the creator community" hidden>
+        <div class="sheet">
+          <div class="scene candle-scene"></div>
+          <div class="paper postcard-paper">
+            <div class="postcard-card" data-beat="1" data-effect="rise">
+              <div class="postcard-copy">
+                <span class="eyebrow">14 · A note for the town</span>
+                <h2>Leave a note in the window.</h2>
+                <p id="postcard-copy">Every creator leaves a small light in Yoyo Town. Send yours into the community album.</p>
+              </div>
+              <div class="postcard-lines" data-beat="2" data-effect="write" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="postcard-reply" id="postcard-reply" data-beat="4" data-effect="stamp" aria-live="polite">
+                <p>“A little brighter because you’re here.”</p>
+                <span>— Yoyo Town</span>
+              </div>
+            </div>
+            <div class="mailbox" data-beat="3" data-effect="right">
+              <button type="button" id="send-postcard" aria-label="Send a postcard to Yoyo Town">
+                <span class="mailbox-flag"></span><span class="mailbox-slot"></span><span class="mailbox-letter">✦</span>
+              </button>
+              <span class="play-tag" id="postcard-action">Send my postcard</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide word" aria-label="Creator year keyword" hidden>
+        <div class="sheet">
+          <div class="scene bamboo-scene"></div>
+          <div class="paper word-paper">
+            <div class="story-intro word-heading" data-beat="1" data-effect="rise">
+              <span class="eyebrow">15 · Your year in one word</span>
+              <h2>Name the feeling you kept.</h2>
+              <p>Choose the word that belongs on the spine of your 2026 yearbook.</p>
+            </div>
+            <div class="word-wheel" id="word-wheel" aria-label="Choose one word">
+              <button type="button" data-word="MADE" data-beat="2" data-effect="dial"><b>01</b><strong>MADE</strong><small>I gave an idea a shape.</small></button>
+              <button type="button" data-word="RETURNED" data-beat="3" data-effect="dial"><b>02</b><strong>RETURNED</strong><small>I found my way back.</small></button>
+              <button type="button" data-word="SHARED" data-beat="4" data-effect="dial"><b>03</b><strong>SHARED</strong><small>I let others into my world.</small></button>
+            </div>
+            <div class="word-reveal" id="word-reveal" data-beat="5" data-effect="stamp" aria-live="polite">
+              <b id="word-result"></b><span id="word-copy"></span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide seal-page" aria-label="Final yearbook seal" hidden>
+        <div class="sheet">
+          <div class="scene crane-scene"></div>
+          <div class="paper keepsake-paper">
+            <div class="seal-letter">
+              <div class="seal-heading" data-beat="1" data-effect="rise">
+                <span class="eyebrow">16 · Before the last page</span>
+                <h2>Close this chapter with your mark.</h2>
+                <p>Press one seal onto the final letter. It will follow you to the share card.</p>
+              </div>
+              <div class="seal-options" id="seal-options" aria-label="Choose a yearbook seal">
+                <button type="button" data-seal="star" data-beat="2" data-effect="left"><b>✦</b><span>Star</span></button>
+                <button type="button" data-seal="flower" data-beat="3" data-effect="stamp"><b>✿</b><span>Flower</span></button>
+                <button type="button" data-seal="letter" data-beat="4" data-effect="right"><b>✉</b><span>Letter</span></button>
+              </div>
+              <div class="seal-result" id="seal-result" data-beat="5" data-effect="stamp" aria-live="polite">
+                <b id="seal-result-mark">✦</b><span id="seal-result-copy">Your year is ready for its final letter.</span>
+              </div>
+              <button type="button" class="primary-btn seal-continue" id="seal-continue" data-beat="6">Open the final letter →</button>
+            </div>
+          </div>
+        </div>
       </article>
 
       <article class="slide finale" aria-label="Annual award" hidden>
@@ -337,7 +502,7 @@
               <p class="ink" id="closing-letter" data-beat="2" data-effect="write"></p>
               <p class="ink" data-beat="3" data-effect="write">What would you love to make in 2027? You can tuck that wish into your card.</p>
               <p class="ink" data-beat="4" data-effect="write">Yoyo Town feels a little more like home with you here. ♡</p>
-              <button class="primary-btn" type="button" data-go="13" data-beat="4">Make my share card <span aria-hidden="true">→</span></button>
+              <button class="primary-btn" type="button" data-go="19" data-beat="4">Make my share card <span aria-hidden="true">→</span></button>
               <button class="quiet" type="button" id="replay-letter" data-beat="4">See the carnival again</button>
             </div>
           </div>
@@ -418,10 +583,23 @@
   </footer>
 </main>
 <div id="stamp-toast" role="status" aria-live="polite"></div>
+<dialog id="orbit-dialog" aria-label="Monthly platform shares">
+  <form method="dialog"><button type="submit">Close ×</button></form>
+  <div id="orbit-small"></div>
+</dialog>
 <dialog id="memories" aria-labelledby="memories-title">
   <h2 id="memories-title">Your memories</h2>
   <p>Tap a memory to revisit its page.</p>
   <div id="memory-list" class="choices"></div>
+  <form method="dialog"><button type="submit" class="quiet">Close</button></form>
+</dialog>
+<dialog id="twin-view" aria-label="My Creative Twin card">
+  <img id="twin-big" alt="My full-size Creative Twin card">
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog>
+<dialog id="twin-text" aria-label="Copy your caption">
+  <label for="twin-caption">Select and copy your caption</label>
+  <textarea id="twin-caption" readonly rows="9"></textarea>
   <form method="dialog"><button type="submit" class="quiet">Close</button></form>
 </dialog>
 <dialog id="poster-view" aria-label="Your full-size card">

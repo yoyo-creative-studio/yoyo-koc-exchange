@@ -1,3 +1,5 @@
+import { initOrbit } from './yearbook-orbit.js';
+import { initTwin } from './yearbook-twin.js';
 import { creatorPersonality, monthName, numberOrNull, resolvePersona, timeline, visibleMetric } from './yearbook-model.js';
 import { initPoster } from './yearbook-poster.js';
 
@@ -5,7 +7,7 @@ const byId = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const slides = all('.slide');
 const params = new URLSearchParams(location.search);
-const preview = params.get('preview') === '1' || location.protocol === 'file:';
+const preview = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && params.get('preview') === '1';
 const projectKey = params.get('project') || 'mlt-global';
 const year = 2026;
 const apiOrigin = 'https://rryzofimrehmkijkckrm.supabase.co';
@@ -29,6 +31,7 @@ let answers = [];
 let persona = null;
 let favorite = '';
 let report;
+let twin;
 let personality;
 let musicEnabled = true;
 let musicPlaying = false;
@@ -236,7 +239,15 @@ function nextBeat() {
 }
 
 function updatePageControls() {
-  const more = nextBeat().length > 0;
+  const more = twin?.pending() || nextBeat().length > 0;
+  slides.forEach((slide, number) => {
+    const progressive = number === current && slide.matches('.chapters,.shelf,.quest,.postcard,.word,.seal-page');
+    const revealed = progressive ? Array.from(slide.querySelectorAll('[data-beat]:not([inert])')) : [];
+    const firstRevealPending = progressive && revealed.length === 0;
+    const introOnly = progressive && revealed.length > 0 && revealed.every(node => Number(node.dataset.beat) === 1);
+    slide.classList.toggle('is-curtain', firstRevealPending);
+    slide.classList.toggle('is-intro', introOnly);
+  });
   const next = byId('next');
   next.disabled = current === finalPage && !more;
   next.setAttribute('aria-label', more ? 'Reveal the next part' : 'Next page');
@@ -260,9 +271,9 @@ function revealNext() {
       duration: effect === 'write' ? 820 : 540, delay: index * 85,
       easing: 'cubic-bezier(.19,.85,.24,1)', fill: 'backwards'
     });
-    node.querySelectorAll('.bar-wrap, .map-node, .room-option').forEach((item, position) => {
-      item.animate([{ opacity: 0, translate: '0 18px' }, { opacity: 1, translate: '0 0' }],
-        { duration: 340, delay: 130 + position * 60, easing: 'ease-out', fill: 'backwards' });
+    node.querySelectorAll('.bar-wrap, .map-node, .room-option, .chapter-card, .badge-card, .quest-choice, .word-wheel > button, .seal-options > button, .postcard-lines > span').forEach((item, position) => {
+      item.animate([{ opacity: 0, translate: '0 22px', scale: '.94' }, { opacity: 1, translate: '0 0', scale: '1' }],
+        { duration: 420, delay: 110 + position * 95, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' });
     });
   });
   updatePageControls();
@@ -315,6 +326,7 @@ function showSlide(index) {
     dot.classList.toggle('visited', number < current);
     dot.setAttribute('aria-current', active ? 'step' : 'false');
   });
+  twin?.visit();
   byId('previous').disabled = current === 0;
   updatePageControls();
   if (current === finalPage) {
@@ -323,7 +335,7 @@ function showSlide(index) {
   }
 }
 
-const pageNames = ['Letter', 'Album', 'Works', 'Timeline', 'Platforms', 'Streak', 'Impact', 'Favorite', 'Room', 'Growth', 'Portrait', 'Community', 'Epilogue', 'Share card'];
+const pageNames = ['Letter', 'Album', 'Works', 'Timeline', 'Platforms', 'Streak', 'Impact', 'Favorite', 'Room', 'Growth', 'Portrait', 'Community', 'Chapters', 'Shelf', 'Quest', 'Postcard', 'One word', 'Keepsake', 'Epilogue', 'Share card'];
 slides.forEach((slide, index) => {
   const dot = element('button', 'dot');
   dot.type = 'button';
@@ -333,6 +345,7 @@ slides.forEach((slide, index) => {
 });
 
 function advance() {
+  if (twin?.reveal()) return;
   if (current === 0 && !collected.has('letter')) return openLetter(true);
   if (current === finalPage - 1 && !byId('seal').hidden) return revealSeal();
   if (revealNext()) return playSound('sfx-click', .24);
@@ -704,9 +717,156 @@ function renderGrowth(rhythm) {
   };
 }
 
+function renderChapters(rhythm) {
+  const first = rhythm.first;
+  const peak = rhythm.peaks[0];
+  const last = rhythm.last;
+  const chapters = [
+    { label: 'The beginning', title: first ? monthName(first.period) : 'A blank page', copy: first ? 'Your year started with ' + amount(first.valid_links, 'approved work') + '. Every later page grew from this first step.' : 'Every creator gets a first page. Yours is still waiting to be written.', accent: 'mint' },
+    { label: 'The turning point', title: peak ? monthName(peak.period) : 'The turning point', copy: peak ? 'This was your busiest chapter with ' + amount(peak.valid_links, 'approved work') + '. Something clicked here.' : 'The turning point can be a new idea, a new format, or simply coming back again.', accent: 'gold' },
+    { label: 'The latest page', title: last ? monthName(last.period) : 'To be continued', copy: last ? 'Your latest recorded chapter holds ' + amount(last.valid_links, 'approved work') + '. The story is still moving.' : 'Your next chapter is waiting for a little spark.', accent: 'rose' }
+  ];
+  const path = byId('chapter-path');
+  const detail = chapter => {
+    byId('chapter-detail-label').textContent = chapter.label;
+    byId('chapter-detail-title').textContent = chapter.title;
+    byId('chapter-detail-copy').textContent = chapter.copy;
+  };
+  path.replaceChildren(...chapters.map((chapter, index) => {
+    const button = element('button', 'chapter-card ' + chapter.accent);
+    button.type = 'button';
+    button.dataset.beat = String(index + 2);
+    button.dataset.effect = ['left', 'stamp', 'right'][index];
+    button.setAttribute('aria-pressed', String(index === 0));
+    button.append(element('small', '', chapter.label), element('b', '', chapter.title), element('span', '', String(index + 1).padStart(2, '0')));
+    button.onclick = () => {
+      all('.chapter-card').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      detail(chapter);
+      revealNext();
+      playSound('sfx-click', .3);
+    };
+    return button;
+  }));
+  detail(chapters[0]);
+}
+
+function renderBadges(data, rhythm) {
+  const totals = data.totals;
+  const platformCount = data.platforms.length;
+  const badges = [
+    [totals.valid_links > 0, 'FIRST PAGE', 'You turned an idea into a shared work.', '✦'],
+    [rhythm.active >= 3, 'KEPT COMING BACK', rhythm.active ? 'You showed up across ' + amount(rhythm.active, 'active month') + '.' : 'Your next return can start a new chapter.', '↻'],
+    [platformCount >= 3, 'PLATFORM EXPLORER', 'You carried your work across ' + amount(platformCount, 'platform') + '.', '↗'],
+    [rhythm.peaks.length > 0 && rhythm.peaks[0].valid_links >= 10, 'BIG CHAPTER', rhythm.peaks.length ? monthName(rhythm.peaks[0].period) + ' became your busiest month.' : 'A big chapter is waiting for you.', '★'],
+    [data.community?.active_creator_count > 0, 'TOWN RESIDENT', 'You are one small light in a much bigger creative town.', '⌂']
+  ];
+  const shelf = byId('badge-shelf');
+  shelf.replaceChildren(...badges.map(([earned, title, copy, mark], index) => {
+    const button = element('button', 'badge-card' + (earned ? ' earned' : ' locked'));
+    button.type = 'button';
+    button.dataset.beat = String(index + 3);
+    button.dataset.effect = 'stamp';
+    button.setAttribute('aria-pressed', 'false');
+    button.append(element('b', '', mark), element('strong', '', title), element('small', '', earned ? 'UNLOCKED' : 'WAITING FOR THE NEXT PAGE'));
+    button.onclick = () => {
+      all('.badge-card').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      byId('badge-note-title').textContent = title;
+      byId('badge-note-copy').textContent = earned ? copy : 'This badge is still a nice promise. Keep creating and it may be yours next year.';
+      revealNext();
+      playSound(earned ? 'sfx-reward' : 'sfx-click');
+    };
+    return button;
+  }));
+  byId('badge-note-title').textContent = badges[0][1];
+  byId('badge-note-copy').textContent = badges[0][2];
+}
+
+function setupQuest(personalityData, rhythm) {
+  const family = personalityData.suggested_family || 'story';
+  const quests = family === 'builder'
+    ? [['Make a little world', 'Build one detail so carefully that someone else wants to stay there.'], ['Try the strange idea', 'Give one unusual format a proper chance.'], ['Keep the collection growing', 'Return to the work that still has more to say.']]
+    : family === 'community'
+      ? [['Invite someone in', 'Make one piece that gives another creator a place to begin.'], ['Start a conversation', 'Share a work that makes people want to answer back.'], ['Find your familiar corner', 'Choose one platform and make it feel unmistakably yours.']]
+      : [['Tell the next story', 'Turn one small moment into a scene people remember.'], ['Change the rhythm', 'Try a new pace, format, or mood just to see what happens.'], ['Keep one thread', 'Follow the idea that keeps returning to you.']];
+  const options = byId('quest-options');
+  options.replaceChildren(...quests.map(([title, copy], index) => {
+    const button = element('button', 'quest-choice');
+    button.type = 'button';
+    button.dataset.beat = String(index + 2);
+    button.dataset.effect = ['left', 'stamp', 'right'][index];
+    button.setAttribute('aria-pressed', 'false');
+    button.append(
+      element('b', 'quest-mark', ['✦', '↗', '♡'][index]),
+      element('small', '', 'QUEST ' + String(index + 1).padStart(2, '0')),
+      element('strong', '', title),
+      element('span', '', copy)
+    );
+    button.onclick = () => {
+      all('.quest-choice').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      byId('quest-title').textContent = title;
+      byId('quest-copy').textContent = copy + (rhythm.active > 1 ? ' You already know how to come back.' : ' Your first page can start here.');
+      revealNext();
+      playSound('sfx-reward');
+    };
+    return button;
+  }));
+  byId('quest-title').textContent = quests[0][0];
+  byId('quest-copy').textContent = quests[0][1];
+}
+
+function setupPostcard(name, count) {
+  const button = byId('send-postcard');
+  button.onclick = () => {
+    const sent = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(sent));
+    byId('postcard-action').textContent = sent ? 'Postcard sent' : 'Send my postcard';
+    byId('postcard-copy').textContent = sent ? name + ' added a little light to a town of ' + amount(count || 0, 'creator') + '.' : 'Every creator leaves a small light in Yoyo Town. Tap the mailbox when you are ready to send yours.';
+    if (sent) revealNext();
+    playSound(sent ? 'sfx-reward' : 'sfx-click');
+  };
+}
+
+function setupWord(rhythm, platforms) {
+  const copies = {
+    MADE: 'You gave ideas a shape and let them become real.',
+    RETURNED: rhythm.active > 1 ? 'You found your way back across ' + amount(rhythm.active, 'active month') + '.' : 'Every return counts, even when the year starts quietly.',
+    SHARED: platforms.length > 1 ? 'Your work travelled across ' + amount(platforms.length, 'platform') + ' and found more than one audience.' : 'You put a piece of your world somewhere other people could find it.'
+  };
+  const first = byId('word-wheel').querySelector('button[data-word="MADE"]');
+  byId('word-result').textContent = 'MADE';
+  byId('word-copy').textContent = copies.MADE;
+  first?.setAttribute('aria-pressed', 'true');
+  all('#word-wheel button').forEach(button => {
+    button.onclick = () => {
+      all('#word-wheel button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      const word = button.dataset.word;
+      byId('word-result').textContent = word;
+      byId('word-copy').textContent = copies[word];
+      revealNext();
+      playSound('sfx-reward');
+    };
+  });
+}
+
+function setupKeepsake() {
+  const copies = { star: 'A year with a little more glow.', flower: 'A year made from small details.', letter: 'A year worth keeping close.' };
+  all('#seal-options button').forEach(button => {
+    button.onclick = () => {
+      all('#seal-options button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      const seal = button.dataset.seal;
+      byId('seal-result-mark').textContent = seal === 'star' ? '✦' : seal === 'flower' ? '✿' : '✉';
+      byId('seal-result-copy').textContent = copies[seal];
+      revealNext();
+      playSound('sfx-stamp');
+    };
+  });
+  byId('seal-continue').onclick = advance;
+}
+
 function hydrateReport(data) {
   if (data.year !== year || !data.creator || !data.totals || !Array.isArray(data.months) || !Array.isArray(data.platforms)) throw new Error('We couldn’t verify this yearbook. Please reopen it from your portal.');
   report = data;
+  if (projectKey === 'mlt-global') twin = initTwin(data.creative_twin, notify, updatePageControls);
   const { creator, totals, months, platforms } = report;
   const rhythm = timeline(months);
   personality = creatorPersonality(months, platforms, data.personality_signals);
@@ -734,8 +894,15 @@ function hydrateReport(data) {
   renderAlbum(creator, rhythm, tier);
   renderTimeline(months, rhythm);
   renderPlatforms(platforms);
+  if (projectKey === 'mlt-global') initOrbit(data, notify);
   renderImpact(data);
   renderGrowth(rhythm);
+  renderChapters(rhythm);
+  renderBadges(data, rhythm);
+  setupQuest(personality, rhythm);
+  setupPostcard(creator.display_name || 'You', data.community?.active_creator_count);
+  setupWord(rhythm, platforms);
+  setupKeepsake();
   buildRoomAtlas();
   all('[data-beat]').forEach(node => { node.inert = true; });
   storageKey = !preview && data.yearbook_key ? 'yearbook:' + projectKey + ':' + year + ':' + data.yearbook_key : '';
