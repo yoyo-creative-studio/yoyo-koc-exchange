@@ -8,8 +8,8 @@
 <title>Your 2026 Creator Yearbook · Yoyo Town</title>
 <link rel="icon" href="assets/yoyo-snail-logo.webp">
 <link rel="preload" as="image" href="assets/annual-report/anniversary-letter.webp">
-  <link rel="stylesheet" href="assets/annual-report/yearbook.css?v=20261228-story">
-<script type="module" src="assets/annual-report/yearbook.js?v=20261228-story"></script>
+  <link rel="stylesheet" href="assets/annual-report/yearbook.css?v=20261228-story18">
+<script type="module" src="assets/annual-report/yearbook.js?v=20261228-story18"></script>
 </head>
 <body>
 <div id="report-gate" class="report-gate" role="status">
@@ -56,16 +56,17 @@
             <span class="eyebrow">Your year in Yoyo Town</span>
             <h2>Hey <span data-bind="name"></span> ♡</h2>
             <p id="letter-story" class="ink"></p>
+            <p class="ink" data-beat="1" data-effect="write">Which little detail feels most like you? A color you always reach for, a favorite corner, or the way you tell a story?</p>
             <div class="letter-chips" data-beat="1" data-effect="stamp"><span data-bind="tier"></span><span id="letter-months"></span></div>
-            <p class="ink" data-beat="1" data-effect="write">We saved a page for you at the end, in case you’d like to write back.</p>
-            <p class="signature" data-beat="1" data-effect="write">Big hugs, Seraphina</p>
-            <button class="primary-btn story-start" type="button" data-go="album" data-beat="1">Start my 2026 journey <span aria-hidden="true">→</span></button>
+            <p class="ink" data-beat="2" data-effect="write">Turn the page, tap the flowers, and pick a memory to keep.</p>
+            <p class="signature" data-beat="2" data-effect="write">Big hugs, Seraphina</p>
+            <button class="primary-btn story-start" type="button" data-go="album" data-beat="2">Start my 2026 journey <span aria-hidden="true">→</span></button>
             <button id="revisit" class="quiet" type="button" hidden>Revisit my share card</button>
           </div>
         </div>
       </article>
 
-      <article class="slide album" aria-label="Your place in Yoyo Town" hidden>
+      <article class="slide album" aria-label="The day the creator joined" hidden>
         <div class="sheet">
           <div class="scene memories-scene"></div>
           <div class="album-desk">
@@ -74,8 +75,9 @@
           </div>
           <div class="paper">
             <span class="eyebrow">Prologue · Yoyo Town</span>
-            <h2>Your first page.</h2>
-            <div class="note"><b id="memory-title"></b><span id="memory-copy"></span></div>
+            <h2>Your first day.</h2>
+            <div class="memory-tabs choices" aria-label="Memories" data-beat="1" data-effect="right"></div>
+            <div class="note" aria-live="polite" data-beat="1"><b id="memory-title"></b><span id="memory-copy"></span></div>
           </div>
         </div>
       </article>
@@ -85,7 +87,7 @@
           <div class="scene butterfly-scene"></div>
           <div class="paper">
             <div class="works-count">
-              <span class="eyebrow">Little memories</span>
+              <span class="eyebrow">03 · Little memories</span>
               <strong class="big-number" data-bind="works" data-beat="1" data-effect="stamp"></strong>
               <h2 id="work-title">approved works</h2>
             </div>
@@ -108,7 +110,8 @@
                 <svg viewBox="0 0 56 46"><use href="#paper-butterfly"/></svg>
               </div>
             </div>
-            <div class="note works-slip" data-beat="1" data-effect="right">
+            <div class="note peak-slip" data-beat="2" data-effect="right">
+              <span id="peak-label"></span><b id="peak-month"></b><span id="peak-summary"></span>
               <p id="work-summary"></p>
             </div>
           </div>
@@ -120,11 +123,18 @@
           <div class="scene starlight-scene"></div>
           <div class="paper">
             <div class="chart-title">
-              <span class="eyebrow">Your rhythm</span>
-              <h2 id="rhythm-title">Month by month.</h2>
-              <p id="month-hint">Tap a month to explore your work.</p>
+              <span class="eyebrow">04 · Your rhythm</span>
+              <h2>Month by month.</h2>
+              <p id="month-hint" data-beat="2">Tap a month to explore your work.</p>
             </div>
-            <div class="chart-board" data-beat="1">
+            <div class="month-guess" id="month-guess" hidden data-beat="1" data-effect="left">
+              <span class="eyebrow">Memory check</span>
+              <h2 id="guess-question"></h2>
+              <div id="guess-options" class="choices" role="group" aria-labelledby="guess-question"></div>
+              <button type="button" class="quiet" id="skip-guess">Show my timeline →</button>
+            </div>
+            <div class="chart-board" data-beat="2">
+              <p id="guess-result" role="status" hidden></p>
               <div class="chart" id="month-chart" aria-label="Monthly approved works"></div>
               <div class="note" id="month-story" aria-live="polite"></div>
             </div>
@@ -149,7 +159,7 @@
           <div class="scene western-scene"></div>
           <div class="paper">
             <div class="map-title">
-              <span class="eyebrow">Your travel map</span>
+              <span class="eyebrow">05 · Your travel map</span>
               <h2 id="platform-heading"></h2>
               <p id="platform-intro" data-beat="1"></p>
             </div>
@@ -159,21 +169,89 @@
         </div>
       </article>
 
+      <article class="slide habits" aria-label="Creator publishing habits" hidden>
+        <div class="sheet">
+          <div class="scene magic-scene"></div>
+          <div class="paper">
+            <span class="eyebrow">06 · Your creative clock</span>
+            <h2 id="habit-heading"></h2>
+            <div class="month-clock" data-beat="1" data-effect="dial">
+              <div id="clock-dial"></div>
+              <button type="button" class="clock-heart" id="light-clock" aria-pressed="false" aria-describedby="habit-copy">
+                <b data-bind="active-months"></b><span>Active months</span>
+                <span class="clock-hint">Tap to light</span>
+              </button>
+            </div>
+            <div class="clock-foot" data-beat="2">
+              <div id="streak-line">Longest streak <b id="streak"></b></div>
+              <p id="habit-copy" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide growth reverse" aria-label="Creator growth comparison" hidden>
+        <div class="sheet">
+          <div class="scene dreamsea-scene"></div>
+          <div class="paper">
+            <div class="growth-title">
+              <span class="eyebrow">07 · Along the way</span>
+              <h2 id="growth-heading"></h2>
+            </div>
+            <div class="flight">
+              <div class="facts" id="growth-grid"></div>
+              <div class="flight-strip" data-beat="2" data-effect="stamp">
+                <svg viewBox="0 0 320 108" aria-hidden="true" class="flight-art">
+                  <path id="air-route" d="M28 96 C72 4 141 22 124 53 C105 85 89 38 160 44 S244 110 292 12" fill="none" stroke="#47263a" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/>
+                  <use href="#air-route" stroke="#fff5bd" stroke-width="2"/>
+                  <g id="paper-plane" stroke="#45263e" stroke-width="2.4" stroke-linejoin="round">
+                    <path d="M23 0L-21 -15L-13 0L-21 15Z" fill="#fffaf1"/>
+                    <path d="M23 0H-13L-21 15Z" fill="#ffda64"/>
+                    <path d="M23 0L-13 0L-15 7Z" fill="#ec6891"/>
+                  </g>
+                </svg>
+                <button id="fly-plane" type="button" aria-label="Fly the paper plane">
+                  <span class="play-tag">Tap to fly</span>
+                </button>
+              </div>
+            </div>
+            <div class="growth-footer" data-beat="2"><p id="growth-copy"></p><p class="fine" id="growth-note"></p></div>
+          </div>
+        </div>
+      </article>
+
       <article class="slide impact reverse" aria-label="Creator reach and engagement" hidden>
         <div class="sheet">
           <div class="scene blackgold-scene"></div>
           <div class="paper">
             <div class="impact-title">
-              <span class="eyebrow">In the spotlight</span>
+              <span class="eyebrow">08 · In the spotlight</span>
               <h2 id="impact-heading"></h2>
             </div>
             <div class="impact-grid" id="impact-grid"></div>
-            <div class="impact-notes" data-beat="1"><p id="impact-intro"></p><p class="fine" id="impact-note"></p></div>
+            <div class="impact-notes" data-beat="2"><p id="impact-intro"></p><p class="fine" id="impact-note"></p></div>
           </div>
         </div>
       </article>
 
-      <article class="slide favorite" aria-label="A memory to keep" hidden>
+      <article class="slide shelf reverse" aria-label="Creator achievement shelf" hidden>
+        <div class="sheet">
+          <div class="scene silver-scene"></div>
+          <div class="paper shelf-layout">
+            <div class="story-intro shelf-heading" data-beat="1" data-effect="rise">
+              <span class="eyebrow">09 · Little wins</span>
+              <h2>The things you quietly earned.</h2>
+              <p>Every pin holds a small moment from your year. Tap one to look closer.</p>
+            </div>
+            <div class="badge-shelf" id="badge-shelf" data-beat="2" data-effect="stamp" aria-label="Creator achievements"></div>
+            <div class="badge-note" id="badge-note" data-beat="8" data-effect="write" aria-live="polite">
+              <b id="badge-note-title"></b><span id="badge-note-copy"></span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide favorite" aria-label="Best work" hidden>
         <div class="sheet">
           <div class="scene wonderland-scene"></div>
           <div class="paper">
@@ -182,24 +260,59 @@
               <div class="snap" aria-hidden="true"></div>
               <div id="favorite-note" aria-live="polite"></div>
             </div>
-            <div class="keepsake-picker">
-              <span class="eyebrow">One memory</span>
-              <h2>Which would you keep?</h2>
-              <p>This memory goes in our letter and on your card.</p>
+            <div class="sticker-game" data-beat="1" data-effect="right">
+              <span class="eyebrow">Sticker match</span>
+              <h2>Match the stickers.</h2>
+              <p id="pair-score" aria-live="polite"></p>
+              <div id="pair-grid"></div>
+              <div class="pair-actions">
+                <button class="quiet" id="shuffle-pairs" type="button">Shuffle</button>
+                <button class="primary-btn" id="pick-memory" type="button">Pick a memory →</button>
+              </div>
+            </div>
+            <div class="keepsake-picker" data-beat="2" data-effect="right">
+              <span class="eyebrow">10 · A page to keep</span>
+              <h2>What made you proud?</h2>
+              <p>Choose a memory to turn into your own yearbook seal.</p>
               <div class="favorite-options choices"></div>
             </div>
           </div>
         </div>
       </article>
 
-      <article class="slide rooms" aria-label="Choose a room for your portrait" hidden>
+      <article class="slide seal-page" aria-label="Your memory in one word" hidden>
+        <div class="sheet">
+          <div class="scene bamboo-scene"></div>
+          <div class="scene crane-scene"></div>
+          <div class="paper keepsake-paper">
+            <div class="seal-letter">
+              <div class="seal-heading" data-beat="1" data-effect="rise">
+                <span class="eyebrow">11 · A word to keep</span>
+                <h2 id="memory-line"></h2>
+              </div>
+              <p id="word-copy" data-beat="2" data-effect="write"></p>
+              <button type="button" id="press-memory" data-beat="3" data-effect="dial" aria-label="Stamp this memory">
+                <span id="seal-result-mark"></span>
+                <strong id="word-result"></strong>
+              </button>
+              <span class="press-hint" data-beat="3" data-effect="right">Tap the seal to stamp your memory.</span>
+              <div class="imprint" data-beat="4" data-effect="stamp" aria-live="polite">
+                <span data-bind="name"></span> · <b id="stamp-word"></b> · 2026
+              </div>
+              <button type="button" class="primary-btn seal-continue" id="seal-continue" data-beat="5" data-effect="left">Find a room for this memory →</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide rooms" aria-label="Platform-specific creator details" hidden>
         <div class="sheet">
           <div class="scene museum-scene" id="room-preview"><span class="art-caption" id="room-atlas-caption" hidden></span></div>
           <div class="paper">
             <div class="gallery-heading">
-              <span class="eyebrow">Your favorite room</span>
-              <h2>Which illustration do you like most?</h2>
-              <p id="room-game-copy" data-beat="1">Choose a room, then answer three questions to see your portrait.</p>
+              <span class="eyebrow">12 · Your favorite room</span>
+              <h2>Where would you keep this memory?</h2>
+              <p id="room-game-copy" data-beat="1">Choose a room. It’ll be part of your creator portrait.</p>
               <button id="room-change-button" class="quiet" type="button" hidden>Change illustration</button>
             </div>
             <div class="room-atlas" id="room-atlas" aria-label="Choose a room" data-beat="1"></div>
@@ -212,7 +325,7 @@
           <div class="scene persona-portrait"></div>
           <div class="room-tag"><img class="creator-avatar" src="assets/yoyo-snail-logo.webp" alt=""><span id="room-result-label"></span></div>
           <div class="paper persona-copy" id="persona-reveal">
-            <span class="eyebrow">Your creator personality</span>
+            <span class="eyebrow">13 · Your creator personality</span>
             <div id="persona-quiz">
               <div class="quiz-progress" id="quiz-progress"></div>
               <div id="signal-board" aria-label="Your starting profile" hidden></div>
@@ -237,12 +350,31 @@
         </div>
       </article>
 
+      <article class="slide quest" aria-label="Choose a 2027 creator quest" hidden>
+        <div class="sheet">
+          <div class="scene celebrate-scene"></div>
+          <div class="paper quest-layout">
+            <div class="story-intro quest-heading" data-beat="1" data-effect="rise">
+              <span class="eyebrow">14 · Looking ahead</span>
+              <h2>What would you like to try next?</h2>
+              <p>Tap an idea for your card. You can edit it later, or skip ahead.</p>
+            </div>
+            <div class="quest-options choices" id="quest-options" aria-label="2027 creator quests"></div>
+            <div class="quest-result" id="quest-result" data-beat="5" data-effect="stamp" aria-live="polite">
+              <span class="eyebrow">A wish for 2027</span>
+              <h2 id="quest-title"></h2>
+              <p id="quest-copy"></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
       <article class="slide community reverse" aria-label="Creator community position" hidden>
         <div class="sheet">
           <div class="scene winter-scene"></div>
           <div class="paper">
             <div class="community-intro">
-              <span class="eyebrow">A town we share</span>
+              <span class="eyebrow">15 · A town we share</span>
               <h2>One more light in town.</h2>
               <p id="community-copy"></p>
               <button type="button" id="launch-stars" class="play-tag" hidden>Launch fireworks ✦</button>
@@ -260,51 +392,143 @@
           </div>
         </div>
         <section id="twin" hidden>
-          <button type="button" id="twin-intro" aria-label="Reveal my Creative Twin card">
-            <span>✦</span>
-            Somewhere in this town,<br>someone was creating<br>alongside you.
+          <div class="ct-night" aria-hidden="true"><div class="ct-room"></div><svg class="ct-sky" preserveAspectRatio="none" viewBox="0 0 390 844" aria-hidden="true">
+<defs>
+<path id="ct-glint" d="M0 -12Q1 -1 8 0Q1 1 0 12Q-1 1 -8 0Q-1 -1 0 -12" fill="currentColor"/>
+<path id="ct-smallstar" d="M0 -7L2 -2 7 -1 3 2 4 7 0 4 -5 7 -4 2 -7 -1 -2 -2Z" fill="currentColor"/>
+<radialGradient id="ct-glow"><stop stop-color="#ffdb9d"/><stop offset="1" stop-color="#fda1b1" stop-opacity="0"/></radialGradient>
+<linearGradient id="ct-gold" x2="0.8" y2=".95"><stop stop-color="#fff7bb"/><stop offset=".39" stop-color="#f8a967"/><stop offset=".58" stop-color="#fff6c0"/><stop offset="1" stop-color="#e88879"/></linearGradient>
+</defs>
+<circle cx="7.1" cy="652.5" r="0.56" fill="#ffdeac" opacity="0.74"/><circle cx="164.5" cy="277.2" r="0.20" fill="#eacbff" opacity="0.91"/><circle cx="362.6" cy="576.8" r="0.33" fill="#fff" opacity="0.59"/><circle cx="135.2" cy="87.4" r="0.89" fill="#b5dfff" opacity="0.46"/><circle cx="20.7" cy="706.2" r="0.22" fill="#ffdeac" opacity="0.87"/><circle cx="122.9" cy="213.0" r="0.43" fill="#eacbff" opacity="0.83"/><circle cx="221.8" cy="754.5" r="0.20" fill="#fff" opacity="0.33"/><circle cx="339.5" cy="555.9" r="0.20" fill="#b5dfff" opacity="0.24"/><circle cx="40.4" cy="823.1" r="0.28" fill="#ffdeac" opacity="0.61"/><circle cx="321.2" cy="509.0" r="0.20" fill="#eacbff" opacity="0.59"/><circle cx="151.7" cy="480.2" r="0.23" fill="#fff" opacity="0.61"/><circle cx="221.7" cy="348.7" r="0.27" fill="#b5dfff" opacity="0.86"/><circle cx="338.9" cy="139.5" r="1.26" fill="#ffdeac" opacity="0.89"/><circle cx="360.1" cy="809.5" r="0.24" fill="#eacbff" opacity="0.81"/><circle cx="101.7" cy="734.0" r="0.40" fill="#fff" opacity="0.47"/><circle cx="31.7" cy="826.7" r="0.20" fill="#b5dfff" opacity="0.38"/><circle cx="19.4" cy="459.1" r="0.42" fill="#ffdeac" opacity="0.40"/><circle cx="378.2" cy="739.9" r="0.20" fill="#eacbff" opacity="0.27"/><circle cx="389.4" cy="265.9" r="0.24" fill="#fff" opacity="0.32"/><circle cx="97.7" cy="37.6" r="0.24" fill="#b5dfff" opacity="0.64"/><circle cx="20.5" cy="398.0" r="0.61" fill="#ffdeac" opacity="0.34"/><circle cx="284.2" cy="550.4" r="0.78" fill="#eacbff" opacity="0.80"/><circle cx="290.1" cy="693.6" r="0.21" fill="#fff" opacity="0.78"/><circle cx="117.9" cy="215.4" r="0.37" fill="#b5dfff" opacity="0.33"/><circle cx="308.5" cy="658.4" r="0.20" fill="#ffdeac" opacity="0.57"/><circle cx="364.0" cy="138.9" r="0.26" fill="#eacbff" opacity="0.37"/><circle cx="66.0" cy="442.4" r="0.20" fill="#fff" opacity="0.66"/><circle cx="124.9" cy="825.8" r="0.33" fill="#b5dfff" opacity="0.81"/><circle cx="378.6" cy="707.9" r="0.63" fill="#ffdeac" opacity="0.23"/><circle cx="70.7" cy="797.8" r="1.32" fill="#eacbff" opacity="0.38"/><circle cx="321.6" cy="186.3" r="1.18" fill="#fff" opacity="0.90"/><circle cx="106.2" cy="550.3" r="0.20" fill="#b5dfff" opacity="0.87"/><circle cx="53.0" cy="623.8" r="0.20" fill="#ffdeac" opacity="0.83"/><circle cx="127.3" cy="573.2" r="1.11" fill="#eacbff" opacity="0.49"/><circle cx="351.0" cy="703.9" r="0.28" fill="#fff" opacity="0.38"/><circle cx="109.8" cy="575.8" r="0.35" fill="#b5dfff" opacity="0.43"/><circle cx="124.0" cy="94.9" r="0.35" fill="#ffdeac" opacity="0.87"/><circle cx="69.0" cy="749.6" r="0.20" fill="#eacbff" opacity="0.86"/><circle cx="5.2" cy="706.8" r="0.49" fill="#fff" opacity="0.24"/><circle cx="230.9" cy="806.0" r="0.21" fill="#b5dfff" opacity="0.76"/><circle cx="97.2" cy="753.3" r="0.20" fill="#ffdeac" opacity="0.91"/><circle cx="290.7" cy="149.8" r="0.20" fill="#eacbff" opacity="0.28"/><circle cx="127.5" cy="586.8" r="1.24" fill="#fff" opacity="0.26"/><circle cx="220.9" cy="687.1" r="0.42" fill="#b5dfff" opacity="0.59"/><circle cx="130.2" cy="40.9" r="0.32" fill="#ffdeac" opacity="0.92"/><circle cx="330.5" cy="826.7" r="0.21" fill="#eacbff" opacity="0.73"/><circle cx="336.9" cy="616.5" r="0.37" fill="#fff" opacity="0.94"/><circle cx="211.0" cy="516.7" r="1.04" fill="#b5dfff" opacity="0.45"/><circle cx="43.8" cy="244.7" r="0.21" fill="#ffdeac" opacity="0.25"/><circle cx="124.2" cy="46.9" r="1.09" fill="#eacbff" opacity="0.83"/><circle cx="143.8" cy="10.8" r="0.20" fill="#fff" opacity="0.51"/><circle cx="152.8" cy="291.7" r="0.20" fill="#b5dfff" opacity="0.92"/><circle cx="256.0" cy="256.6" r="0.20" fill="#ffdeac" opacity="0.23"/><circle cx="222.1" cy="696.6" r="0.20" fill="#eacbff" opacity="0.33"/><circle cx="104.9" cy="36.0" r="0.31" fill="#fff" opacity="0.40"/><circle cx="364.3" cy="334.1" r="0.29" fill="#b5dfff" opacity="0.27"/><circle cx="389.8" cy="743.8" r="0.20" fill="#ffdeac" opacity="0.45"/><circle cx="143.7" cy="709.6" r="0.20" fill="#eacbff" opacity="0.36"/><circle cx="128.0" cy="434.5" r="0.25" fill="#fff" opacity="0.49"/><circle cx="151.2" cy="368.2" r="0.31" fill="#b5dfff" opacity="0.57"/><circle cx="173.6" cy="712.4" r="0.21" fill="#ffdeac" opacity="0.24"/><circle cx="27.8" cy="75.5" r="1.19" fill="#eacbff" opacity="0.89"/><circle cx="328.1" cy="70.7" r="0.22" fill="#fff" opacity="0.26"/><circle cx="334.1" cy="198.5" r="0.30" fill="#b5dfff" opacity="0.86"/><circle cx="132.3" cy="727.6" r="0.35" fill="#ffdeac" opacity="0.95"/><circle cx="221.9" cy="98.2" r="0.20" fill="#eacbff" opacity="0.51"/><circle cx="77.7" cy="605.9" r="0.27" fill="#fff" opacity="0.81"/><circle cx="319.0" cy="762.5" r="0.20" fill="#b5dfff" opacity="0.57"/><circle cx="113.4" cy="650.4" r="0.59" fill="#ffdeac" opacity="0.31"/><circle cx="389.3" cy="182.0" r="0.80" fill="#eacbff" opacity="0.78"/><circle cx="164.8" cy="185.4" r="0.25" fill="#fff" opacity="0.34"/><circle cx="184.7" cy="257.7" r="0.20" fill="#b5dfff" opacity="0.59"/><circle cx="210.8" cy="702.1" r="0.21" fill="#ffdeac" opacity="0.57"/><circle cx="19.5" cy="725.7" r="0.20" fill="#eacbff" opacity="0.59"/><circle cx="146.0" cy="540.4" r="0.41" fill="#fff" opacity="0.58"/><circle cx="75.9" cy="475.1" r="0.21" fill="#b5dfff" opacity="0.71"/><circle cx="301.5" cy="57.3" r="1.29" fill="#ffdeac" opacity="0.67"/><circle cx="201.4" cy="85.6" r="0.91" fill="#eacbff" opacity="0.25"/><circle cx="160.9" cy="312.5" r="0.79" fill="#fff" opacity="0.83"/><circle cx="170.0" cy="532.1" r="0.27" fill="#b5dfff" opacity="0.33"/><circle cx="131.3" cy="159.1" r="0.21" fill="#ffdeac" opacity="0.37"/><circle cx="220.3" cy="545.5" r="1.32" fill="#eacbff" opacity="0.72"/><circle cx="155.9" cy="231.5" r="0.56" fill="#fff" opacity="0.82"/><circle cx="242.5" cy="327.8" r="0.42" fill="#b5dfff" opacity="0.67"/><circle cx="47.6" cy="283.5" r="0.48" fill="#ffdeac" opacity="0.48"/><circle cx="204.3" cy="709.8" r="0.67" fill="#eacbff" opacity="0.37"/><circle cx="7.4" cy="837.5" r="0.24" fill="#fff" opacity="0.49"/><circle cx="21.3" cy="697.1" r="0.20" fill="#b5dfff" opacity="0.49"/><circle cx="18.3" cy="225.5" r="0.53" fill="#ffdeac" opacity="0.57"/><circle cx="241.0" cy="527.7" r="0.20" fill="#eacbff" opacity="0.48"/><circle cx="135.0" cy="540.6" r="0.22" fill="#fff" opacity="0.80"/><circle cx="155.4" cy="551.3" r="0.57" fill="#b5dfff" opacity="0.73"/><circle cx="265.5" cy="414.3" r="0.20" fill="#ffdeac" opacity="0.94"/><circle cx="87.3" cy="141.7" r="0.25" fill="#eacbff" opacity="0.23"/><circle cx="13.1" cy="583.4" r="0.26" fill="#fff" opacity="0.75"/><circle cx="149.0" cy="750.0" r="0.39" fill="#b5dfff" opacity="0.74"/><circle cx="242.4" cy="722.8" r="0.29" fill="#ffdeac" opacity="0.35"/><circle cx="334.9" cy="800.8" r="0.20" fill="#eacbff" opacity="0.27"/><circle cx="77.3" cy="585.5" r="1.19" fill="#fff" opacity="0.46"/><circle cx="347.5" cy="422.5" r="0.20" fill="#b5dfff" opacity="0.28"/><circle cx="322.8" cy="369.5" r="0.20" fill="#ffdeac" opacity="0.59"/><circle cx="30.5" cy="362.4" r="0.28" fill="#eacbff" opacity="0.75"/><circle cx="272.0" cy="558.2" r="0.43" fill="#fff" opacity="0.59"/><circle cx="25.1" cy="603.2" r="0.21" fill="#b5dfff" opacity="0.29"/><circle cx="257.8" cy="299.3" r="1.22" fill="#ffdeac" opacity="0.38"/><circle cx="96.0" cy="61.3" r="0.20" fill="#eacbff" opacity="0.82"/><circle cx="201.4" cy="229.4" r="0.29" fill="#fff" opacity="0.70"/><circle cx="308.8" cy="596.7" r="0.21" fill="#b5dfff" opacity="0.47"/><circle cx="66.4" cy="513.1" r="0.53" fill="#ffdeac" opacity="0.84"/><circle cx="311.3" cy="14.0" r="0.65" fill="#eacbff" opacity="0.61"/><circle cx="387.2" cy="141.3" r="0.20" fill="#fff" opacity="0.62"/><circle cx="178.1" cy="716.1" r="0.21" fill="#b5dfff" opacity="0.40"/><circle cx="2.2" cy="783.9" r="0.79" fill="#ffdeac" opacity="0.80"/><circle cx="382.8" cy="408.5" r="1.38" fill="#eacbff" opacity="0.87"/><circle cx="133.6" cy="114.7" r="0.67" fill="#fff" opacity="0.37"/><circle cx="324.6" cy="394.4" r="0.50" fill="#b5dfff" opacity="0.49"/><circle cx="383.1" cy="792.8" r="0.71" fill="#ffdeac" opacity="0.94"/><circle cx="37.1" cy="469.1" r="0.23" fill="#eacbff" opacity="0.48"/><circle cx="33.5" cy="618.1" r="0.51" fill="#fff" opacity="0.76"/><circle cx="65.4" cy="624.0" r="0.35" fill="#b5dfff" opacity="0.59"/><circle cx="182.4" cy="205.2" r="0.43" fill="#ffdeac" opacity="0.36"/><circle cx="64.3" cy="663.7" r="0.20" fill="#eacbff" opacity="0.68"/><circle cx="127.6" cy="31.5" r="0.23" fill="#fff" opacity="0.24"/><circle cx="312.1" cy="354.2" r="0.24" fill="#b5dfff" opacity="0.42"/><circle cx="91.7" cy="509.1" r="0.31" fill="#ffdeac" opacity="0.32"/><circle cx="267.7" cy="579.1" r="0.87" fill="#eacbff" opacity="0.57"/><circle cx="10.9" cy="383.3" r="0.20" fill="#fff" opacity="0.35"/><circle cx="147.7" cy="708.1" r="0.27" fill="#b5dfff" opacity="0.37"/><circle cx="330.0" cy="812.6" r="0.68" fill="#ffdeac" opacity="0.65"/><circle cx="95.7" cy="486.6" r="0.34" fill="#eacbff" opacity="0.53"/><circle cx="102.5" cy="783.4" r="0.35" fill="#fff" opacity="0.54"/><circle cx="368.6" cy="106.8" r="0.59" fill="#b5dfff" opacity="0.54"/><circle cx="85.6" cy="139.9" r="0.63" fill="#ffdeac" opacity="0.29"/><circle cx="50.0" cy="290.1" r="0.32" fill="#eacbff" opacity="0.77"/><circle cx="377.0" cy="808.2" r="0.29" fill="#fff" opacity="0.90"/><circle cx="205.8" cy="602.0" r="1.10" fill="#b5dfff" opacity="0.93"/><circle cx="60.2" cy="157.2" r="0.21" fill="#ffdeac" opacity="0.51"/><circle cx="60.7" cy="722.0" r="0.23" fill="#eacbff" opacity="0.53"/><circle cx="176.5" cy="805.8" r="0.20" fill="#fff" opacity="0.92"/><circle cx="12.6" cy="339.9" r="0.52" fill="#b5dfff" opacity="0.30"/><circle cx="198.7" cy="673.3" r="0.28" fill="#ffdeac" opacity="0.51"/><circle cx="83.3" cy="309.5" r="0.21" fill="#eacbff" opacity="0.29"/><circle cx="256.1" cy="50.9" r="0.62" fill="#fff" opacity="0.74"/><circle cx="353.7" cy="841.8" r="0.47" fill="#b5dfff" opacity="0.43"/><circle cx="215.6" cy="702.2" r="0.25" fill="#ffdeac" opacity="0.58"/><circle cx="233.3" cy="70.9" r="0.20" fill="#eacbff" opacity="0.87"/><circle cx="145.4" cy="480.0" r="1.39" fill="#fff" opacity="0.95"/><circle cx="221.0" cy="88.6" r="0.78" fill="#b5dfff" opacity="0.33"/><circle cx="252.9" cy="741.1" r="0.26" fill="#ffdeac" opacity="0.35"/><circle cx="65.8" cy="252.6" r="0.24" fill="#eacbff" opacity="0.81"/><circle cx="21.2" cy="819.7" r="0.20" fill="#fff" opacity="0.44"/><circle cx="12.3" cy="190.4" r="0.80" fill="#b5dfff" opacity="0.91"/><circle cx="379.2" cy="165.4" r="0.20" fill="#ffdeac" opacity="0.87"/><circle cx="23.3" cy="456.5" r="0.51" fill="#eacbff" opacity="0.72"/><circle cx="348.4" cy="803.3" r="0.24" fill="#fff" opacity="0.83"/><circle cx="144.8" cy="220.5" r="1.18" fill="#b5dfff" opacity="0.48"/><circle cx="225.9" cy="259.2" r="0.20" fill="#ffdeac" opacity="0.75"/><circle cx="249.0" cy="535.3" r="0.53" fill="#eacbff" opacity="0.33"/><circle cx="289.7" cy="82.2" r="0.39" fill="#fff" opacity="0.47"/><circle cx="265.0" cy="25.7" r="1.35" fill="#b5dfff" opacity="0.83"/><circle cx="170.0" cy="654.5" r="0.29" fill="#ffdeac" opacity="0.41"/><circle cx="202.9" cy="251.1" r="0.55" fill="#eacbff" opacity="0.37"/><circle cx="352.5" cy="122.3" r="0.20" fill="#fff" opacity="0.30"/><circle cx="66.4" cy="128.5" r="1.04" fill="#b5dfff" opacity="0.73"/><circle cx="389.1" cy="770.1" r="1.21" fill="#ffdeac" opacity="0.51"/><circle cx="263.7" cy="737.5" r="0.20" fill="#eacbff" opacity="0.47"/><circle cx="322.4" cy="697.5" r="0.47" fill="#fff" opacity="0.51"/><circle cx="231.9" cy="22.1" r="0.20" fill="#b5dfff" opacity="0.65"/><circle cx="283.0" cy="674.0" r="0.43" fill="#ffdeac" opacity="0.25"/><circle cx="132.6" cy="296.1" r="0.39" fill="#eacbff" opacity="0.35"/><circle cx="229.4" cy="329.6" r="0.20" fill="#fff" opacity="0.48"/><circle cx="129.3" cy="17.0" r="0.89" fill="#b5dfff" opacity="0.96"/><circle cx="50.3" cy="255.7" r="0.20" fill="#ffdeac" opacity="0.24"/><circle cx="257.3" cy="669.1" r="0.20" fill="#eacbff" opacity="0.46"/><circle cx="218.1" cy="466.9" r="0.58" fill="#fff" opacity="0.54"/><circle cx="30.9" cy="570.5" r="0.20" fill="#b5dfff" opacity="0.49"/><circle cx="176.9" cy="441.2" r="0.22" fill="#ffdeac" opacity="0.79"/><circle cx="222.3" cy="293.9" r="0.35" fill="#eacbff" opacity="0.68"/><circle cx="362.0" cy="196.5" r="1.38" fill="#fff" opacity="0.48"/><circle cx="131.8" cy="496.9" r="0.40" fill="#b5dfff" opacity="0.92"/><circle cx="381.3" cy="670.3" r="1.24" fill="#ffdeac" opacity="0.70"/><circle cx="134.9" cy="792.6" r="0.21" fill="#eacbff" opacity="0.25"/><circle cx="256.2" cy="95.2" r="0.56" fill="#fff" opacity="0.95"/><circle cx="12.5" cy="0.3" r="0.50" fill="#b5dfff" opacity="0.34"/><circle cx="364.5" cy="361.3" r="0.20" fill="#ffdeac" opacity="0.49"/><circle cx="84.4" cy="189.7" r="0.20" fill="#eacbff" opacity="0.72"/><circle cx="6.2" cy="451.5" r="1.05" fill="#fff" opacity="0.37"/><circle cx="212.6" cy="471.9" r="0.20" fill="#b5dfff" opacity="0.64"/><circle cx="387.3" cy="642.0" r="0.21" fill="#ffdeac" opacity="0.80"/><circle cx="117.7" cy="738.1" r="1.28" fill="#eacbff" opacity="0.69"/><circle cx="136.6" cy="532.4" r="0.20" fill="#fff" opacity="0.51"/><circle cx="160.5" cy="323.9" r="0.21" fill="#b5dfff" opacity="0.53"/><circle cx="127.4" cy="309.8" r="0.80" fill="#ffdeac" opacity="0.28"/><circle cx="159.0" cy="127.2" r="0.20" fill="#eacbff" opacity="0.64"/><circle cx="117.1" cy="502.2" r="0.20" fill="#fff" opacity="0.95"/><circle cx="322.2" cy="630.0" r="0.57" fill="#b5dfff" opacity="0.83"/><circle cx="230.5" cy="733.8" r="0.30" fill="#ffdeac" opacity="0.75"/><circle cx="69.6" cy="41.9" r="0.23" fill="#eacbff" opacity="0.49"/><circle cx="1.2" cy="735.2" r="0.26" fill="#fff" opacity="0.32"/><circle cx="77.1" cy="620.2" r="0.22" fill="#b5dfff" opacity="0.79"/><circle cx="66.9" cy="819.8" r="0.22" fill="#ffdeac" opacity="0.43"/><circle cx="240.9" cy="640.8" r="0.51" fill="#eacbff" opacity="0.35"/><circle cx="381.4" cy="575.8" r="0.20" fill="#fff" opacity="0.63"/><circle cx="299.9" cy="655.6" r="0.22" fill="#b5dfff" opacity="0.36"/><circle cx="321.0" cy="621.5" r="0.20" fill="#ffdeac" opacity="0.84"/><circle cx="129.9" cy="659.8" r="0.46" fill="#eacbff" opacity="0.37"/><circle cx="40.8" cy="605.3" r="0.24" fill="#fff" opacity="0.42"/><circle cx="222.7" cy="700.1" r="0.62" fill="#b5dfff" opacity="0.67"/><circle cx="300.6" cy="207.7" r="0.21" fill="#ffdeac" opacity="0.34"/><circle cx="384.0" cy="533.1" r="0.29" fill="#eacbff" opacity="0.32"/><circle cx="27.5" cy="840.6" r="0.20" fill="#fff" opacity="0.74"/><circle cx="311.3" cy="414.2" r="0.89" fill="#b5dfff" opacity="0.31"/><circle cx="332.4" cy="285.0" r="0.24" fill="#ffdeac" opacity="0.73"/><circle cx="310.7" cy="288.6" r="0.49" fill="#eacbff" opacity="0.47"/><circle cx="127.5" cy="112.6" r="0.22" fill="#fff" opacity="0.75"/><circle cx="131.9" cy="336.2" r="0.23" fill="#b5dfff" opacity="0.77"/><circle cx="356.0" cy="89.6" r="0.20" fill="#ffdeac" opacity="0.78"/><circle cx="154.8" cy="542.0" r="0.20" fill="#eacbff" opacity="0.92"/><circle cx="3.4" cy="712.6" r="0.56" fill="#fff" opacity="0.85"/><circle cx="39.4" cy="6.8" r="1.29" fill="#b5dfff" opacity="0.32"/><circle cx="323.0" cy="428.2" r="0.20" fill="#ffdeac" opacity="0.77"/><circle cx="329.8" cy="289.7" r="0.24" fill="#eacbff" opacity="0.34"/><circle cx="303.3" cy="712.7" r="0.21" fill="#fff" opacity="0.33"/><circle cx="102.0" cy="546.1" r="0.48" fill="#b5dfff" opacity="0.91"/><circle cx="89.1" cy="306.8" r="0.22" fill="#ffdeac" opacity="0.76"/><circle cx="184.3" cy="496.9" r="0.20" fill="#eacbff" opacity="0.76"/><circle cx="181.1" cy="89.6" r="0.32" fill="#fff" opacity="0.34"/><circle cx="381.4" cy="347.6" r="1.17" fill="#b5dfff" opacity="0.64"/><circle cx="385.9" cy="678.1" r="0.20" fill="#ffdeac" opacity="0.96"/><circle cx="96.1" cy="475.0" r="0.20" fill="#eacbff" opacity="0.53"/>
+<g stroke="#eec9f9" opacity=".55" stroke-width=".7" fill="none"><path d="M-6 131L25 155 37 120 68 105 51 64M352 83L335 117 374 139 399 96M-1 730L35 752 65 713 80 762 35 752M310 746L377 704 369 761 399 785"/></g>
+<g fill="#fff3df">
+<circle cx="25" cy="155" r="2"/><circle cx="37" cy="120" r="2"/><circle cx="68" cy="105" r="1.8"/><circle cx="51" cy="64" r="2"/>
+<circle cx="352" cy="83" r="2"/><circle cx="335" cy="117" r="2.4"/><circle cx="374" cy="139" r="1.6"/>
+<circle cx="35" cy="752" r="2"/><circle cx="65" cy="713" r="1.4"/><circle cx="80" cy="762" r="2"/><circle cx="310" cy="746" r="1.6"/><circle cx="359" cy="704" r="2"/><circle cx="369" cy="761" r="2"/>
+</g>
+<g color="#ffe6ae">
+<use href="#ct-glint" x="68" y="105" class="spark"/><use href="#ct-glint" x="335" y="117" class="spark"/>
+<use href="#ct-glint" x="35" y="752" class="spark"/><use href="#ct-glint" x="377" y="704" class="spark"/>
+<use href="#ct-glint" x="10" y="486" class="spark"/><use href="#ct-glint" x="348" y="547" class="spark"/>
+</g>
+</svg></div>
+          <button type="button" id="twin-intro" aria-label="Reveal my Creative Twin">
+            <span>✦</span>All this time,<br>someone in town was<br>creating alongside you.
             <em>You just didn’t know it yet.</em>
           </button>
+          <img id="twin-image" hidden alt="">
           <div id="twin-content" hidden>
-            <button type="button" id="twin-expand" aria-label="Enlarge my Creative Twin card" aria-haspopup="dialog">
-              <img id="twin-image" alt="">
-            </button>
-            <div class="twin-actions">
-              <div class="twin-invite">
-                <span>10 &nbsp; · &nbsp; CREATIVE TWIN</span>
+            <div class="ct-portrait">
+              <div class="ct-heading"><span>Find my</span><em>Creative Twin</em></div>
+              <button type="button" id="twin-expand" aria-label="View my full Creative Twin card" aria-haspopup="dialog"><svg class="ct-orbit" viewBox="0 0 390 290" aria-hidden="true">
+<defs>
+<radialGradient id="ct-pinkSun" cx=".47" cy=".3" r=".8"><stop stop-color="#ffe6ba"/><stop offset=".38" stop-color="#ffaab1"/><stop offset=".71" stop-color="#c681d4"/><stop offset="1" stop-color="#7c5ba4"/></radialGradient>
+<linearGradient id="ct-shade" x1=".2" y1="0" x2=".5" y2="1"><stop stop-color="#854b9b"/><stop offset=".37" stop-color="#4c326e"/><stop offset=".7" stop-color="#302350"/><stop offset="1" stop-color="#6d447f"/></linearGradient>
+<clipPath id="ct-round"><circle cx="195" cy="149" r="91"/></clipPath>
+<filter id="ct-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="ct-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".9"/></filter>
+</defs>
+<circle cx="195" cy="149" r="146" fill="url(#ct-glow)" opacity=".68"/>
+<g stroke="url(#ct-gold)" fill="none">
+<ellipse class="ct-trail" pathLength="1" cx="195" cy="149" rx="154" ry="44" transform="rotate(-20 195 149)" stroke-width="1.6"/>
+<circle cx="195" cy="149" r="106" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="1.3"/>
+<circle cx="195" cy="149" r="99"/>
+<circle cx="195" cy="149" r="94" stroke-width="4"/>
+</g>
+<g class="ct-shadow" clip-path="url(#ct-round)">
+<circle cx="195" cy="149" r="92" fill="url(#ct-pinkSun)"/>
+<circle cx="195" cy="149" r="73" fill="#fef1bf" opacity=".55" filter="url(#ct-soft)"/>
+<path d="M156 88C140 77 132 98 140 112Q116 124 123 161Q126 185 115 171Q109 190 129 191Q131 204 119 204C122 213 134 215 143 207Q147 216 156 211L131 248H267L239 213Q256 217 262 205Q248 208 251 197Q270 203 273 185Q260 193 263 170C272 142 257 116 249 110C259 92 249 78 232 86Q219 89 221 98Q189 87 162 101Q164 93 156 88Z" fill="#fff0be" filter="url(#ct-soft)"/>
+<g filter="url(#ct-blur)">
+<path d="M156 93C142 77 121 98 136 115C119 128 125 147 128 163Q132 189 116 175Q115 192 134 193Q132 204 121 202Q128 218 149 206Q155 216 167 209L160 226Q141 234 138 260H257Q252 226 223 219L220 206Q232 219 246 205Q259 216 267 199Q255 202 253 190Q268 195 273 178C255 189 270 156 263 132Q261 119 251 113C265 85 227 76 225 100C212 91 180 90 161 104Q160 97 156 93Z" fill="url(#ct-shade)" stroke="#ffdfce" stroke-width="2"/>
+<path d="M185 97Q151 95 141 129Q153 113 173 115Q146 114 142 155Q151 125 176 121Q170 116 185 97M208 98Q246 101 248 135Q241 112 215 114Z" fill="#ce86c8" opacity=".46"/>
+<path d="M162 211L175 203 194 218 214 203 229 212 221 231H166Z" fill="#af7abd" opacity=".44"/>
+<path d="M146 232Q169 212 191 230Q208 214 244 231L232 250H160Z" fill="#2b2349" opacity=".65"/>
+</g>
+<g color="#ffd79d">
+<use href="#ct-smallstar" transform="translate(241 118) rotate(15) scale(1.5)"/><use href="#ct-glint" x="224" y="108"/><use href="#ct-glint" x="150" y="174"/>
+</g>
+<text x="195" y="185" font-family="Georgia" font-size="84" text-anchor="middle" fill="#ffabbb" filter="url(#ct-soft)">?</text>
+<text x="195" y="185" font-family="Georgia" font-size="84" text-anchor="middle" fill="#fff3cb">?</text>
+</g>
+<path d="M50.3 201.7a154 44 -20 0 0 289.4 -105.4" fill="none" stroke="url(#ct-gold)" stroke-width="2"/>
+<path d="M51 201Q65 231 190 194" fill="none" stroke="#fff6b0" stroke-width="1" opacity=".7"/>
+<g color="#ffe5a2">
+<circle cx="80" cy="212" r="17" fill="url(#ct-glow)"/>
+<circle cx="83" cy="210" r="5" fill="url(#ct-gold)"/>
+<circle cx="320" cy="130" r="4" fill="url(#ct-gold)"/>
+<circle cx="119" cy="84" r="17" fill="url(#ct-glow)"/>
+<use href="#ct-glint" transform="translate(119 84) scale(1.55)"/>
+<use href="#ct-glint" x="52" y="105" class="spark"/>
+<use href="#ct-smallstar" transform="translate(275 209) scale(1.55) rotate(15)" />
+<use href="#ct-glint" x="291" y="226" class="spark"/>
+<use href="#ct-glint" x="312" y="157" class="spark"/>
+<use href="#ct-glint" x="139" y="231" class="spark"/>
+<use href="#ct-glint" x="22" y="184" class="spark"/>
+<use href="#ct-glint" x="89" y="73" class="spark"/>
+<use href="#ct-glint" x="291" y="54" class="spark"/>
+<use href="#ct-glint" x="80" y="242" class="spark"/>
+<path class="moon" fill="url(#ct-gold)" d="M269 56A20 20 0 1 0 294 82A22 22 0 0 1 269 56Z"/>
+<use class="moon" href="#ct-smallstar" x="278" y="69"/>
+<g class="star" transform="translate(273 69) rotate(10)"><circle r="36" fill="url(#ct-glow)"/><use href="#ct-smallstar" transform="scale(3.4)" fill="url(#ct-gold)" stroke="#fffad9" stroke-width=".4"/></g>
+</g>
+<g transform="translate(195 248)" stroke="#ffd096" stroke-width="1.4">
+<path d="M-49 -8Q-30 1 -9 0M49 -8Q30 1 9 0" fill="none"/>
+<path d="M0 -12 Q2 -2 11 0 Q2 1 0 13Q-2 1 -11 0 Q-3 -2 0 -12Z" fill="#fff2b3"/>
+</g>
+</svg></button>
+            </div>
+            <div class="ct-details">
+              <div class="ct-story">
                 <h2 id="twin-title"></h2>
-                <p id="twin-direction"></p>
+                <p id="ct-text"></p>
               </div>
-              <p id="twin-short"></p>
-              <a id="twin-download" download>↓ &nbsp;Save my Twin Card</a>
+              <div class="ct-pair">
+                <div><strong id="ct-mine"></strong>My posts<small id="ct-first"></small></div>
+                <svg class="ct-bridge" viewBox="0 0 108 50" aria-hidden="true">
+<path d="M1 24Q23 11 39 24M69 24Q87 38 107 24" fill="none" stroke="#ffdfc9" stroke-width="1.35" stroke-dasharray="2 4" stroke-linecap="round"/>
+<circle cx="54" cy="25" r="22" fill="url(#ct-glow)" opacity=".45"/>
+<path d="M54 36C52 34 41 28 41 21C41 14 50 12 54 19C58 12 67 14 67 21C67 28 56 35 54 36Z" fill="#ffacbb" stroke="#ffdcbd" stroke-width="1.35"/>
+<path d="M44 21Q45 17 48 18" stroke="#fff3e5" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>
+                <div><strong id="ct-theirs"></strong>Their posts<small id="ct-second"></small></div>
+              </div>
+              <div class="ct-shared"><span>Our top platforms</span><div id="ct-sites"></div></div>
+              <div class="ct-finale"><div id="ct-line"></div><p id="twin-short"></p></div>
+              <div class="twin-actions">
+              <span id="twin-direction" class="sr-only"></span>
+                            <a id="twin-download" download>↓ &nbsp;Save my Twin Card</a>
               <a id="twin-discord" href="https://discord.com/channels/1458340952358785193/1586933510105468989" target="_blank" rel="noopener noreferrer">Find them on Discord ↗</a>
               <div class="twin-social">
                 <button type="button" id="twin-copy">Copy caption</button>
                 <button type="button" id="twin-share" hidden>Share ↗</button>
-                <span>#MLTCreativeTwin</span>
+                <button id="twin-replay" type="button">↻ Replay</button>
+              </div>
               </div>
             </div>
           </div>
         </section>
       </article>
 
-      <article class="slide finale" aria-label="A thank-you from the team" hidden>
+      <article class="slide finale" aria-label="A letter from the My Leisure Time team" hidden>
         <div class="sheet">
           <div class="scene carnival-scene"></div>
           <div class="paper" id="award-reveal">
             <div id="seal">
               <h2 class="sr-only">One last letter.</h2>
-              <button class="primary-btn reveal-trigger" type="button" data-reveal="award-reveal"><img src="assets/annual-report/ui/annual-resident-badge.png" alt="">Read a letter from the team <span aria-hidden="true">✦</span></button>
+              <button class="primary-btn reveal-trigger" type="button" data-reveal="award-reveal"><img src="assets/annual-report/ui/annual-resident-badge.png" alt="">Open my year-end letter <span aria-hidden="true">✦</span></button>
             </div>
             <div class="reveal-content" hidden>
               <span class="eyebrow">From the My Leisure Time team</span>
               <img src="assets/annual-report/ui/annual-resident-badge.png" class="letter-sticker" alt="">
               <h2>Thank you, <span data-bind="name"></span>.</h2>
-              <p class="ink" id="closing-memory"></p>
-              <p class="ink" id="closing-letter"></p>
-              <p class="ink">When you visit in 2027, we’ll leave a light on for you. ♡</p>
-              <button class="primary-btn" type="button" data-go="postcard">Your turn to write <span aria-hidden="true">→</span></button>
-              <button class="quiet" type="button" id="replay-letter">Close letter</button>
+              <p id="keepsake-title"></p>
+              <p class="ink" id="closing-memory" data-beat="1" data-effect="write"></p>
+              <p class="ink" id="closing-letter" data-beat="2" data-effect="write"></p>
+              <p class="ink" data-beat="3" data-effect="write">We made the furniture. You showed us how a room could feel like home.</p>
+              <p class="ink" data-beat="4" data-effect="write">When you visit in 2027, we’ll leave a light on for you. ♡</p>
+              <button class="primary-btn" type="button" id="reply-next" data-beat="4">Turn the page <span aria-hidden="true">→</span></button>
+              <button class="quiet" type="button" id="replay-letter" data-beat="4">Read it again</button>
             </div>
           </div>
         </div>
@@ -314,14 +538,14 @@
         <div class="sheet">
           <div class="scene candle-scene"></div>
           <div class="paper postcard-paper">
-            <div class="postcard-card">
+            <div class="postcard-card" data-beat="1" data-effect="rise">
               <div class="postcard-copy">
-                <span class="eyebrow">Write back</span>
+                <span class="eyebrow">17 · Your reply · Optional</span>
                 <h2>Dear My Leisure Time team,</h2>
-                <p id="postcard-copy">One private letter, signed with your creator name. Turn the page to skip.</p>
+                <p id="postcard-copy">Write back if you’d like. Your letter is private, signed with your creator name and can be sent once. Skip anytime.</p>
               </div>
-              <div class="postcard-lines">
-                <textarea id="postcard-message" autocomplete="off" rows="4" maxlength="500" aria-label="Your letter to the game team" aria-describedby="postcard-copy postcard-status" placeholder="One moment I’ll remember…"></textarea>
+              <div class="postcard-lines" data-beat="2" data-effect="write">
+                <textarea id="postcard-message" autocomplete="off" rows="4" maxlength="500" aria-label="Your letter to the game team" aria-describedby="postcard-copy postcard-status" placeholder="One thing I’d love you to know…"></textarea>
                 <div class="letter-meta"><span id="postcard-status" role="status"></span><span id="postcard-count">0 / 500</span></div>
               </div>
               <div class="postcard-reply" id="postcard-reply" hidden aria-live="polite">
@@ -329,7 +553,7 @@
                 <span>— Yoyo Town</span>
               </div>
             </div>
-            <div class="mailbox">
+            <div class="mailbox" data-beat="2" data-effect="right">
               <button type="button" id="send-postcard" aria-label="Send my letter to the game team" disabled>
                 <span class="mailbox-flag"></span><span class="mailbox-slot"></span><span class="mailbox-letter">✦</span>
               </button>
@@ -353,12 +577,12 @@
               <strong>Free physical Creator ID card</strong>
               <b class="tiktok-bonus-label">TikTok link · +2 EXTRA DRAW TICKETS</b>
             </div>
-            <p>Share on TikTok, YouTube, Instagram, X, Pinterest, Reddit or Facebook. Submit <b>one public link</b> in Creator Portal. After approval, go to <b>My Missions → Special → Claim Rewards</b>.</p>
+            <p>Share on TikTok, YouTube, Instagram, X, Pinterest, Reddit or Facebook. Submit <b>one public link</b> in Creator Portal. Claim in <b>My Missions</b> after approval.</p>
           </div>
           <div class="card-dedication">
-            <p><span data-bind="name"></span>, your card is ready. ♡</p>
+            <p><span data-bind="name"></span>, here’s a little piece of your year to take with you. ♡</p>
             <div class="poster-actions">
-              <button type="button" class="primary-btn" id="decorate">Personalize my card</button>
+              <button type="button" class="primary-btn" id="decorate">Make it mine</button>
               <button type="button" class="primary-btn" id="share-now" aria-haspopup="dialog" disabled>Share ↗</button>
             </div>
           </div>

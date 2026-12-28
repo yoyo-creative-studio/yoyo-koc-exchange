@@ -277,7 +277,8 @@ export function initOrbit(report, notify) {
     parent.append(node);
     return node;
   }
-  add(details,'small','03  /  YOUR PLATFORMS');
+  const page = Array.from(document.querySelectorAll('.slide')).indexOf(canvas.closest('.slide')) + 1;
+  add(details, 'small', String(page).padStart(2, '0') + '  /  YOUR PLATFORMS');
   add(details,'h2','My creative orbit');
   add(details,'p','Each ring shows one active month. The newest is on the outside.');
   const select = add(details,'select','');
