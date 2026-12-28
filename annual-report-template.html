@@ -8,8 +8,8 @@
 <title>Your 2026 Creator Yearbook · Yoyo Town</title>
 <link rel="icon" href="assets/yoyo-snail-logo.webp">
 <link rel="preload" as="image" href="assets/annual-report/anniversary-letter.webp">
-  <link rel="stylesheet" href="assets/annual-report/yearbook.css?v=20261228-orbit">
-<script type="module" src="assets/annual-report/yearbook.js?v=20261228-orbit"></script>
+  <link rel="stylesheet" href="assets/annual-report/yearbook.css?v=20261228-letters">
+<script type="module" src="assets/annual-report/yearbook.js?v=20261228-letters"></script>
 </head>
 <body>
 <div id="report-gate" class="report-gate" role="status">
@@ -414,27 +414,30 @@
         </div>
       </article>
 
-      <article class="slide postcard" aria-label="Postcard to the creator community" hidden>
+      <article class="slide postcard" aria-label="A letter to the My Leisure Time team" hidden>
         <div class="sheet">
           <div class="scene candle-scene"></div>
           <div class="paper postcard-paper">
             <div class="postcard-card" data-beat="1" data-effect="rise">
               <div class="postcard-copy">
-                <span class="eyebrow">14 · A note for the town</span>
-                <h2>Leave a note in the window.</h2>
-                <p id="postcard-copy">Every creator leaves a small light in Yoyo Town. Send yours into the community album.</p>
+                <span class="eyebrow">14 · A letter to the team</span>
+                <h2>Dear My Leisure Time team,</h2>
+                <p id="postcard-copy">One private letter, signed with your creator name. Send once or skip this page.</p>
               </div>
-              <div class="postcard-lines" data-beat="2" data-effect="write" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="postcard-reply" id="postcard-reply" data-beat="4" data-effect="stamp" aria-live="polite">
+              <div class="postcard-lines" data-beat="2" data-effect="write">
+                <textarea id="postcard-message" autocomplete="off" rows="4" maxlength="500" aria-label="Your letter to the game team" aria-describedby="postcard-copy postcard-status" placeholder="One thing I’d love you to know…"></textarea>
+                <div class="letter-meta"><span id="postcard-status" role="status"></span><span id="postcard-count">0 / 500</span></div>
+              </div>
+              <div class="postcard-reply" id="postcard-reply" hidden aria-live="polite">
                 <p>“A little brighter because you’re here.”</p>
                 <span>— Yoyo Town</span>
               </div>
             </div>
-            <div class="mailbox" data-beat="3" data-effect="right">
-              <button type="button" id="send-postcard" aria-label="Send a postcard to Yoyo Town">
+            <div class="mailbox" data-beat="2" data-effect="right">
+              <button type="button" id="send-postcard" aria-label="Send my letter to the game team" disabled>
                 <span class="mailbox-flag"></span><span class="mailbox-slot"></span><span class="mailbox-letter">✦</span>
               </button>
-              <span class="play-tag" id="postcard-action">Send my postcard</span>
+              <label class="play-tag" id="postcard-action" for="send-postcard">Send my letter</label>
             </div>
           </div>
         </div>

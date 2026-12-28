@@ -271,7 +271,7 @@ function revealNext() {
       duration: effect === 'write' ? 820 : 540, delay: index * 85,
       easing: 'cubic-bezier(.19,.85,.24,1)', fill: 'backwards'
     });
-    node.querySelectorAll('.bar-wrap, .map-node, .room-option, .chapter-card, .badge-card, .quest-choice, .word-wheel > button, .seal-options > button, .postcard-lines > span').forEach((item, position) => {
+    node.querySelectorAll('.bar-wrap, .map-node, .room-option, .chapter-card, .badge-card, .quest-choice, .word-wheel > button, .seal-options > button').forEach((item, position) => {
       item.animate([{ opacity: 0, translate: '0 22px', scale: '.94' }, { opacity: 1, translate: '0 0', scale: '1' }],
         { duration: 420, delay: 110 + position * 95, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' });
     });
@@ -814,15 +814,63 @@ function setupQuest(personalityData, rhythm) {
   byId('quest-copy').textContent = quests[0][1];
 }
 
-function setupPostcard(name, count) {
+function setupPostcard(letter) {
   const button = byId('send-postcard');
-  button.onclick = () => {
-    const sent = button.getAttribute('aria-pressed') !== 'true';
-    button.setAttribute('aria-pressed', String(sent));
-    byId('postcard-action').textContent = sent ? 'Postcard sent' : 'Send my postcard';
-    byId('postcard-copy').textContent = sent ? name + ' added a little light to a town of ' + amount(count || 0, 'creator') + '.' : 'Every creator leaves a small light in Yoyo Town. Tap the mailbox when you are ready to send yours.';
-    if (sent) revealNext();
-    playSound(sent ? 'sfx-reward' : 'sfx-click');
+  const field = byId('postcard-message');
+  const status = byId('postcard-status');
+  const action = byId('postcard-action');
+  const demo = preview || location.protocol === 'file:';
+  let busy = false;
+  let delivered = false;
+  if (projectKey !== 'mlt-global' && !demo) {
+    field.readOnly = true;
+    status.textContent = 'Letters are unavailable for this project.';
+    action.textContent = 'Unavailable';
+    return;
+  }
+  if (demo) {
+    status.textContent = 'Preview only. Nothing will be sent.';
+    action.textContent = 'Try sending';
+  }
+  function update() {
+    byId('postcard-count').textContent = field.value.length + ' / 500';
+    field.readOnly = busy || delivered;
+    button.disabled = busy || delivered || !/[^\s\u200b-\u200f\u2060\ufeff]/u.test(field.value);
+  }
+  function receipt(original) {
+    delivered = true;
+    field.value = original;
+    field.scrollTop = 0;
+    button.setAttribute('aria-pressed', 'true');
+    action.textContent = demo ? 'Preview only' : 'Letter sent';
+    byId('postcard-copy').textContent = demo ? 'This is a preview. Your letter stays on this page.' : 'Your letter reached the team. Thank you for writing to us!';
+    status.textContent = demo ? 'No letter was sent.' : 'Delivered privately';
+    byId('postcard-reply').hidden = false;
+    update();
+  }
+  field.oninput = update;
+  if (letter) receipt(letter);
+  else update();
+  button.onclick = async () => {
+    if (button.disabled || busy || delivered) return;
+    const message = field.value.trim();
+    busy = true;
+    update();
+    action.textContent = 'Sending…';
+    status.textContent = '';
+    try {
+      const result = demo ? { sent: true, message } : await creatorRequest('send_yearbook_letter', message);
+      if (!result.sent || !result.message) throw new Error('Not confirmed');
+      receipt(result.message);
+      if (result.message !== message) status.textContent = 'Already delivered. Showing your original letter.';
+      if (!button.closest('.slide').hidden) playSound('sfx-reward');
+    } catch {
+      status.textContent = 'Delivery unconfirmed. Check your login and try again.';
+      action.textContent = 'Retry sending';
+    } finally {
+      busy = false;
+      update();
+    }
   };
 }
 
@@ -863,7 +911,7 @@ function setupKeepsake() {
   byId('seal-continue').onclick = advance;
 }
 
-function hydrateReport(data) {
+function hydrateReport({ yearbook_letter, ...data }) {
   if (data.year !== year || !data.creator || !data.totals || !Array.isArray(data.months) || !Array.isArray(data.platforms)) throw new Error('We couldn’t verify this yearbook. Please reopen it from your portal.');
   report = data;
   if (projectKey === 'mlt-global') twin = initTwin(data.creative_twin, notify, updatePageControls);
@@ -900,7 +948,7 @@ function hydrateReport(data) {
   renderChapters(rhythm);
   renderBadges(data, rhythm);
   setupQuest(personality, rhythm);
-  setupPostcard(creator.display_name || 'You', data.community?.active_creator_count);
+  setupPostcard(yearbook_letter);
   setupWord(rhythm, platforms);
   setupKeepsake();
   buildRoomAtlas();
@@ -1169,7 +1217,7 @@ function rememberChoices() {
 
 for (const control of ['data-toggle', 'identity-toggle']) byId(control).addEventListener('change', rememberChoices);
 
-async function creatorRequest(action) {
+async function creatorRequest(action, message) {
   let session = JSON.parse(localStorage.getItem('koc_auth_session') || 'null');
   if (!session?.access_token) throw new Error('Please log in to the Creator Portal to open your yearbook.');
   if (Number(session.expires_at || 0) * 1000 - Date.now() <= 60000) {
@@ -1184,7 +1232,8 @@ async function creatorRequest(action) {
   }
   const response = await fetch(apiOrigin + '/functions/v1/creator-auth', {
     method: 'POST', headers: { apikey: publishableKey, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, data: { project_key: projectKey, year, yearbook_key: report?.yearbook_key } })
+    signal: action === 'send_yearbook_letter' ? AbortSignal.timeout(20000) : undefined,
+    body: JSON.stringify({ action, data: { project_key: projectKey, year, yearbook_key: report?.yearbook_key, message } })
   });
   const payload = await response.json();
   if (!response.ok || !payload.ok) throw new Error(payload.error || 'We couldn’t open your yearbook. Please try again.');
