@@ -1217,7 +1217,7 @@ html[data-portal-theme="light"] body #step-dashboard #creator-tab-faq .item-body
                 <p><b>Tier</b> · Claim your monthly benefit here. Gold earns 1 ticket and Platinum earns 3.</p>
                 <p><b>Special</b> · Score 5/5 on the FAQ quiz for 1 ticket. You have one attempt per month.</p>
                 <p><b>Draw</b> · Spend 1 ticket per draw during reward redemption. Thank You uses a ticket and gives no prize. Limited prizes are available while supplies last.</p>
-                <p><b>Prizes</b> · The jackpot includes a physical plush, in-game Diamonds and Shelly Coins, and Portal points. Check My Draw History for every result.</p>
+                <p><b>Prizes</b> · In Indonesia and Vietnam, physical prizes and the jackpot are unavailable. Elsewhere, the jackpot includes a physical plush, in-game Diamonds and Shelly Coins, and Portal points. Check My Draw History for every result.</p>
                 <button type="button" data-id="Q80" onclick="switchCreatorTab('faq');selectFAQSuggestion(this)">See all work ticket tiers in FAQ →</button>
               </details>
             </div>
@@ -3103,14 +3103,23 @@ async function loadCommunityMilestone() {
   }
 }
 
+function physicalRewardsUnavailable() {
+  return currentUser && (currentUser.physical_rewards_opt_out === true ||
+    shippingRegionBlocked());
+}
+
+function shippingRegionBlocked() {
+  return currentUser && (PROJECT_KEY === 'mlt-global' && /^(id|idn|indonesia|republikindonesia|republicofindonesia|印尼|印度尼西亚|印度尼西亞|vn|vnm|vietnam|việtnam|越南)$/i.test(String(currentUser.country || '').replace(/[\s.-]/g, '')));
+}
+
 function getPortalRewards() {
   return REWARDS.filter(function(reward) {
-    return !(currentUser && currentUser.physical_rewards_opt_out === true && reward.fulfillmentType === 'merch');
+    return !(physicalRewardsUnavailable() && reward.fulfillmentType === 'merch');
   });
 }
 
 function renderMerchandisePreviews(grid) {
-  if (!grid || PROJECT_KEY !== 'mlt-global' || !currentUser || currentUser.physical_rewards_opt_out === true) return;
+  if (!grid || PROJECT_KEY !== 'mlt-global' || !currentUser || physicalRewardsUnavailable()) return;
   var previews = MERCH_REWARD_OPTIONS.filter(function(item) {
     return ['standee', 'mug', 'umbrella'].includes(item.id) && !REWARDS.some(function(reward) { return reward.id === item.id; });
   });
@@ -3270,6 +3279,9 @@ async function redeemCreatorHighlight(button) {
 }
 
 function updateUI() {
+  document.querySelectorAll('.lucky-grid-cell[data-pos="0"], .lucky-grid-cell[data-pos="1"]').forEach(function(cell) {
+    cell.style.visibility = shippingRegionBlocked() ? 'hidden' : '';
+  });
   const selCount = getSelCount();
   const totalCost = getTotalCost();
   const bal = getRedemptionBudget();
@@ -3456,8 +3468,8 @@ async function submitRewardRedemption() {
 
     const contact = '';
     const chosen = REWARDS.filter(r => selections[r.id] > 0);
-    if (currentUser.physical_rewards_opt_out === true && chosen.some(function(reward) { return reward.fulfillmentType === 'merch'; })) {
-      throw new Error('Physical merchandise is disabled in Personal Information. Choose an in-game reward or gift card instead.');
+    if (physicalRewardsUnavailable() && chosen.some(function(reward) { return reward.fulfillmentType === 'merch'; })) {
+      throw new Error('Physical rewards are unavailable. Choose an in-game reward or gift card instead.');
     }
     const items = chosen.map(function(opt) {
       var qty = selections[opt.id];
